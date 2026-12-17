@@ -100,6 +100,53 @@ world.add(mapa);
 | <kbd>,</kbd> <kbd>.</kbd> | Cuadro de animación anterior / siguiente |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Deshacer / rehacer |
 
+## Pedirle un tile a una IA
+
+Si no sabes qué letras poner, puedes pedirle el mapa a un asistente de IA (Claude, ChatGPT, Gemini…). Copia esta plantilla, cambia lo que está entre corchetes y pega la respuesta en **Mapa de texto**.
+
+```text
+Necesito un tile de pixel art de [16×16] para un juego de plataformas 2D,
+escrito como mapa de texto para la herramienta Text to Tile.
+
+Qué quiero: [describe el tile, por ejemplo «suelo de cueva con musgo azul
+arriba y pequeños cristales entre las rocas»].
+
+Paleta (usa SOLO estas letras):
+L = #8FF0E4 (cristal luz)
+M = #3FB5B0 (cristal base)
+S = #1F5D66 (cristal sombra)
+P = #5D5670 (roca)
+T = #2F2840 (tierra)
+O = #15111F (oscuro)
+. = transparente
+
+Reglas:
+- Exactamente [16] filas y [16] símbolos por fila, separados por un espacio.
+- Cada fila empieza con «Fila N:», contando desde 0.
+- La luz viene de arriba a la izquierda: tonos claros arriba, oscuros abajo.
+- Usa como máximo 3 tonos por material (claro, medio y oscuro).
+- Debe repetirse sin cortes hacia los lados: la columna 15 tiene que
+  continuar en la columna 0.
+- Entrega solo el mapa dentro de un bloque de código, sin explicaciones.
+```
+
+La respuesta se verá así, lista para pegar:
+
+```text
+Fila  0: . . L . . . . L L . . . . L . .
+Fila  1: . L M L . . L M M L . . L M L .
+Fila  2: L M M M L L M M S M L L M M M L
+…
+```
+
+**Consejos**
+
+- **Usa las letras de tu paleta.** Copia en la plantilla las letras y colores que ya tienes en Text to Tile. Si la IA inventa una letra, la herramienta la marca en rojo y te ofrece añadirla con un clic.
+- **Revisa la vista previa** 1×3 o 3×3. Si ves un corte, pídele: *«corrige los bordes: la columna 15 debe empalmar con la columna 0»*, o arréglalo tú con «½ Centro».
+- **Pide piezas que encajen:** *«ahora haz la pieza izquierda y la derecha del mismo suelo, con el borde exterior cerrado con O»* o *«una pared que se repita hacia abajo: la fila 15 debe continuar en la fila 0»*.
+- **Dale un ejemplo:** pega el mapa de un tile que te guste (botón «Copiar texto») y pide *«otro tile con el mismo estilo, pero con…»*.
+- **Pide animaciones:** *«3 versiones del mismo tile donde el pasto se mueve 1 píxel»*. Luego pega cada una en un cuadro nuevo (**+ Cuadro**).
+
 ## Desarrollo
 
 Text to Tile es una app de escritorio hecha con **[Tauri 2](https://tauri.app)**. Toda la interfaz es HTML, CSS y JavaScript sin compilar (`src/`). La parte en Rust (`src-tauri/`) solo agrega la ventana nativa y los diálogos de guardar y abrir.

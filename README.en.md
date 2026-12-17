@@ -100,6 +100,53 @@ world.add(map);
 | <kbd>,</kbd> <kbd>.</kbd> | Previous / next animation frame |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Undo / redo |
 
+## Asking an AI for a tile
+
+If you don't know which letters to use, you can ask an AI assistant (Claude, ChatGPT, Gemini…) for the map. Copy this template, change what is in brackets and paste the answer into **Text map**.
+
+```text
+I need a [16×16] pixel art tile for a 2D platformer, written as a text map
+for the Text to Tile tool.
+
+What I want: [describe the tile, for example "cave ground with blue moss on
+top and small crystals between the rocks"].
+
+Palette (use ONLY these letters):
+L = #8FF0E4 (crystal light)
+M = #3FB5B0 (crystal base)
+S = #1F5D66 (crystal shadow)
+P = #5D5670 (rock)
+T = #2F2840 (dirt)
+O = #15111F (dark)
+. = transparent
+
+Rules:
+- Exactly [16] rows and [16] symbols per row, separated by one space.
+- Each row starts with "Row N:", counting from 0.
+- Light comes from the top left: light shades on top, dark ones below.
+- Use at most 3 shades per material (light, mid and dark).
+- It must repeat sideways without seams: column 15 has to continue
+  into column 0.
+- Return only the map inside a code block, with no explanations.
+```
+
+The answer will look like this, ready to paste:
+
+```text
+Row  0: . . L . . . . L L . . . . L . .
+Row  1: . L M L . . L M M L . . L M L .
+Row  2: L M M M L L M M S M L L M M M L
+…
+```
+
+**Tips**
+
+- **Use your palette letters.** Copy into the template the letters and colors you already have in Text to Tile. If the AI makes up a letter, the tool marks it in red and offers to add it with one click.
+- **Check the preview** in 1×3 or 3×3. If you see a seam, ask: *"fix the edges: column 15 must join column 0"*, or fix it yourself with “½ Center”.
+- **Ask for pieces that fit together:** *"now make the left and right pieces of the same ground, with the outer edge closed with O"* or *"a wall that repeats downwards: row 15 must continue into row 0"*.
+- **Give it an example:** paste the map of a tile you like (“Copy text” button) and ask for *"another tile in the same style, but with…"*.
+- **Ask for animations:** *"3 versions of the same tile where the grass moves 1 pixel"*. Then paste each one into a new frame (**+ Frame**).
+
 ## Development
 
 Text to Tile is a desktop app built with **[Tauri 2](https://tauri.app)**. The whole interface is plain HTML, CSS and JavaScript with no build step (`src/`). The Rust part (`src-tauri/`) only adds the native window and the save and open dialogs.
