@@ -765,17 +765,57 @@ function cleanPaste(s){
   return s;
 }
 const isProject=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Array.isArray(o.map);
+// Pasa los colores pegados a la paleta actual sin cambiar los tiles que ya tienes.
+// Devuelve un mapa letra pegada -> letra final.
+function mergePalette(pal){
+  const re=new Map();
+  for(const p of pal){
+    const hex=normHex(p.hex);if(!hex)continue;
+    const same=S.pal.find(q=>q.s===p.s);
+    if(same&&normHex(same.hex)===hex)continue;                 // misma letra y mismo color
+    const twin=S.pal.find(q=>normHex(q.hex)===hex);
+    if(twin){if(twin.s!==p.s)re.set(p.s,twin.s);continue}       // el color ya existe con otra letra
+    const s=same?freeSym():p.s;                                // letra ocupada por otro color: una libre
+    if(!s)continue;
+    S.pal.push({s,hex,name:p.name||''});syncSyms();
+    if(s!==p.s)re.set(p.s,s);
+  }
+  return re;
+}
+const rowsW=rows=>Math.max(0,...(rows||[]).map(r=>rowCells(r,Infinity).filter(ch=>!/\s/.test(ch)).length));
+// Suma a la bandeja los tiles de un proyecto pegado (o su mapa, si no trae tileset).
+function addToTray(o){
+  const list=(o.tileset?.tiles?.length?o.tileset.tiles:[{name:o.ui?.name||'',map:o.map,w:o.tileW,h:o.tileH}])
+    .filter(x=>Array.isArray(x.map)&&x.map.length)
+    .map(x=>({name:String(x.name||''),map:x.map,w:x.w|0||(x.map===o.map?o.tileW|0:0)||rowsW(x.map),h:x.h|0||(x.map===o.map?o.tileH|0:0)||x.map.length}));
+  if(!list.length)return T('No encontré tiles para añadir.');
+  const ref=S.tiles[0]||list[0];
+  const ok=list.filter(x=>x.w===ref.w&&x.h===ref.h),bad=list.length-ok.length;
+  if(!ok.length)return T('La bandeja usa tiles de ⟨⟩×⟨⟩ y lo pegado mide ⟨⟩×⟨⟩.').replace('⟨⟩',ref.w).replace('⟨⟩',ref.h).replace('⟨⟩',list[0].w).replace('⟨⟩',list[0].h);
+  push();
+  const re=mergePalette(palIn(Array.isArray(o.palettes)&&o.palettes.length?o.palettes[Math.min(o.palettes.length-1,o.activePalette|0)].colors:o.palette));
+  for(const x of ok){const g=fromRows(x.map,x.w,x.h).map(c=>re.get(c)||c);S.tiles.push({id:S.nextId++,w:x.w,h:x.h,grid:g,name:x.name})}
+  S.sel=S.tiles.length-1;setRTab('tray');all();
+  toast((ok.length===1?T('1 tile añadido a la bandeja'):T('⟨⟩ tiles añadidos a la bandeja').replace('⟨⟩',ok.length))+(bad?' · '+T('⟨⟩ de otro tamaño quedaron fuera').replace('⟨⟩',bad):''));
+  return '';
+}
+// mode: 'add' suma a la bandeja; 'replace' abre lo pegado como proyecto nuevo.
 // Devuelve '' si cargó bien, o el mensaje de error para mostrar.
-function importPasted(raw){
+function importPasted(raw,mode='add'){
   const s=cleanPaste(raw);if(!s)return T('Pega algo primero.');
   if(/^[{[]/.test(s)){
-    let o;try{o=JSON.parse(s)}catch(err){return T('El JSON tiene un error: ')+String(err.message||err)}
+    let o;try{o=JSON.parse(s)}catch(err){return T('El JSON tiene un error:')+' '+String(err.message||err)}
     if(!isProject(o))return T('Ese JSON no es un proyecto de Text to Tile (le falta "map").');
     // si falta el tamaño, se deduce del mapa
-    if(!(o.tileH|0))o.tileH=o.map.length;if(!(o.tileW|0))o.tileW=Math.max(1,...o.map.map(r=>chars(String(r||'')).filter(ch=>!/\s/.test(ch)).length));
-    try{push();load(o);uiSync();all();toast(T('Proyecto pegado'));return ''}catch(err){return T('No pude cargar ese proyecto: ')+String(err.message||err)}
+    if(!(o.tileH|0))o.tileH=o.map.length;if(!(o.tileW|0))o.tileW=Math.max(1,rowsW(o.map));
+    if(mode==='add')return addToTray(o);
+    try{push();load(o);uiSync();all();toast(T('Proyecto pegado'));return ''}catch(err){return T('No pude cargar ese proyecto:')+' '+String(err.message||err)}
   }
   // no es JSON: se trata como mapa de texto
+  if(mode==='add'){
+    const r=parseText(s);if(!r.h)return T('No encontré filas en ese mapa.');
+    return addToTray({map:r.rows.map(row=>row.join('')),tileW:r.w,tileH:r.h});
+  }
   push();$('txt').value=s;setTab('tile');applyText();toast(T('Mapa de texto pegado'));return '';
 }
 function openPaste(){
@@ -784,15 +824,16 @@ function openPaste(){
 }
 const closePaste=()=>$('paste').classList.remove('v');
 $('bPaste').onclick=openPaste;$('bPasteX').onclick=closePaste;
-$('bPasteGo').onclick=()=>{const m=importPasted($('pasteTxt').value);if(m)$('pasteErr').textContent=m;else closePaste()};
+const pasteGo=mode=>{const m=importPasted($('pasteTxt').value,mode);if(m)$('pasteErr').textContent=m;else closePaste()};
+$('bPasteGo').onclick=()=>pasteGo('add');$('bPasteRep').onclick=()=>pasteGo('replace');
 $('pasteTxt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('bPasteGo').click()}});
 $('paste').addEventListener('click',e=>{if(e.target.id==='paste')closePaste()});
 $('bOpenTop').onclick=()=>$('bOpen').click();
-// Ctrl+V fuera de los cuadros de texto: si lo copiado es un proyecto JSON, se carga directo.
+// Ctrl+V fuera de los cuadros de texto: si lo copiado es un proyecto JSON, sus tiles se suman a la bandeja.
 document.addEventListener('paste',e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;
   const s=cleanPaste(e.clipboardData?.getData('text'));if(!/^[{[]/.test(s))return;
-  e.preventDefault();const m=importPasted(s);if(m)toast(m);
+  e.preventDefault();const m=importPasted(s,'add');if(m)toast(m);
 });
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',async e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(/\.json$/i.test(f.name)){try{push();load(JSON.parse(await f.text()));uiSync();all();toast('Proyecto cargado')}catch(err){toast('Ese JSON no es un proyecto válido')}}else if(/\.(txt|md)$/i.test(f.name)){$('txt').value=await f.text();applyText()}});

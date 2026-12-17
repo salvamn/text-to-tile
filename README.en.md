@@ -108,7 +108,7 @@ world.add(map);
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Undo / redo |
 | <kbd>Ctrl</kbd>+<kbd>O</kbd> | Open a .json project |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> | Paste a JSON project or a text map |
-| <kbd>Ctrl</kbd>+<kbd>V</kbd> (outside text boxes) | Load the copied JSON project |
+| <kbd>Ctrl</kbd>+<kbd>V</kbd> (outside text boxes) | Add the copied JSON tiles to the tray |
 
 ## Asking an AI for a tile
 
@@ -160,7 +160,7 @@ Row  2: L M M M L L M M S M L L M M M L
 …
 ```
 
-**Want it even faster?** Ask for the tile as a JSON project and paste it with **📋 Paste JSON** (at the top of the app) or with <kbd>Ctrl</kbd>+<kbd>V</kbd> over the app: it loads with the palette included, no adding colors by hand. Add this at the end of your request:
+**Want it even faster?** Ask for the tile as a JSON project and paste it with **📋 Paste JSON** (at the top of the app) or with <kbd>Ctrl</kbd>+<kbd>V</kbd> over the app: its tiles are **added to the tray** with their colors, without erasing what you already have, so you can paste piece by piece until the tileset is done. If a letter already exists with another color, Text to Tile gives it a free letter so nothing changes color. Pasted tiles must be the same size as the tray tiles. To open it as a new project, use **Replace project** in the paste window. Add this at the end of your request:
 
 ```text
 Give me the result as Text to Tile JSON, in a code block, like this:
