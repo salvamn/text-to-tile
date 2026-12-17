@@ -10,6 +10,7 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 - **📂 Open** and **📋 Paste JSON** buttons in the top bar. Paste JSON loads a project (or a text map) instantly, accepts an AI's ```json block and rows with spaces, and works out the tile size.
 - <kbd>Ctrl</kbd>+<kbd>V</kbd> outside text boxes loads the copied JSON project; <kbd>Ctrl</kbd>+<kbd>O</kbd> opens a project.
+- The setup and the uninstaller use the Text to Tile icon, and the installer shows the Cleridor logo in the header and on the welcome and finish screens (in the MSI too).
 
 ## [0.2.0] — 2026-12-17
 

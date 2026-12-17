@@ -249,6 +249,7 @@ text-to-tile/
 │  ├─ src/lib.rs         Commands to save and open files
 │  ├─ capabilities/      Window permissions
 │  ├─ icons/             Icons generated with "npm run icon"
+│  ├─ installer/         Installer images (Cleridor logo)
 │  └─ tauri.conf.json    Name, version and installers
 ├─ assets/app-icon.png   Original icon (1024×1024)
 ├─ docs/img/             Screenshots and README images

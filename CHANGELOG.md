@@ -10,6 +10,7 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 - Botones **📂 Abrir** y **📋 Pegar JSON** en la barra de arriba. Pegar JSON carga un proyecto (o un mapa de texto) al instante, acepta el bloque ```json de una IA, filas con espacios y deduce el tamaño del tile.
 - <kbd>Ctrl</kbd>+<kbd>V</kbd> fuera de los cuadros de texto carga el proyecto JSON copiado; <kbd>Ctrl</kbd>+<kbd>O</kbd> abre un proyecto.
+- El setup y el desinstalador usan el ícono de Text to Tile, y el instalador muestra el logo de Cleridor en el encabezado y en las pantallas de bienvenida y final (también en el MSI).
 
 ## [0.2.0] — 2026-12-17
 
