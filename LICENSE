@@ -1,0 +1,129 @@
+Licencia de Código Disponible de Cleridor — Text to Tile
+Versión 1.0
+
+Copyright (c) 2026 Cleridor (https://cleridor.cl). Todos los derechos
+reservados, salvo los permisos que se conceden expresamente a continuación.
+
+"El Software" es Text to Tile: su código fuente, sus instaladores, su
+documentación y sus recursos gráficos, tal como se publican en
+https://github.com/salvamn/text-to-tile.
+
+1. LO QUE PUEDES HACER
+
+   a) Descargar e instalar las versiones oficiales del Software publicadas
+      por Cleridor (por ejemplo, en la sección "Releases" del repositorio) y
+      usarlas gratis, con fines personales, educativos o comerciales.
+
+   b) Usar libremente todo lo que crees con el Software. Los tiles,
+      tilesets, mapas, imágenes, animaciones y proyectos que hagas son tuyos:
+      puedes usarlos en tus juegos y obras, también comerciales, sin pagar
+      nada y sin obligación de mencionar a Cleridor.
+
+   c) Ver, leer y estudiar el código fuente.
+
+   d) Hacer un fork del repositorio en GitHub, modificar el código y
+      compilarlo, con el único fin de usarlo tú mismo o de proponer
+      contribuciones a este repositorio mediante pull requests.
+
+2. LO QUE NO PUEDES HACER sin autorización previa y por escrito de Cleridor
+
+   a) Distribuir, publicar, vender, alquilar, sublicenciar u ofrecer a
+      terceros el Software, su código fuente o versiones modificadas de él,
+      ya sea como programa, instalador, sitio web, servicio en línea o parte
+      de otro producto. Se exceptúa el fork en GitHub que se usa solo para
+      contribuir según el punto 1.d).
+
+   b) Presentar el Software o una obra derivada como propia, o quitar u
+      ocultar los avisos de autoría, de licencia o de marca.
+
+   c) Usar los nombres "Text to Tile" o "Cleridor", sus logotipos o
+      cualquier signo que pueda confundirse con ellos, salvo para referirte
+      al Software original de forma veraz.
+
+3. CONTRIBUCIONES
+
+   Al enviar una contribución (por ejemplo, un pull request), declaras que
+   tienes derecho a hacerlo y concedes a Cleridor una licencia perpetua,
+   mundial, gratuita, irrevocable y no exclusiva para usar, copiar,
+   modificar, distribuir y sublicenciar tu contribución como parte del
+   Software, bajo esta licencia o bajo cualquier otra que Cleridor elija.
+   Conservas los derechos de autor sobre tu contribución.
+
+4. COMPONENTES DE TERCEROS
+
+   El Software incluye componentes de terceros que se rigen por sus propias
+   licencias. Están listados en el archivo THIRD_PARTY_NOTICES.md. Nada en
+   esta licencia limita los derechos que esas licencias te otorgan sobre
+   esos componentes.
+
+5. SIN GARANTÍA
+
+   EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍAS DE NINGÚN TIPO,
+   EXPRESAS O IMPLÍCITAS, INCLUIDAS LAS DE COMERCIABILIDAD, IDONEIDAD PARA
+   UN FIN DETERMINADO Y NO INFRACCIÓN. EN LA MEDIDA MÁXIMA PERMITIDA POR LA
+   LEY, CLERIDOR NO SERÁ RESPONSABLE DE NINGÚN DAÑO DERIVADO DEL USO O DE LA
+   IMPOSIBILIDAD DE USO DEL SOFTWARE.
+
+6. TÉRMINO
+
+   Si incumples esta licencia, los permisos que te concede terminan de
+   inmediato y sin aviso. Lo que hayas creado con el Software sigue siendo
+   tuyo.
+
+7. LEY APLICABLE
+
+   Esta licencia se rige por las leyes de la República de Chile.
+
+Para pedir permisos distintos de los indicados aquí, escribe a
+contacto@cleridor.cl.
+
+-------------------------------------------------------------------------------
+
+Cleridor Source-Available License — Text to Tile (English translation)
+Version 1.0
+
+This translation is provided for convenience only. If there is any
+difference between versions, the Spanish text above prevails.
+
+Copyright (c) 2026 Cleridor (https://cleridor.cl). All rights reserved,
+except for the permissions expressly granted below.
+
+1. YOU MAY: (a) download, install and use the official releases published
+   by Cleridor free of charge, for personal, educational or commercial
+   purposes; (b) freely use everything you create with the Software — your
+   tiles, tilesets, maps, images, animations and projects are yours, also
+   for commercial games, with no fee and no attribution required; (c) view
+   and study the source code; (d) fork the repository on GitHub, modify and
+   build the code, solely for your own use or to propose contributions to
+   this repository through pull requests.
+
+2. YOU MAY NOT, without Cleridor's prior written permission: (a) distribute,
+   publish, sell, rent, sublicense or offer to third parties the Software,
+   its source code or modified versions, whether as a program, installer,
+   website, online service or part of another product, except for a GitHub
+   fork used only to contribute under 1(d); (b) present the Software or a
+   derivative work as your own, or remove or hide authorship, license or
+   trademark notices; (c) use the names "Text to Tile" or "Cleridor", their
+   logos, or any confusingly similar sign, except to truthfully refer to the
+   original Software.
+
+3. CONTRIBUTIONS: by submitting a contribution you state that you have the
+   right to do so, and you grant Cleridor a perpetual, worldwide, free,
+   irrevocable, non-exclusive license to use, copy, modify, distribute and
+   sublicense it as part of the Software, under this or any other license
+   chosen by Cleridor. You keep the copyright of your contribution.
+
+4. THIRD-PARTY COMPONENTS are governed by their own licenses, listed in
+   THIRD_PARTY_NOTICES.md.
+
+5. NO WARRANTY: THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+   KIND. TO THE MAXIMUM EXTENT PERMITTED BY LAW, CLERIDOR SHALL NOT BE LIABLE
+   FOR ANY DAMAGES ARISING FROM THE USE OF, OR INABILITY TO USE, THE
+   SOFTWARE.
+
+6. TERMINATION: if you breach this license, your permissions end
+   immediately. What you created with the Software remains yours.
+
+7. GOVERNING LAW: the laws of the Republic of Chile.
+
+Contact: contacto@cleridor.cl
