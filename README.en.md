@@ -214,7 +214,7 @@ If you want the installer without GitHub Actions, `scripts/generar-setup.ps1` do
 
 1. Checks Node.js, Microsoft's C++ build tools and Rust. If something is missing, it **asks before** installing it with winget (free).
 2. Uses the code in the folder if the script is inside the repository; if you downloaded it alone, it fetches the code from GitHub (no Git needed).
-3. Builds only the Windows installer and leaves `Text-to-Tile-setup.exe` in the **Text to Tile setup** folder on your Desktop.
+3. Builds only the Windows installer and leaves `Text-to-Tile-<version>-setup.exe` (for example `Text-to-Tile-0.2.0-setup.exe`) in the **Text to Tile setup** folder on your Desktop.
 
 Download and run it in PowerShell, without cloning anything:
 

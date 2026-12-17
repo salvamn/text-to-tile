@@ -11,7 +11,7 @@
   2. Usa el código de esta carpeta si el script está dentro del repositorio;
      si no, descarga el código de GitHub (sin necesidad de Git).
   3. Compila solo el instalador NSIS de Windows y lo copia a la carpeta de
-     destino como «Text-to-Tile-setup.exe».
+     destino como «Text-to-Tile-<versión>-setup.exe».
 
   La primera compilación tarda bastante (10 a 20 minutos); las siguientes son
   mucho más rápidas porque se reutiliza lo ya compilado.
@@ -205,9 +205,10 @@ foreach ($c in $carpetas) {
 if (-not $setup) { Falla "No encontré el setup compilado en: $($carpetas -join ' | ')" }
 
 New-Item -ItemType Directory -Force -Path $Destino | Out-Null
-Copy-Item $setup.FullName (Join-Path $Destino $setup.Name) -Force
-Copy-Item $setup.FullName (Join-Path $Destino 'Text-to-Tile-setup.exe') -Force
-Ok (Join-Path $Destino 'Text-to-Tile-setup.exe')
+# Un solo archivo, con la versión en el nombre (las versiones anteriores se conservan).
+$final = Join-Path $Destino "Text-to-Tile-$version-setup.exe"
+Copy-Item $setup.FullName $final -Force
+Ok $final
 
 Write-Host ''
 Write-Host "  Listo: Text to Tile $version" -ForegroundColor Green
