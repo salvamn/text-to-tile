@@ -207,6 +207,20 @@
     'Texto': 'Text', 'Mapa .tmx': '.tmx map', 'Código Dart': 'Dart code', 'Proyecto JSON': 'JSON project',
     'LEEME.txt': 'README.txt', 'paletas': 'palettes',
 
+    // Pegar / abrir
+    '📂 Abrir': '📂 Open', '📋 Pegar JSON': '📋 Paste JSON',
+    'Abrir un proyecto .json (Ctrl+O)': 'Open a .json project (Ctrl+O)',
+    'Pega un proyecto JSON o un mapa de texto (Ctrl+Shift+V)': 'Paste a JSON project or a text map (Ctrl+Shift+V)',
+    'Pegar proyecto o mapa': 'Paste project or map',
+    'Pega aquí un proyecto JSON de Text to Tile (por ejemplo, el que te dio una IA o el de «Copiar proyecto como JSON») o un mapa de texto. Se dibuja al instante.': 'Paste a Text to Tile JSON project here (for example, one an AI gave you or the one from “Copy project as JSON”) or a text map. It is drawn right away.',
+    'Cancelar': 'Cancel', 'Cargar (Ctrl+Enter)': 'Load (Ctrl+Enter)',
+    'Pega algo primero.': 'Paste something first.', 'El JSON tiene un error:': 'The JSON has an error:',
+    'Ese JSON no es un proyecto de Text to Tile (le falta "map").': 'That JSON is not a Text to Tile project (it has no "map").',
+    'No pude cargar ese proyecto:': 'Could not load that project:',
+    'Proyecto pegado': 'Project pasted', 'Mapa de texto pegado': 'Text map pasted',
+    'abrir proyecto ·': 'open project ·', 'pegar JSON': 'paste JSON',
+    'fuera de los cuadros de texto: carga el proyecto JSON copiado': 'outside text boxes: loads the copied JSON project',
+
     // Atajos
     'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',
     'cuentagotas': 'eyedropper', 'línea ·': 'line ·', 'rectángulo ·': 'rectangle ·', 'espejo horizontal / vertical': 'horizontal / vertical mirror',

@@ -77,7 +77,7 @@ Text to Tile funciona sin conexión a internet. Tu trabajo se guarda solo en el 
 ## Primeros pasos
 
 1. **Elige los colores** en la columna izquierda: cada color tiene una letra.
-2. **Escribe o pega el mapa de letras** en «Mapa de texto». Con «En vivo» activado se pinta al dejar de escribir.
+2. **Escribe o pega el mapa de letras** en «Mapa de texto». Con «En vivo» activado se pinta al dejar de escribir. Si tienes un proyecto completo en JSON, usa **📂 Abrir** o **📋 Pegar JSON** en la barra de arriba.
 3. **Retoca a mano** en el lienzo: clic pinta, clic derecho borra, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.
 4. **Revisa la vista previa** 3×3 o 1×3 para ver si el tile encaja sin cortes.
 5. **Guarda el tile en la bandeja**, o crea un **set de terreno** en la pestaña **Terreno** y pinta un nivel en la pestaña **Escena**.
@@ -106,6 +106,9 @@ world.add(mapa);
 | <kbd>[</kbd> <kbd>]</kbd> | Paleta anterior / siguiente |
 | <kbd>,</kbd> <kbd>.</kbd> | Cuadro de animación anterior / siguiente |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Deshacer / rehacer |
+| <kbd>Ctrl</kbd>+<kbd>O</kbd> | Abrir un proyecto .json |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> | Pegar un proyecto JSON o un mapa de texto |
+| <kbd>Ctrl</kbd>+<kbd>V</kbd> (fuera de los cuadros de texto) | Cargar el proyecto JSON copiado |
 
 ## Pedirle un tile a una IA
 
@@ -156,6 +159,19 @@ Fila  1: . L M L . . L M M L . . L M L .
 Fila  2: L M M M L L M M S M L L M M M L
 …
 ```
+
+**¿Lo quieres aún más rápido?** Pídele el tile como proyecto JSON y pégalo con **📋 Pegar JSON** (arriba en la app) o con <kbd>Ctrl</kbd>+<kbd>V</kbd> sobre la app: se carga con la paleta incluida, sin añadir colores a mano. Agrega esto al final de tu pedido:
+
+```text
+Entrega el resultado como JSON de Text to Tile, en un bloque de código, así:
+{
+  "palette": [ {"symbol": "L", "hex": "#A3C95B", "name": "Luz musgo"} ],
+  "map": [ "L L M . . .", "..." ]
+}
+"map" lleva una fila por línea del tile, con las letras separadas por espacio.
+```
+
+Text to Tile acepta el bloque ```` ```json ```` tal cual lo copias de la IA, filas con o sin espacios, y deduce el tamaño del tile a partir del mapa. Si el JSON trae un error, la ventana de pegar te dice cuál.
 
 **Consejos**
 
