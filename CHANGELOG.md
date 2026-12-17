@@ -17,6 +17,7 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Corregido
 
+- La ventana se adapta a tamaños pequeños: columnas laterales que se achican, lienzo y texto lado a lado solo cuando hay espacio, y zoom automático que encaja el lienzo al cambiar el tamaño (se desactiva al cambiar el zoom a mano; «Ajustar» lo vuelve a activar).
 - Al arrastrar rápido en la Vista de escena se saltaban celdas.
 
 ## [0.1.0] — 2026-12-17
