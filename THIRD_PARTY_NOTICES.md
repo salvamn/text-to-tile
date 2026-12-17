@@ -1,5 +1,7 @@
 # Avisos de terceros
 
+[English](THIRD_PARTY_NOTICES.en.md) · **Español**
+
 Text to Tile está hecho por [Cleridor](https://cleridor.cl) y usa los siguientes componentes de terceros. Cada uno se rige por su propia licencia; la [licencia de Text to Tile](LICENSE) no limita los derechos que estas licencias te otorgan.
 
 ## Aplicación de escritorio

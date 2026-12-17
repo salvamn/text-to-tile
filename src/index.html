@@ -39,13 +39,14 @@ header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:
 header h1{font-size:20px;font-weight:800;margin:0;line-height:1.05}
 header p{margin:2px 0 0;color:var(--mute);font-size:13px}
 header .sp{flex:1}
+header select{min-height:34px;padding:6px 8px}
 .logo{width:34px;height:34px;image-rendering:pixelated}
 </style>
 <header>
   <img class="logo" src="img/icono.png" alt="">
   <div><h1>Text to Tile</h1><p>Escribe el tile con letras, elige los colores y exporta el tileset.</p></div>
   <div class="sp"></div>
-  <div class="row"><button id="bUndo" title="Deshacer (Ctrl+Z)">↶ Deshacer</button><button id="bRedo" title="Rehacer (Ctrl+Y)">↷ Rehacer</button><button id="bGuide" title="Muestra la guía de primeros pasos">Guía</button><button id="bExample" title="Carga el proyecto de ejemplo (se puede deshacer)">Ejemplo</button><button id="bNew" title="Empieza un proyecto en blanco (se puede deshacer)">Nuevo</button><button id="bHelp">Atajos</button><button id="bAbout" title="Versión, licencia y créditos">Acerca de</button></div>
+  <div class="row"><button id="bUndo" title="Deshacer (Ctrl+Z)">↶ Deshacer</button><button id="bRedo" title="Rehacer (Ctrl+Y)">↷ Rehacer</button><button id="bGuide" title="Muestra la guía de primeros pasos">Guía</button><button id="bExample" title="Carga el proyecto de ejemplo (se puede deshacer)">Ejemplo</button><button id="bNew" title="Empieza un proyecto en blanco (se puede deshacer)">Nuevo</button><button id="bHelp">Atajos</button><button id="bAbout" title="Versión, licencia y créditos">Acerca de</button><select id="selLang" aria-label="Idioma" title="Idioma"><option value="es">Español</option><option value="en">English</option></select></div>
 </header>
 
 <style>
@@ -487,6 +488,7 @@ footer.brand .sp{flex:1}
 <li>Doble clic en un color de la paleta: lo pone en «Cambiar» para reemplazarlo</li></ul>
 <button class="pri" id="bHelpX">Entendido</button></div></div>
 
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
