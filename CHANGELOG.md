@@ -8,6 +8,7 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Agregado
 
+- Panel **Generar y revisar**: recetas de tiles que se repiten sin cortes (suelo con pasto, pasto, tierra, piedra, ladrillo, agua, arena, madera, nieve, lava), 6 biomas de colores, **Pack de bioma** para la bandeja, **☀ Sombrear**, **◻ Contorno** y **🔍 Revisar** con limpieza de píxeles sueltos.
 - **✨ Pedir a una IA**: arma el pedido para ChatGPT, Claude o Gemini con tu tamaño y tu paleta (un tile, set de terreno de 9 piezas, variantes o animación), en JSON o en mapas de texto.
 - Pegar texto con varios tiles: cada `// nombre` es un tile nuevo en la bandeja, y las líneas `L = #hex (nombre)` agregan la paleta.
 - El clic derecho ya no abre el menú del navegador (Recargar, Inspeccionar…), salvo en los cuadros de texto, donde sirve para copiar y pegar.

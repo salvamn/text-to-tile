@@ -240,6 +240,26 @@
     'Cerrar': 'Close', '📋 Ya tengo la respuesta': '📋 I have the answer', 'Copiar pedido': 'Copy request', 'Pedido para la IA': 'AI request',
     'en tiles grandes las IA se equivocan más: si falla, prueba con 16×16': 'AIs make more mistakes on big tiles: if it fails, try 16×16',
 
+    // Generar y revisar
+    'Generar y revisar': 'Generate and check', 'Receta': 'Recipe', 'Receta: el tipo de tile a crear': 'Recipe: the kind of tile to create',
+    'Colores': 'Colors', 'Colores del bioma': 'Biome colors', 'Colores de la receta': 'Recipe colors',
+    'Suelo con pasto': 'Grass-topped ground', 'Pasto': 'Grass', 'Tierra': 'Dirt', 'Piedra': 'Stone', 'Ladrillo': 'Brick', 'Agua': 'Water',
+    'Arena': 'Sand', 'Madera': 'Wood', 'Nieve': 'Snow', 'Lava': 'Lava', 'Junta': 'Mortar', 'Flor': 'Flower',
+    'Desierto': 'Desert', 'Cueva de cristal': 'Crystal cave', 'Volcán': 'Volcano', 'Pantano': 'Swamp', 'Bosque': 'Forest',
+    'sombra': 'shadow', 'base': 'base', 'medio': 'mid', 'luz': 'light',
+    '✦ Crear tile': '✦ Create tile', 'Crea el tile en el lienzo, del tamaño actual, con colores de tu paleta o nuevos': 'Creates the tile on the canvas, at the current size, with colors from your palette or new ones',
+    '🎲 Otra': '🎲 Another', 'Otra versión de la misma receta': 'Another version of the same recipe',
+    '🌲 Pack de bioma': '🌲 Biome pack', 'Añade a la bandeja un set completo del bioma elegido: suelo, tierra, piedra, ladrillo, agua o lava y más': 'Adds a full set of the chosen biome to the tray: ground, dirt, stone, brick, water or lava and more',
+    '☀ Sombrear': '☀ Shade', 'Agrega luz arriba a la izquierda y sombra abajo a la derecha donde el dibujo toca lo transparente': 'Adds light at the top left and shadow at the bottom right where the drawing touches transparency',
+    '◻ Contorno': '◻ Outline', 'Dibuja un contorno oscuro alrededor del dibujo': 'Draws a dark outline around the drawing',
+    '🔍 Revisar': '🔍 Check', 'Busca problemas comunes: bordes que no encajan, píxeles sueltos, colores casi iguales': 'Looks for common problems: edges that do not match, stray pixels, nearly identical colors',
+    'Las recetas se repiten sin cortes. Todo se puede deshacer con Ctrl+Z.': 'Recipes tile without seams. Everything can be undone with Ctrl+Z.',
+    'Revisión del tile': 'Tile check', 'Limpiar sueltos': 'Clean up stray pixels',
+    'No hay bordes que sombrear: el sombreado actúa donde el dibujo toca lo transparente.': 'No edges to shade: shading works where the drawing touches transparency.',
+    'No hay espacio transparente alrededor del dibujo para el contorno.': 'There is no transparent space around the drawing for the outline.',
+    'El tile está vacío.': 'The tile is empty.', 'Todo bien: no encontré problemas.': 'All good: no problems found.',
+    'Poco contraste: los colores usados tienen un brillo muy parecido. Prueba «☀ Sombrear».': 'Low contrast: the colors used have very similar brightness. Try “☀ Shade”.',
+
     // Atajos
     'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',
     'cuentagotas': 'eyedropper', 'línea ·': 'line ·', 'rectángulo ·': 'rectangle ·', 'espejo horizontal / vertical': 'horizontal / vertical mirror',
@@ -315,6 +335,19 @@
   // --------------------------------------------- textos con números o nombres
   // «⟨⟩» marca lo que cambia; en inglés se escribe $1, $2… en el mismo orden.
   const PATTERNS = [
+    ['Tile «⟨⟩» creado · 🎲 para otra versión', 'Tile “$1” created · 🎲 for another version'],
+    ['Pack «⟨⟩»: ⟨⟩ tiles añadidos a la bandeja', '“$1” pack: $2 tiles added to the tray'],
+    ['Sombreado: ⟨⟩ píxeles con luz o sombra', 'Shading: $1 pixels with light or shadow'],
+    ['Contorno con «⟨⟩»: ⟨⟩ píxeles', 'Outline with “$1”: $2 pixels'],
+    ['⟨⟩ píxeles sueltos limpiados', '$1 stray pixels cleaned up'],
+    ['Letras sin color en la paleta: ⟨⟩. Añádelas en la columna izquierda.', 'Letters with no color in the palette: $1. Add them in the left column.'],
+    ['Los bordes izquierdo y derecho son muy distintos (⟨⟩ de ⟨⟩ píxeles): al repetirlo en horizontal se notará el corte. Prueba «½ Centro».', 'The left and right edges are very different ($1 of $2 pixels): the seam will show when it repeats horizontally. Try “½ Center”.'],
+    ['Los bordes de arriba y abajo son muy distintos (⟨⟩ de ⟨⟩ píxeles): al repetirlo en vertical se notará el corte.', 'The top and bottom edges are very different ($1 of $2 pixels): the seam will show when it repeats vertically.'],
+    ['Hay ⟨⟩ píxeles sueltos (sin vecinos del mismo color): el tile puede verse con ruido.', 'There are $1 stray pixels (no neighbors of the same color): the tile may look noisy.'],
+    ['«⟨⟩» y «⟨⟩» casi no se distinguen (⟨⟩ y ⟨⟩). Podrías usar solo uno.', '“$1” and “$2” are nearly identical ($3 and $4). You could use just one.'],
+    ['Usa ⟨⟩ colores: en pixel art suele verse mejor con menos.', 'It uses $1 colors: pixel art usually looks better with fewer.'],
+    ['La bandeja usa tiles de ⟨⟩×⟨⟩; el actual mide ⟨⟩×⟨⟩.', 'The tray uses $1×$2 tiles; the current one is $3×$4.'],
+    ['⟨⟩ luz', '$1 light'], ['⟨⟩ sombra', '$1 shadow'],
     ['Tamaño del tile: ⟨⟩×⟨⟩ · ⟨⟩ colores en tu paleta', 'Tile size: $1×$2 · $3 colors in your palette'],
     ['⟨⟩ copiado al portapapeles', '$1 copied to the clipboard'],
     ['La bandeja usa tiles de ⟨⟩×⟨⟩ y lo pegado mide ⟨⟩×⟨⟩.', 'The tray uses $1×$2 tiles and what you pasted is $3×$4.'],

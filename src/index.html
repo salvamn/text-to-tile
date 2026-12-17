@@ -137,6 +137,17 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
     <div class="row" style="margin-top:8px"><button id="bClear">Limpiar lienzo</button></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">Clic izquierdo pinta con el color activo, clic derecho borra (pone «.»).</p>
   </div>
+  <div class="box" id="boxGen">
+    <h2>Generar y revisar</h2>
+    <div class="row"><select id="recSel" aria-label="Receta" title="Receta: el tipo de tile a crear">
+      <option value="groundtop">Suelo con pasto</option><option value="grass">Pasto</option><option value="dirt">Tierra</option><option value="stone">Piedra</option><option value="brick">Ladrillo</option><option value="water">Agua</option><option value="sand">Arena</option><option value="wood">Madera</option><option value="snow">Nieve</option><option value="lava">Lava</option>
+    </select><select id="recBio" aria-label="Colores" title="Colores del bioma">
+      <option value="recipe">Colores de la receta</option><option value="snow">Nieve</option><option value="desert">Desierto</option><option value="cave">Cueva de cristal</option><option value="volcano">Volcán</option><option value="swamp">Pantano</option>
+    </select></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="bRec" title="Crea el tile en el lienzo, del tamaño actual, con colores de tu paleta o nuevos">✦ Crear tile</button><button id="bRecSeed" title="Otra versión de la misma receta">🎲 Otra</button><button id="bBiome" title="Añade a la bandeja un set completo del bioma elegido: suelo, tierra, piedra, ladrillo, agua o lava y más">🌲 Pack de bioma</button></div>
+    <div class="row" style="margin-top:8px"><button id="bShade" title="Agrega luz arriba a la izquierda y sombra abajo a la derecha donde el dibujo toca lo transparente">☀ Sombrear</button><button id="bOutline" title="Dibuja un contorno oscuro alrededor del dibujo">◻ Contorno</button><button id="bCheck" title="Busca problemas comunes: bordes que no encajan, píxeles sueltos, colores casi iguales">🔍 Revisar</button></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Las recetas se repiten sin cortes. Todo se puede deshacer con Ctrl+Z.</p>
+  </div>
   <div class="box" id="boxPal">
     <h2>Paletas (mismo dibujo, otros colores)</h2>
     <div class="row" style="margin-bottom:6px">
@@ -486,6 +497,12 @@ footer.brand .sp{flex:1}
 #pasteTxt{width:100%;min-height:260px;flex:1;resize:vertical;font:13px/1.4 'JetBrains Mono',monospace}
 #pasteErr{color:#ff8a8a;font-size:13px;min-height:18px}
 #paste .bt{display:flex;gap:8px;justify-content:flex-end}
+#chkDlg{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:40}
+#chkDlg.v{display:grid}
+#chkDlg>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;max-width:560px;width:calc(100% - 32px);max-height:90vh;overflow:auto}
+#chkDlg h2{margin:0 0 10px;font-size:20px;color:var(--ink)}
+#chkList{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;color:#c7cad3;font-size:14px;line-height:1.5}
+#boxGen select{flex:1 1 120px;min-width:0}
 </style>
 <footer class="brand">
   <span>Text to Tile <span id="appVer">v0.2.0</span></span>
@@ -503,6 +520,11 @@ footer.brand .sp{flex:1}
   <button class="pri" id="bAboutX">Cerrar</button>
 </div></div>
 <div id="toast" role="status"></div>
+<div id="chkDlg" role="dialog" aria-modal="true" aria-labelledby="chkT"><div>
+  <h2 id="chkT">Revisión del tile</h2>
+  <ul id="chkList"></ul>
+  <button class="pri" id="bChkX">Entendido</button>
+</div></div>
 <div id="aiDlg" role="dialog" aria-modal="true" aria-labelledby="aiT"><div>
   <h2 id="aiT">Pedir un tile a una IA</h2>
   <p>Describe lo que quieres y copia el pedido en ChatGPT, Claude, Gemini u otra IA. El pedido ya lleva tu tamaño, tu paleta y el formato que Text to Tile entiende. Luego pega la respuesta con <b>📋 Pegar JSON</b>.</p>

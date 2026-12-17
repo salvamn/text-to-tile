@@ -51,6 +51,10 @@ The app is in **Spanish and English**: switch languages from the selector in the
 - **Scene view with terrain brush:** paint the level like squares on a grid and each cell picks its own piece: grass where there is air, edges, corners and interior. You can also place single tiles from the tray.
 - **Animation:** several frames per tile, onion skin and animated tiles.
 - **Random variants** so a long floor doesn't look repetitive.
+- **Recipes:** one click creates grass-topped ground, grass, dirt, stone, brick, water, sand, wood, snow or lava tiles that tile without seams, in the colors of 6 biomes (forest, snow, desert, crystal cave, volcano and swamp).
+- **Biome pack:** fills the tray with a full set of the biome (ground, dirt, stone, brick, water or lava, sand or wood and grass).
+- **☀ Shade and ◻ Outline:** add light at the top left, shadow at the bottom right and a dark border, with shades from your palette or new ones that match.
+- **🔍 Check:** warns if the edges do not match, about stray pixels, nearly identical colors, low contrast or letters with no color, and cleans up stray pixels with one click.
 - **Find and replace letters** in the current frame, in the animation or in the whole tray.
 - **Export:** actual-size or scaled PNG with no blur, tileset PNG and a **Flame / Tiled** package (`.tmx` + `.tsx` + PNG). The whole project is saved as `.json`.
 - **Sample project** with 6 forest ground pieces and a getting started guide.

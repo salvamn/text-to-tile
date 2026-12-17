@@ -51,6 +51,10 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 - **Vista de escena con pincel de terreno:** pintas el nivel como si fueran cuadritos y cada celda elige su pieza sola: pasto donde hay aire, bordes, esquinas e interior. También puedes colocar tiles sueltos de la bandeja.
 - **Animación:** varios cuadros por tile, papel cebolla y tiles animados.
 - **Variantes al azar** para que un suelo largo no se vea repetido.
+- **Recetas:** crea con un clic tiles de suelo con pasto, pasto, tierra, piedra, ladrillo, agua, arena, madera, nieve o lava, que se repiten sin cortes, con los colores de 6 biomas (bosque, nieve, desierto, cueva de cristal, volcán y pantano).
+- **Pack de bioma:** llena la bandeja con un set completo del bioma (suelo, tierra, piedra, ladrillo, agua o lava, arena o madera y pasto).
+- **☀ Sombrear y ◻ Contorno:** agregan luz arriba a la izquierda, sombra abajo a la derecha y un borde oscuro, con tonos de tu paleta o creados para combinar.
+- **🔍 Revisar:** avisa si los bordes no encajan, si hay píxeles sueltos, colores casi iguales, poco contraste o letras sin color, y limpia los píxeles sueltos con un clic.
 - **Buscar y reemplazar letras** en el cuadro, en la animación o en toda la bandeja.
 - **Exportación:** PNG a tamaño real o escalado sin desenfoque, tileset PNG y un paquete para **Flame / Tiled** (`.tmx` + `.tsx` + PNG). El proyecto completo se guarda en `.json`.
 - **Proyecto de ejemplo** con 6 piezas de suelo de bosque y una guía de primeros pasos.

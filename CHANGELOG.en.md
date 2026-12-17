@@ -8,6 +8,7 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- **Generate and check** panel: seamless tile recipes (grass-topped ground, grass, dirt, stone, brick, water, sand, wood, snow, lava), 6 color biomes, **Biome pack** for the tray, **☀ Shade**, **◻ Outline** and **🔍 Check** with stray-pixel cleanup.
 - **✨ Ask an AI**: builds the request for ChatGPT, Claude or Gemini with your size and palette (one tile, 9-piece terrain set, variants or animation), as JSON or text maps.
 - Pasting text with several tiles: each `// name` is a new tile in the tray, and `L = #hex (name)` lines add the palette.
 - Right click no longer opens the browser menu (Reload, Inspect…), except in text boxes, where it is useful to copy and paste.
