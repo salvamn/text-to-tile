@@ -8,6 +8,7 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Agregado
 
+- El clic derecho ya no abre el menú del navegador (Recargar, Inspeccionar…), salvo en los cuadros de texto, donde sirve para copiar y pegar.
 - Botones **📂 Abrir** y **📋 Pegar JSON** en la barra de arriba. Pegar JSON carga un proyecto (o un mapa de texto) al instante, acepta el bloque ```json de una IA, filas con espacios y deduce el tamaño del tile.
 - Pegar ahora **suma los tiles a la bandeja** sin borrar los anteriores, con sus colores (si una letra choca con otro color, recibe una letra libre). «Reemplazar proyecto» abre lo pegado como proyecto nuevo.
 - <kbd>Ctrl</kbd>+<kbd>V</kbd> fuera de los cuadros de texto suma a la bandeja los tiles del JSON copiado; <kbd>Ctrl</kbd>+<kbd>O</kbd> abre un proyecto.

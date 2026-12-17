@@ -838,6 +838,15 @@ document.addEventListener('paste',e=>{
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',async e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(/\.json$/i.test(f.name)){try{push();load(JSON.parse(await f.text()));uiSync();all();toast('Proyecto cargado')}catch(err){toast('Ese JSON no es un proyecto válido')}}else if(/\.(txt|md)$/i.test(f.name)){$('txt').value=await f.text();applyText()}});
 
+/* ---------- menú contextual ----------
+   El clic derecho no abre el menú del navegador (Recargar, Inspeccionar…), salvo en los
+   cuadros de texto, donde sirve para copiar, cortar y pegar. */
+document.addEventListener('contextmenu',e=>{
+  const el=e.target;
+  if(el.closest&&el.closest('textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),[contenteditable="true"]'))return;
+  e.preventDefault();
+});
+
 /* ---------- teclado ---------- */
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){$('help').classList.remove('v');$('about').classList.remove('v');closePaste()}
