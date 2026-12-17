@@ -1,0 +1,22 @@
+{
+  "name": "text-to-tile",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Text to Tile: crea tiles y tilesets de pixel art escribiendo letras y eligiendo colores.",
+  "author": "Cleridor <contacto@cleridor.cl> (https://cleridor.cl)",
+  "homepage": "https://cleridor.cl",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/salvamn/text-to-tile.git"
+  },
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "icon": "tauri icon assets/app-icon.png"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

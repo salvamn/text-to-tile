@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text to Tile</title>
+<meta name="description" content="Text to Tile: crea tiles y tilesets de pixel art escribiendo letras y eligiendo colores. Hecho por Cleridor (cleridor.cl).">
+<meta name="author" content="Cleridor · cleridor.cl">
+<style>
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Figtree;font-weight:800;font-display:swap;src:url(fonts/figtree-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";font-weight:700;font-display:swap;src:url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#101116;--panel:#181a21;--panel2:#1f222b;--line:#2b2f3a;--ink:#e8e9ee;--mute:#8d92a3;--acc:#4cc2ff;--acc2:#1d6f99;--warn:#ff5c7a;--ok:#7fdc8f;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 11px;cursor:pointer;min-height:34px;transition:background .12s,border-color .12s}
+button:hover{background:#272b36;border-color:#3a3f4d}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button.pri{background:var(--acc2);border-color:var(--acc);color:#fff;font-weight:600}
+button.pri:hover{background:#2382b4}
+button.on{background:#203646;border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=number],select,textarea{background:#12141a;border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+input[type=number]{width:64px}
+h2{font-size:12px;font-weight:800;color:var(--mute);margin:0 0 10px;letter-spacing:.02em}
+.muted{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.checker{background-color:#2a2c33;background-image:conic-gradient(#363944 25%,transparent 0 50%,#363944 0 75%,transparent 0);background-size:12px 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);background:#0c0d11}
+header h1{font-size:20px;font-weight:800;margin:0;line-height:1.05}
+header p{margin:2px 0 0;color:var(--mute);font-size:13px}
+header .sp{flex:1}
+.logo{width:34px;height:34px;image-rendering:pixelated}
+</style>
+<header>
+  <img class="logo" src="img/icono.png" alt="">
+  <div><h1>Text to Tile</h1><p>Escribe el tile con letras, elige los colores y exporta el tileset.</p></div>
+  <div class="sp"></div>
+  <div class="row"><button id="bUndo" title="Deshacer (Ctrl+Z)">↶ Deshacer</button><button id="bRedo" title="Rehacer (Ctrl+Y)">↷ Rehacer</button><button id="bGuide" title="Muestra la guía de primeros pasos">Guía</button><button id="bExample" title="Carga el proyecto de ejemplo (se puede deshacer)">Ejemplo</button><button id="bNew" title="Empieza un proyecto en blanco (se puede deshacer)">Nuevo</button><button id="bHelp">Atajos</button><button id="bAbout" title="Versión, licencia y créditos">Acerca de</button></div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:0;min-height:calc(100vh - 60px)}
+@media(min-width:1181px){main{min-height:0}}
+aside,section.ctr{padding:14px;border-right:1px solid var(--line)}
+aside.r{border-right:0;border-left:1px solid var(--line)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
+@media(max-width:1180px){main{grid-template-columns:280px minmax(0,1fr)}aside.r{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
+/* pestañas */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 12px;position:sticky;top:-14px;z-index:6;background:var(--bg);padding-top:4px;overflow-x:auto}
+.tab{flex:none;background:transparent;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;color:var(--mute);font-weight:600;padding:8px 14px;margin-bottom:-1px}
+.tab:hover{background:var(--panel);color:var(--ink)}
+.tab.on{background:var(--panel);border-color:var(--line);color:#fff;box-shadow:inset 0 2px 0 var(--acc)}
+.pan[hidden]{display:none!important}
+.tileR .box{margin-top:0!important}
+@media(min-width:1400px){.tileGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:14px;align-items:start}.tileR{position:sticky;top:46px}}
+/* en pantallas grandes la página cabe entera y cada columna se desplaza sola */
+@media(min-width:1181px){body{height:100vh;display:flex;flex-direction:column;overflow:hidden}main{flex:1;min-height:0}main>aside,main>section.ctr{overflow:auto;min-height:0}}
+@media(max-width:760px){main{grid-template-columns:1fr}aside,section.ctr{border-right:0;border-bottom:1px solid var(--line)}}
+/* paleta */
+#pal{display:flex;flex-direction:column;gap:6px;max-height:430px;overflow:auto;padding-right:2px}
+.pi{display:grid;grid-template-columns:34px 38px minmax(0,1fr) 30px;grid-template-areas:"c s h d" "c n n n";gap:4px 6px;padding:6px;border:1px solid transparent;border-radius:8px;background:var(--panel2);cursor:pointer}
+.pi.on{border-color:var(--acc);background:#1b2a35}
+.pi input[type=color]{grid-area:c;width:34px;height:100%;min-height:34px;padding:0;border:1px solid var(--line);border-radius:6px;background:none;cursor:pointer}
+.pi .sy{grid-area:s;text-align:center;font:700 16px var(--mono);padding:4px 0}
+.pi .hx{grid-area:h;font-family:var(--mono);font-size:13px}
+.pi .nm{grid-area:n;font-size:13px}
+.pi .dl{grid-area:d;padding:0;min-height:30px;color:var(--mute)}
+.pi .dl:hover{color:var(--warn)}
+.pi .ct{font:11px var(--mono);color:var(--mute)}
+.pi.tr{grid-template-areas:"c s h h" "c n n n"}
+.pi.tr .sw{grid-area:c;border-radius:6px;border:1px solid var(--line)}
+.pi.tr b{grid-area:s;text-align:center;font:700 16px var(--mono);align-self:center}
+.pi.tr span.t{grid-area:h;align-self:center;font-size:13px}
+.pi.tr span.n2{grid-area:n;font-size:12px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#bRectFill{grid-column:span 2}
+.tools button{padding:6px 2px;font-size:13px}
+.sizeRow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sizeRow button{padding:5px 9px;min-height:30px;font-family:var(--mono);font-size:12px}
+#unk{display:none;margin-top:10px;padding:10px;border:1px solid var(--warn);border-radius:8px;background:#2a1219}
+#unk p{margin:0 0 6px;color:#ffc2cd;font-size:13px}
+#unk .row button{font-size:12px;padding:4px 8px;min-height:28px}
+#known{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin-top:6px}
+#known button{padding:0;min-height:26px;border-radius:4px;border:1px solid #0006}
+#known button:hover{outline:2px solid #fff;outline-offset:-2px}
+kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+</style>
+<main>
+<aside>
+  <div class="box">
+    <h2>Tamaño del tile</h2>
+    <div class="sizeRow" id="presets"></div>
+    <div class="row"><label>Ancho <input type="number" id="inW" min="1" max="256" value="16"></label><label>Alto <input type="number" id="inH" min="1" max="256" value="16"></label><button id="bSize">Aplicar</button></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Al cambiar el tamaño se conserva el dibujo desde la esquina superior izquierda.</p>
+  </div>
+  <div class="box">
+    <h2>Herramientas</h2>
+    <div class="tools" id="tools">
+      <button data-t="pen" title="Lápiz (B)">✎ Lápiz</button>
+      <button data-t="eraser" title="Borrador (E)">⌫ Borrar</button>
+      <button data-t="fill" title="Relleno (G)">▧ Relleno</button>
+      <button data-t="pick" title="Cuentagotas (I)">⊙ Tomar</button>
+      <button data-t="line" title="Línea (L): arrastra de un punto a otro">╱ Línea</button>
+      <button data-t="rect" title="Rectángulo (R): arrastra de esquina a esquina">▭ Rect.</button>
+      <button id="bRectFill" title="Rectángulo relleno o solo borde">■ Relleno: no</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="muted" style="font-size:13px">Espejo</span>
+      <button id="bMirH" title="Espejo horizontal (M): lo que pintas a un lado se copia al otro">⇹ Horizontal</button>
+      <button id="bMirV" title="Espejo vertical (N): copia arriba/abajo">⇳ Vertical</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="bShL" title="Desplazar a la izquierda (con vuelta)">←</button><button id="bShU" title="Desplazar arriba">↑</button><button id="bShD" title="Desplazar abajo">↓</button><button id="bShR" title="Desplazar a la derecha">→</button>
+      <button id="bHalf" title="Desplaza medio tile para revisar las costuras en el centro">½ Centro</button>
+      <button id="bFlipH" title="Voltear horizontal">⇋</button><button id="bFlipV" title="Voltear vertical">⇵</button>
+    </div>
+    <div class="row" style="margin-top:8px"><button id="bClear">Limpiar lienzo</button></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Clic izquierdo pinta con el color activo, clic derecho borra (pone «.»).</p>
+  </div>
+  <div class="box" id="boxPal">
+    <h2>Paletas (mismo dibujo, otros colores)</h2>
+    <div class="row" style="margin-bottom:6px">
+      <select id="selSet" aria-label="Paleta activa" style="flex:1"></select>
+      <button id="bSetPrev" title="Paleta anterior ([)">◀</button><button id="bSetNext" title="Paleta siguiente (])">▶</button>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <input type="text" id="inSetName" aria-label="Nombre de la paleta" style="flex:1" placeholder="Nombre de la paleta">
+      <button id="bSetDup" title="Copia la paleta actual para cambiarle los colores">Duplicar</button>
+      <button id="bSetDel" title="Eliminar esta paleta">×</button>
+    </div>
+    <h2>Colores con símbolos</h2>
+    <div id="pal"></div>
+    <div class="row" style="margin-top:8px"><button id="bAdd">+ Añadir color</button><button id="bForest">Cargar «Bosque Oscuro»</button><button id="bVariants" title="Añade las paletas de ejemplo Nieve y Cueva de cristal">+ Nieve y Cueva</button></div>
+    <h2 style="margin-top:14px">Paletas conocidas</h2>
+    <select id="selKnown" aria-label="Paleta conocida" style="width:100%"></select>
+    <div id="known"></div>
+    <div class="row" style="margin-top:6px"><button id="bKnownFit" title="Crea una paleta nueva con tus mismas letras, cada color cambiado por el más parecido de esta paleta">Adaptar mi paleta</button><button id="bKnownAdd" title="Agrega todos estos colores como símbolos nuevos">Añadir todos</button></div>
+    <p class="muted" style="margin:6px 0 0;font-size:12px">Clic en un color: se lo pone al símbolo activo (<b id="knownSym">M</b>). Mayús+clic: lo agrega como símbolo nuevo.</p>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Las letras son las mismas en todas las paletas: cambiar de paleta recolorea el lienzo, la bandeja y la escena. Añadir, renombrar o borrar un símbolo afecta a todas; el color y el nombre, solo a la actual.</p>
+  </div>
+</aside>
+
+<style>
+.ctrTop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ctrTop input[type=range]{width:150px;accent-color:var(--acc)}
+#wrap{overflow:auto;max-height:68vh;background:#0c0d11;border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;place-items:start center}
+#cv{display:block;touch-action:none;cursor:crosshair}
+#status{font:12px var(--mono);color:var(--mute);margin:6px 2px 14px;min-height:18px}
+.txtHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+#txt{width:100%;min-height:260px;resize:vertical;font:13px/1.5 var(--mono);white-space:pre;overflow:auto;tab-size:4}
+#parseMsg{font-size:13px;margin-top:6px;min-height:20px}
+#parseMsg .w{color:#ffb3c1}#parseMsg .g{color:var(--ok)}
+label.ck{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);cursor:pointer}
+label.ck input{accent-color:var(--acc);width:16px;height:16px}
+</style>
+<section class="ctr">
+  <style>
+  #guide{background:linear-gradient(135deg,#17303d,#1a2420);border:1px solid #2f5b70;border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  #guide h2{color:#cfeeff;font-size:15px;margin:0 0 4px}
+  #guide p{margin:0 0 10px;color:#b8c7d0;font-size:13px}
+  #guide ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+  #guide li{background:#0f1a20cc;border:1px solid #284654;border-radius:9px;padding:8px 10px;font-size:13px;display:flex;gap:8px;align-items:flex-start}
+  #guide li b.n{flex:none;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#06202d;display:grid;place-items:center;font-size:12px}
+  #guide li button{margin-top:6px;padding:3px 9px;min-height:28px;font-size:12px}
+  .flash{animation:flash 1.6s ease-out}
+  @keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:0 0 0 0 transparent}}
+  </style>
+  <div id="guide" hidden>
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h2>Primeros pasos</h2><p>Este es un proyecto de ejemplo: 6 piezas de suelo de bosque (3 que encajan en horizontal y 3 en vertical) y una escena armada con ellas. Juega con él; con «Nuevo» empiezas en blanco y con «Ejemplo» vuelves aquí.</p></div>
+      <button id="bGuideX" title="Ocultar la guía (vuelve con el botón Guía)">Ocultar</button>
+    </div>
+    <ol id="guideSteps"></ol>
+  </div>
+  <nav class="tabs" id="ctabs" aria-label="Secciones del centro">
+    <button class="tab" data-tab="tile">✎ Tile y texto</button>
+    <button class="tab" data-tab="scene">▦ Escena</button>
+    <button class="tab" data-tab="auto" hidden>◩ Autotile</button>
+  </nav>
+<div class="pan tileGrid" data-panel="tile"><div class="tileL">
+  <div class="ctrTop">
+    <strong id="dimLbl" style="font-family:var(--mono)">16 × 16</strong>
+    <span class="muted">Zoom</span>
+    <button id="bZo" title="Alejar (-)">−</button>
+    <input type="range" id="zoom" min="4" max="48" value="24" aria-label="Zoom">
+    <button id="bZi" title="Acercar (+)">+</button>
+    <button id="bFit">Ajustar</button>
+    <label class="ck"><input type="checkbox" id="ckGrid" checked> Cuadrícula</label>
+    <label class="ck"><input type="checkbox" id="ckSym" checked> Ver letras</label>
+  </div>
+  <div id="wrap"><canvas id="cv"></canvas></div>
+  <div id="status">Pasa el ratón sobre el lienzo para ver la posición.</div>
+  <div id="unk"><p id="unkP"></p><div class="row" id="unkB"></div></div>
+
+  <style>
+  #frames{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
+  #frames button{position:relative;flex:none;width:52px;height:52px;padding:0;border:2px solid var(--line);border-radius:6px;overflow:hidden}
+  #frames button.on{border-color:var(--acc)}
+  #frames button.pl{border-color:#ff9f43}
+  #frames canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+  #frames i{position:absolute;left:2px;top:1px;font:10px var(--mono);font-style:normal;background:#000a;padding:0 3px;border-radius:3px}
+  #anv{width:72px;height:72px;image-rendering:pixelated;border:1px solid var(--line);border-radius:6px}
+  </style>
+  <div class="box" style="margin-top:12px">
+    <div class="txtHead"><h2 style="margin:0">Cuadros de animación</h2><span id="frInfo" class="muted" style="font-size:13px"></span></div>
+    <div id="frames"></div>
+    <div class="row" style="margin-top:6px">
+      <button id="bFrAdd" title="Nuevo cuadro copiando el actual">+ Cuadro</button>
+      <button id="bFrBlank" title="Nuevo cuadro vacío">+ Vacío</button>
+      <button id="bFrL" title="Mover a la izquierda">◀</button><button id="bFrR" title="Mover a la derecha">▶</button>
+      <button id="bFrDel">Eliminar cuadro</button>
+      <label class="ck"><input type="checkbox" id="ckOnion"> Papel cebolla</label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <canvas id="anv" class="checker" width="16" height="16"></canvas>
+      <button id="bPlay" class="pri">▶ Reproducir</button>
+      <label class="muted">Velocidad <input type="number" id="inFps" min="1" max="30" value="6"> cuadros/s</label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="bFrTray" title="Guarda cada cuadro en la bandeja y los marca como un tile animado">Enviar a la bandeja como animación</button>
+      <button id="bFrStrip">Tira PNG</button><button id="bFrStripS">Tira escalada</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Cada cuadro es una copia del tile que puedes retocar (agua, antorchas, pasto moviéndose). Teclas <kbd>,</kbd> y <kbd>.</kbd> para pasar de cuadro. Al enviarlos a la bandeja quedan como tile animado: se mueven en la Vista de escena y viajan en el paquete Flame/Tiled.</p>
+  </div>
+
+</div><div class="tileR">
+  <div class="box" id="boxTxt" style="margin-top:12px">
+    <div class="txtHead">
+      <h2 style="margin:0">Mapa de texto</h2>
+      <div class="row">
+        <label class="ck" title="Lo que pintas en el lienzo se escribe solo en el texto, y lo que escribes se pinta solo al dejar de escribir"><input type="checkbox" id="ckSync" checked> <b style="color:var(--ok)">En vivo</b></label>
+        <label class="ck"><input type="checkbox" id="ckFit" checked> Ajustar tamaño al texto</label>
+        <label class="ck"><input type="checkbox" id="ckPre" checked> Prefijo «Fila N:»</label>
+        <label class="ck"><input type="checkbox" id="ckSp" checked> Separar con espacios</label>
+      </div>
+    </div>
+    <textarea id="txt" spellcheck="false" aria-label="Mapa de texto"></textarea>
+    <div id="parseMsg"></div>
+    <div class="row" id="repRow" style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)">
+      <strong style="font-size:13px">Cambiar</strong>
+      <input type="text" id="repFrom" maxlength="2" aria-label="Símbolo a buscar" style="width:44px;text-align:center;font:700 15px var(--mono)" placeholder="A">
+      <button id="repSwapBtn" title="Invertir: buscar el otro símbolo" style="padding:4px 8px;min-height:30px">⇄</button>
+      <input type="text" id="repTo" maxlength="2" aria-label="Símbolo nuevo" style="width:44px;text-align:center;font:700 15px var(--mono)" placeholder="O">
+      <select id="repScope" aria-label="Dónde cambiar">
+        <option value="frame">en este cuadro</option>
+        <option value="frames">en todos los cuadros</option>
+        <option value="all">en cuadros y bandeja</option>
+      </select>
+      <label class="ck" title="Las A pasan a O y las O pasan a A"><input type="checkbox" id="repX"> Intercambiar</label>
+      <button class="pri" id="bRep">Cambiar</button>
+      <span id="repInfo" class="muted" style="font-size:12px"></span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="pri" id="bParse">▼ Pintar en el lienzo</button>
+      <button id="bGen">▲ Generar texto desde el lienzo</button>
+      <button id="bCopyTxt">Copiar texto</button>
+      <button id="bSample">Mapa de ejemplo</button>
+    </div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Con «En vivo» activo, lo que pintas aparece en el texto y lo que escribes se pinta al dejar de escribir. Acepta «Fila 0:», «Row 0:», «0:», espacios o filas entre comillas. «.» es transparente.</p>
+  </div>
+
+</div></div>
+<div class="pan" data-panel="auto" hidden>
+  <style>
+  #atSet{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;margin-top:8px}
+  #atSet canvas{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated;border-radius:3px}
+  #atDemo{display:block;margin:8px auto 0;image-rendering:pixelated;max-width:100%;border-radius:6px}
+  .atGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 12px}
+  .atGrid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
+  .atGrid select,.atGrid input{width:100%}
+  </style>
+  <div class="box" id="boxAuto">
+    <div class="txtHead"><h2 style="margin:0">Autotile (terreno automático)</h2><span id="atInfo" class="muted" style="font-size:13px"></span></div>
+    <div class="atGrid">
+      <label>Formato<select id="atKind"><option value="47">47 tiles · completo (esquinas interiores)</option><option value="16">16 tiles · solo lados (más simple)</option></select></label>
+      <label>Relleno (interior)<select id="atFill"></select></label>
+      <label>Filas de tapa a quitar del relleno<span class="row" style="flex-wrap:nowrap"><input type="number" id="atCap" min="0" max="64" value="0"><button id="atCapAuto" title="Busca cuántas filas de arriba son pasto/tapa">Auto</button></span></label>
+      <label>Superficie (cuando arriba hay aire)<select id="atTop"></select></label>
+      <label>Contorno<span class="row" style="flex-wrap:nowrap"><input type="text" id="atOut" maxlength="2" value="O" style="width:44px;text-align:center;font:700 15px var(--mono)" aria-label="Símbolo de contorno"><input type="number" id="atThick" min="0" max="4" value="1" aria-label="Grosor del contorno" title="Grosor (0 = sin contorno)"></span></label>
+      <label>Esquinas redondeadas (px)<input type="number" id="atRound" min="0" max="8" value="2"></label>
+      <label>Nombre del terreno<input type="text" id="atName" value="Terreno bosque"></label>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="pri" id="atGen">Generar prueba</button><button id="atAdd" disabled>Añadir a la bandeja y crear terreno</button></div>
+    <canvas id="atDemo" class="checker" hidden></canvas>
+    <div id="atSet"></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Con el ejemplo: relleno = lienzo, tapa = 5 filas (el pasto), superficie = lienzo. La prueba muestra un terreno de ejemplo armado solo con las piezas generadas; revísala antes de añadirla. Después, en la Vista de escena, elige el pincel del terreno y pinta: las esquinas y bordes se ponen solos.</p>
+  </div>
+
+</div>
+<div class="pan" data-panel="scene" hidden>
+  <style>
+  #scWrap{overflow:auto;background:#0c0d11;border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px;display:grid;place-items:start center}
+  #sc{display:block;touch-action:none;cursor:crosshair;image-rendering:pixelated}
+  #scBrush{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+  #scBrush canvas{width:28px;height:28px;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px}
+  </style>
+  <div class="box" id="boxScene">
+    <div class="txtHead">
+      <h2 style="margin:0">Vista de escena</h2>
+      <span id="scBrush" class="muted"></span>
+    </div>
+    <div class="row">
+      <label class="muted">Ancho <input type="number" id="inScW" min="1" max="200" value="12"></label>
+      <label class="muted">Alto <input type="number" id="inScH" min="1" max="200" value="6"></label>
+      <span class="muted" style="font-size:12px">celdas</span>
+      <button id="bScSize">Aplicar</button>
+      <select id="scMode" aria-label="Pincel de la escena"></select>
+      <button id="bScFloor" title="Llena la fila de abajo con el pincel elegido">Llenar suelo</button>
+      <button id="bScClear">Vaciar escena</button>
+      <label class="ck"><input type="checkbox" id="ckScGrid" checked> Cuadrícula</label>
+      <button id="eScene">Escena PNG</button>
+    </div>
+    <div id="scWrap"><canvas id="sc" class="checker"></canvas></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Haz clic en un tile de la bandeja (derecha) y luego clic o arrastra aquí para colocarlo; clic derecho para quitarlo. Esta escena se exporta como mapa <code>.tmx</code> en el paquete para Flame/Tiled.</p>
+  </div>
+</div>
+</section>
+
+<style>
+#prevBox canvas{display:block;margin:8px auto 0;image-rendering:pixelated;max-width:100%}
+#tray{display:grid;gap:4px;margin-top:10px}
+#tray .tc{position:relative;padding:0;border-radius:4px;border:2px solid transparent;aspect-ratio:var(--ar,1);min-height:0;overflow:hidden}
+#tray .tc.on{border-color:var(--acc)}
+#tray .tc canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#tray .tc i{position:absolute;left:2px;top:1px;font:10px var(--mono);font-style:normal;background:#000a;padding:0 3px;border-radius:3px}
+#trayEmpty{margin:10px 0 0;font-size:13px}
+.exp{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.exp button{font-size:13px}
+</style>
+<aside class="r">
+  <div class="box" id="prevBox">
+    <h2>Vista previa en mosaico</h2>
+    <div class="row">
+      <button data-pm="3x3" class="pm">3 × 3</button>
+      <button data-pm="1x3" class="pm">1 × 3 horizontal</button>
+      <label class="ck"><input type="checkbox" id="ckSeam"> Marcar bordes</label>
+    </div>
+    <canvas id="pv" class="checker"></canvas>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Si ves cortes donde se juntan los tiles, usa «½ Centro» para llevar la costura al medio y retocarla.</p>
+  </div>
+
+  <nav class="tabs" id="rtabs" aria-label="Secciones de la derecha">
+    <button class="tab" data-rtab="tray">Bandeja <span id="trayCount" class="muted"></span></button>
+    <button class="tab" data-rtab="vars">Variantes</button>
+    <button class="tab" data-rtab="exp">Exportar</button>
+  </nav>
+<div class="pan" data-rpanel="tray">
+  <div class="box" id="boxTray">
+    <h2>Bandeja de tileset</h2>
+    <div class="row">
+      <button class="pri" id="bTAdd">+ Guardar tile actual</button>
+      <label class="muted">Columnas <input type="number" id="inCols" min="1" max="64" value="4"></label>
+    </div>
+    <div id="tray"></div>
+    <p id="trayEmpty" class="muted">Todavía no hay tiles en la bandeja.</p>
+    <div class="row" style="margin-top:8px">
+      <button id="bTLoad" title="También con doble clic">Editar</button>
+      <button id="bTRep">Reemplazar</button>
+      <button id="bTL" title="Mover a la izquierda">◀</button><button id="bTR" title="Mover a la derecha">▶</button>
+      <button id="bTDel">Eliminar</button>
+    </div>
+    <p id="trayInfo" class="muted" style="margin:8px 0 0;font-size:12px"></p>
+  </div>
+
+</div>
+<div class="pan" data-rpanel="vars" hidden>
+  <style>
+  #vars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px}
+  #vars button{position:relative;padding:0;aspect-ratio:1;border:2px solid var(--line);border-radius:4px;overflow:hidden;min-height:0;opacity:.45}
+  #vars button.on{border-color:var(--ok);opacity:1}
+  #vars canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+  #vars i{position:absolute;right:2px;top:1px;font:11px var(--mono);font-style:normal;color:var(--ok)}
+  </style>
+  <div class="box">
+    <h2>Variantes al azar</h2>
+    <div class="row">
+      <label class="muted">Cantidad <input type="number" id="inVarN" min="1" max="12" value="4"></label>
+      <label class="muted" style="display:flex;align-items:center;gap:6px">Cambio <input type="range" id="inVarI" min="2" max="40" value="10" style="width:90px;accent-color:var(--acc)" aria-label="Intensidad"></label>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <label class="ck"><input type="checkbox" id="ckVarEdge" checked> No tocar los bordes</label>
+      <label class="ck"><input type="checkbox" id="ckVarTr" checked> No tocar transparencias</label>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="bVarGen">Generar variantes</button></div>
+    <div id="vars"></div>
+    <div class="row" style="margin-top:8px"><button id="bVarAdd" disabled>Añadir marcadas a la bandeja</button><button id="bVarFr" disabled title="Agrega las marcadas como cuadros después del actual">Usar como cuadros</button></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Parten del lienzo actual y mueven algunos píxeles hacia sus vecinos, sin inventar colores. Clic marca o desmarca; doble clic abre la variante en el lienzo. Con «No tocar los bordes» siguen encajando sin costuras.</p>
+  </div>
+
+</div>
+<div class="pan" data-rpanel="exp" hidden>
+  <div class="box" id="boxExp">
+    <h2>Exportar</h2>
+    <div class="row" style="margin-bottom:8px">
+      <label class="muted">Nombre <input type="text" id="inName" value="bosque" style="width:120px"></label>
+      <label class="muted">Escala <select id="selScale"><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option></select></label>
+    </div>
+    <div class="exp">
+      <button id="eTile">Tile PNG (real)</button>
+      <button id="eTileS">Tile PNG escalado</button>
+      <button id="eSheet">Tileset PNG</button>
+      <button id="eSheetS">Tileset escalado</button>
+    </div>
+    <p id="expInfo" class="muted" style="margin:8px 0 10px;font-size:12px"></p>
+    <h2>Para Flame / Tiled</h2>
+    <div class="exp">
+      <button class="pri" id="eFlame" style="grid-column:1/-1">Paquete Flame/Tiled (.zip)</button>
+      <button id="eCopyTmx">Copiar .tmx</button>
+      <button id="eCopyDart">Copiar código Dart</button>
+    </div>
+    <label class="ck" style="margin-top:8px"><input type="checkbox" id="ckAllPal" checked> Incluir el tileset en todas las paletas</label>
+    <p class="muted" style="margin:6px 0 14px;font-size:12px">El .zip trae el tileset PNG, el <code>.tsx</code>, el mapa <code>.tmx</code> de la escena y un LEEME con dónde va cada archivo.</p>
+    <h2>Proyecto</h2>
+    <div class="exp">
+      <button id="eJson">Guardar .json</button>
+      <button id="bOpen">Abrir .json</button>
+      <button id="eCopyJson" style="grid-column:1/-1">Copiar proyecto como JSON</button>
+    </div>
+    <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">El tileset sale sin márgenes ni espacios: en Godot o LDtk usa celdas del mismo tamaño que el tile. Tu trabajo también se guarda solo en este navegador.</p>
+  </div>
+</div>
+</aside>
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#22262f;border:1px solid var(--line);color:var(--ink);padding:9px 14px;border-radius:9px;box-shadow:0 8px 30px #0008;opacity:0;pointer-events:none;transition:opacity .2s;max-width:min(560px,92vw);z-index:20}
+#toast.v{opacity:1}
+#help{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:30}
+#help.v{display:grid}
+#help div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;max-width:420px}
+#help ul{padding-left:18px;margin:8px 0 14px;line-height:1.9}
+</style>
+<style>
+footer.brand{display:flex;align-items:center;gap:10px;padding:6px 16px;border-top:1px solid var(--line);background:#0c0d11;font-size:12px;color:var(--mute)}
+footer.brand img{height:18px;width:auto}
+footer.brand a{color:var(--ink);text-decoration:none;font-weight:600}
+footer.brand a:hover{color:var(--acc)}
+footer.brand .sp{flex:1}
+#about{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:40}
+#about.v{display:grid}
+#about>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;max-width:520px;width:calc(100% - 32px);max-height:90vh;overflow:auto}
+#about .top{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+#about .top img{width:64px;height:64px;image-rendering:pixelated}
+#about h2{font-size:22px;color:var(--ink);margin:0}
+#about p{margin:0 0 10px;color:#c7cad3;font-size:14px}
+#about .by{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);margin:12px 0}
+#about .by img{height:34px}
+#about a{color:var(--acc)}
+#about ul{margin:6px 0 12px;padding-left:18px;color:#c7cad3;font-size:13px;line-height:1.7}
+</style>
+<footer class="brand">
+  <span>Text to Tile <span id="appVer">v0.1.0</span></span>
+  <span class="sp"></span>
+  <span>Hecho por</span><img src="img/cleridor-simbolo-claro.png" alt="Logo de Cleridor"><a href="https://cleridor.cl" target="_blank" rel="noopener">Cleridor · cleridor.cl</a>
+</footer>
+<div id="about" role="dialog" aria-modal="true" aria-labelledby="aboutT"><div>
+  <div class="top"><img src="img/icono.png" alt=""><div><h2 id="aboutT">Text to Tile</h2><span class="muted">Versión <span id="aboutVer">0.1.0</span></span></div></div>
+  <p>Crea tiles y tilesets de pixel art escribiendo letras y eligiendo colores, sin necesidad de saber dibujar.</p>
+  <div class="by"><img src="img/cleridor-simbolo-claro.png" alt="Logo de Cleridor"><div><b>Hecho por Cleridor</b><br><a href="https://cleridor.cl" target="_blank" rel="noopener">cleridor.cl</a> · contacto@cleridor.cl</div></div>
+  <p><b>Licencia:</b> código disponible de Cleridor. Puedes usar Text to Tile gratis, también para juegos comerciales, y todo lo que crees con él es tuyo. Puedes ver el código y proponer mejoras, pero no redistribuirlo, venderlo ni publicarlo como propio. Detalles en el archivo LICENSE.</p>
+  <p><b>Componentes de terceros:</b></p>
+  <ul><li>Tauri (MIT / Apache-2.0)</li><li>Fuentes Figtree y JetBrains Mono (SIL Open Font License 1.1)</li><li>Paletas PICO-8, Sweetie 16 y Endesga 32 (colores publicados en lospec.com)</li></ul>
+  <p class="muted" style="font-size:12px">© 2026 Cleridor. «Text to Tile», «Cleridor» y sus logos son marcas de Cleridor.</p>
+  <button class="pri" id="bAboutX">Cerrar</button>
+</div></div>
+<div id="toast" role="status"></div>
+<div id="help"><div><h2>Atajos de teclado</h2><ul>
+<li><kbd>B</kbd> lápiz · <kbd>E</kbd> borrador · <kbd>G</kbd> relleno · <kbd>I</kbd> cuentagotas</li>
+<li><kbd>L</kbd> línea · <kbd>R</kbd> rectángulo · <kbd>M</kbd> / <kbd>N</kbd> espejo horizontal / vertical</li>
+<li><kbd>1</kbd>–<kbd>9</kbd> elige color de la paleta · <kbd>0</kbd> transparente</li>
+<li><kbd>[</kbd> / <kbd>]</kbd> paleta anterior / siguiente · <kbd>,</kbd> / <kbd>.</kbd> cuadro anterior / siguiente</li>
+<li><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer</li>
+<li><kbd>+</kbd> / <kbd>−</kbd> zoom · <kbd>Ctrl</kbd>+rueda sobre el lienzo</li>
+<li>Clic derecho en el lienzo: borrar</li>
+<li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> en el texto: pintar</li>
+<li>Doble clic en un color de la paleta: lo pone en «Cambiar» para reemplazarlo</li></ul>
+<button class="pri" id="bHelpX">Entendido</button></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>
