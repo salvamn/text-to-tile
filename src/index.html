@@ -35,7 +35,9 @@ h2{font-size:12px;font-weight:800;color:var(--mute);margin:0 0 10px;letter-spaci
 <body>
 
 <style>
-header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);background:#0c0d11}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 18px;border-bottom:1px solid var(--line);background:#0c0d11}
+header .row{justify-content:flex-end}
+@media(max-width:1280px){header p{display:none}header .row button,header select{padding:5px 9px;min-height:32px;font-size:13px}}
 header h1{font-size:20px;font-weight:800;margin:0;line-height:1.05}
 header p{margin:2px 0 0;color:var(--mute);font-size:13px}
 header .sp{flex:1}
@@ -50,12 +52,17 @@ header select{min-height:34px;padding:6px 8px}
 </header>
 
 <style>
-main{display:grid;grid-template-columns:300px minmax(0,1fr) 330px;gap:0;min-height:calc(100vh - 60px)}
-@media(min-width:1181px){main{min-height:0}}
+/* columnas laterales que se achican con la ventana; el centro usa lo que queda */
+main{display:grid;grid-template-columns:clamp(232px,20vw,300px) minmax(0,1fr) clamp(252px,22vw,330px);gap:0;min-height:calc(100vh - 60px)}
+@media(min-width:1000px){main{min-height:0}}
+section.ctr{container-type:inline-size}
 aside,section.ctr{padding:14px;border-right:1px solid var(--line)}
 aside.r{border-right:0;border-left:1px solid var(--line)}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px}
-@media(max-width:1180px){main{grid-template-columns:280px minmax(0,1fr)}aside.r{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:999px){main{grid-template-columns:260px minmax(0,1fr)}aside.r{grid-column:1/-1;border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:1280px){aside,section.ctr{padding:10px}.tab{padding:7px 10px}}
+#rtabs .tab{flex:1 1 auto}
+@media(max-width:1180px){#rtabs .tab{padding:7px 6px;font-size:13px}}
 /* pestañas */
 .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 12px;position:sticky;top:-14px;z-index:6;background:var(--bg);padding-top:4px;overflow-x:auto}
 .tab{flex:none;background:transparent;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;color:var(--mute);font-weight:600;padding:8px 14px;margin-bottom:-1px}
@@ -63,9 +70,10 @@ aside.r{border-right:0;border-left:1px solid var(--line)}
 .tab.on{background:var(--panel);border-color:var(--line);color:#fff;box-shadow:inset 0 2px 0 var(--acc)}
 .pan[hidden]{display:none!important}
 .tileR .box{margin-top:0!important}
-@media(min-width:1400px){.tileGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:14px;align-items:start}.tileR{position:sticky;top:46px}}
+/* lienzo y texto lado a lado solo si el centro tiene espacio de verdad */
+@container (min-width:880px){.tileGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:14px;align-items:start}.tileR{position:sticky;top:46px}}
 /* en pantallas grandes la página cabe entera y cada columna se desplaza sola */
-@media(min-width:1181px){body{height:100vh;display:flex;flex-direction:column;overflow:hidden}main{flex:1;min-height:0}main>aside,main>section.ctr{overflow:auto;min-height:0}}
+@media(min-width:1000px){body{height:100vh;display:flex;flex-direction:column;overflow:hidden}main{flex:1;min-height:0}main>aside,main>section.ctr{overflow:auto;min-height:0}}
 @media(max-width:760px){main{grid-template-columns:1fr}aside,section.ctr{border-right:0;border-bottom:1px solid var(--line)}}
 /* paleta */
 #pal{display:flex;flex-direction:column;gap:6px;max-height:430px;overflow:auto;padding-right:2px}
@@ -83,7 +91,7 @@ aside.r{border-right:0;border-left:1px solid var(--line)}
 .pi.tr b{grid-area:s;text-align:center;font:700 16px var(--mono);align-self:center}
 .pi.tr span.t{grid-area:h;align-self:center;font-size:13px}
 .pi.tr span.n2{grid-area:n;font-size:12px}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
 #bRectFill{grid-column:span 2}
 .tools button{padding:6px 2px;font-size:13px}
 .sizeRow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
@@ -154,7 +162,7 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
 <style>
 .ctrTop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .ctrTop input[type=range]{width:150px;accent-color:var(--acc)}
-#wrap{overflow:auto;max-height:68vh;background:#0c0d11;border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;place-items:start center}
+#wrap{overflow:auto;max-height:calc(100vh - 150px);background:#0c0d11;border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;place-items:start center}
 #cv{display:block;touch-action:none;cursor:crosshair}
 #status{font:12px var(--mono);color:var(--mute);margin:6px 2px 14px;min-height:18px}
 .txtHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}

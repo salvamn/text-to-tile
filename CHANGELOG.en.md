@@ -17,6 +17,7 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Fixed
 
+- The window adapts to small sizes: side columns shrink, canvas and text sit side by side only when there is room, and automatic zoom fits the canvas when the size changes (turned off when you change the zoom by hand; “Fit” turns it back on).
 - Dragging fast in the Scene view skipped cells.
 
 ## [0.1.0] — 2026-12-17
