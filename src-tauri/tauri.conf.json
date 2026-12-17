@@ -1,0 +1,55 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Text to Tile",
+  "version": "0.1.0",
+  "identifier": "cl.cleridor.texttotile",
+  "build": {
+    "frontendDist": "../src"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Text to Tile",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 640,
+        "center": true,
+        "maximized": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "Cleridor",
+    "copyright": "© 2026 Cleridor · cleridor.cl",
+    "category": "GraphicsAndDesign",
+    "shortDescription": "Crea tiles y tilesets de pixel art escribiendo letras.",
+    "longDescription": "Text to Tile es un editor de tiles y tilesets de pixel art pensado para quienes no saben dibujar: escribes el tile con letras, eliges los colores y exportas el tileset para Godot, LDtk, Tiled o Flame. Hecho por Cleridor (cleridor.cl).",
+    "homepage": "https://cleridor.cl",
+    "licenseFile": "../LICENSE",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser",
+        "languages": ["Spanish", "English"],
+        "displayLanguageSelector": false
+      },
+      "wix": {
+        "language": ["es-ES", "en-US"]
+      }
+    }
+  }
+}
