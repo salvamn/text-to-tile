@@ -4,6 +4,7 @@
  * © 2026 Cleridor. Licencia de código disponible: ver el archivo LICENSE.
  */
 'use strict';
+const T=window.T||(s=>s);
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,8 +12,8 @@ const chars=s=>Array.from(s);
 const MAXD=256, LSKEY='text-to-tile-studio-v1';
 
 const FOREST=[
- {s:'L',hex:'#A3C95B',name:'Luz musgo'},{s:'M',hex:'#5B8C3E',name:'Musgo base'},{s:'S',hex:'#2E4F27',name:'Sombra musgo'},
- {s:'P',hex:'#7A746E',name:'Losa/Piedra'},{s:'T',hex:'#3A2E28',name:'Tierra base'},{s:'O',hex:'#1E1816',name:'Oscuro/Sombra'},{s:'R',hex:'#5A4636',name:'Raíz'}];
+ {s:'L',hex:'#A3C95B',name:T('Luz musgo')},{s:'M',hex:'#5B8C3E',name:T('Musgo base')},{s:'S',hex:'#2E4F27',name:T('Sombra musgo')},
+ {s:'P',hex:'#7A746E',name:T('Losa/Piedra')},{s:'T',hex:'#3A2E28',name:T('Tierra base')},{s:'O',hex:'#1E1816',name:T('Oscuro/Sombra')},{s:'R',hex:'#5A4636',name:T('Raíz')}];
 const SAMPLE=`// Cada letra es un color de la paleta y «.» es transparente.
 // Cambia letras y pulsa «Pintar en el lienzo» (o Ctrl+Enter).
 Fila  0: . . L . . . . L L . . . . L . .
@@ -33,8 +34,8 @@ Fila 14: O O T O T T O T O T O T O T O O
 Fila 15: O O O O O O O O O O O O O O O O`;
 const PIECES=[{name:"suelo izquierda",rows:["..L....LL....L..", "..ML..LMML..LML.", ".LMMLLMMSMLLMMML", "OMSMMMMSSMMMMSMM", "OSSSMSSSTSSMSSSS", "OSTSSTSTTTSSTSTT", "OTTRTTTTTTTRTTTT", "OTTRTPPTTTTRTTOT", "OTTTPPPPTTTTTTTT", "OTTTTPPTTOTTTPTT", "OTRTTTTTTTTTPPPT", "OTRTOTTTRTTTTPTT", "OTTTTTTTRTOTTTTT", "OTTTTOTTTTTTTOTO", ".OTOTTOTOTOTOTOO", "..OOOOOOOOOOOOOO"]},{name:"suelo centro",rows:["..L....LL....L..", ".LML..LMML..LML.", "LMMMLLMMSMLLMMML", "MMSMMMMSSMMMMSMM", "SMSSMSSSTSSMSSSS", "TSTSSTSTTTSSTSTT", "TTTRTTTTTTTRTTTT", "TTTRTPPTTTTRTTOT", "TOTTPPPPTTTTTTTT", "TTTTTPPTTOTTTPTT", "TTRTTTTTTTTTPPPT", "TTRTOTTTRTTTTPTT", "TTTTTTTTRTOTTTTT", "OTTTTOTTTTTTTOTO", "OOTOTTOTOTOTOTOO", "OOOOOOOOOOOOOOOO"]},{name:"suelo derecha",rows:["..L....LL....L..", ".LML..LMML..LM..", "LMMMLLMMSMLLMML.", "MMSMMMMSSMMMMSMO", "SMSSMSSSTSSMSSSO", "TSTSSTSTTTSSTSTO", "TTTRTTTTTTTRTTTO", "TTTRTPPTTTTRTTTO", "TOTTPPPPTTTTTTTO", "TTTTTPPTTOTTTPTO", "TTRTTTTTTTTTPPPO", "TTRTOTTTRTTTTPTO", "TTTTTTTTRTOTTTTO", "OTTTTOTTTTTTTOTO", "OOTOTTOTOTOTOTO.", "OOOOOOOOOOOOOO.."]},{name:"pared arriba",rows:["...L..LL...L....", "..LMLLMML.LMLL..", ".LMMMMMSMLMMMML.", "OMSMMSSSMMMSMSMO", "OSSSSSTSSSSSSSSO", "OSTSTTTTSTSTTSTO", "OTTTTTTTTTTTTTRO", "OTTTTTTPPPTTTTRO", "OTRTTTTTPTTTOTTO", "OTRTTOTTTTTTTTTO", "OTTTTTTTTTTPTTTO", "OTTTPTTTTOTPPTTO", "OTTPPPTTTTTTTTTO", "OTTTPTTRTTTTTOTO", "OTOTTTTRTTTTTTTO", "OTTTTTTTTTOTTTTO"]},{name:"pared medio",rows:["OTTTRTTTTTTPTTTO", "OTTTRTTOTTPPPTTO", "OTPTTTTTTTTPTTTO", "OPPPTTTTTRTTTTTO", "OTPTTTOTTRTTOTTO", "OTTTTTTTTTTTTTTO", "OTTOTTTTPTTTTTRO", "OTTTTTTPPPTTTTRO", "OTRTTTTTPTTTOTTO", "OTRTTOTTTTTTTTTO", "OTTTTTTTTTTPTTTO", "OTTTPTTTTOTPPTTO", "OTTPPPTTTTTTTTTO", "OTTTPTTRTTTTTOTO", "OTOTTTTRTTTTTTTO", "OTTTTTTTTTOTTTTO"]},{name:"pared abajo",rows:["OTTTRTTTTTTPTTTO", "OTTTRTTOTTPPPTTO", "OTPTTTTTTTTPTTTO", "OPPPTTTTTRTTTTTO", "OTPTTTOTTRTTOTTO", "OTTTTTTTTTTTTTTO", "OTTOTTTTPTTTTTRO", "OTTTTTTPPPTTTTRO", "OTRTTTTTPTTTOTTO", "OTRTTOTTTTTTTTTO", "OTTTTTTTTTTPTTTO", "OTTTPTTTTOTTTTTO", ".OTPPPTTTTTTTTO.", ".OTTPTTRTTTTTO..", "..OOTTOROTTOO...", "....OO.R.OO....."]}];
 
-const SNOW=[['L','#F4F8FF','Nieve luz'],['M','#CFE0F0','Nieve base'],['S','#8FA9C4','Nieve sombra'],['P','#8A8F99','Piedra fría'],['T','#4B4F5C','Tierra helada'],['O','#22252E','Oscuro'],['R','#6B6F7C','Raíz helada']].map(([s,hex,name])=>({s,hex,name}));
-const CAVE=[['L','#8FF0E4','Cristal luz'],['M','#3FB5B0','Cristal base'],['S','#1F5D66','Cristal sombra'],['P','#5D5670','Roca violeta'],['T','#2F2840','Tierra de cueva'],['O','#15111F','Abismo'],['R','#433A58','Raíz de cueva']].map(([s,hex,name])=>({s,hex,name}));
+const SNOW=[['L','#F4F8FF','Nieve luz'],['M','#CFE0F0','Nieve base'],['S','#8FA9C4','Nieve sombra'],['P','#8A8F99','Piedra fría'],['T','#4B4F5C','Tierra helada'],['O','#22252E','Oscuro'],['R','#6B6F7C','Raíz helada']].map(([s,hex,name])=>({s,hex,name:T(name)}));
+const CAVE=[['L','#8FF0E4','Cristal luz'],['M','#3FB5B0','Cristal base'],['S','#1F5D66','Cristal sombra'],['P','#5D5670','Roca violeta'],['T','#2F2840','Tierra de cueva'],['O','#15111F','Abismo'],['R','#433A58','Raíz de cueva']].map(([s,hex,name])=>({s,hex,name:T(name)}));
 const S={sync:true,w:16,h:16,frames:[[]],fi:0,fps:6,play:false,onion:false,anims:[],terrains:[],sets:[{name:'Bosque Oscuro',pal:[]}],si:0,active:'M',tool:'pen',zoom:24,showGrid:true,showSym:true,pm:'3x3',seam:false,tiles:[],cols:4,sel:-1,text:'',name:'bosque',scene:{w:12,h:6,cells:[]},nextId:1,sceneGrid:true,mirror:{h:false,v:false},rectFill:false,known:'pico8'};
 Object.defineProperty(S,'grid',{get(){return S.frames[S.fi]},set(v){S.frames[S.fi]=v}});
 Object.defineProperty(S,'pal',{get(){return S.sets[S.si].pal},set(v){S.sets[S.si].pal=v}});
@@ -211,9 +212,9 @@ function useSet(i){S.si=(i+S.sets.length)%S.sets.length;if(!S.pal.some(p=>p.s===
 $('selSet').onchange=e=>useSet(+e.target.value);
 $('bSetPrev').onclick=()=>useSet(S.si-1);$('bSetNext').onclick=()=>useSet(S.si+1);
 $('inSetName').onchange=e=>{push();S.sets[S.si].name=e.target.value.trim()||'Paleta '+(S.si+1);renderSets();persist()};
-$('bSetDup').onclick=()=>{push();const src=S.sets[S.si];S.sets.splice(S.si+1,0,{name:src.name+' (copia)',pal:src.pal.map(p=>({...p}))});S.si++;all();$('inSetName').focus();$('inSetName').select();toast('Paleta duplicada: cambia sus colores sin tocar el dibujo')};
+$('bSetDup').onclick=()=>{push();const src=S.sets[S.si];S.sets.splice(S.si+1,0,{name:src.name+' '+T('(copia)'),pal:src.pal.map(p=>({...p}))});S.si++;all();$('inSetName').focus();$('inSetName').select();toast('Paleta duplicada: cambia sus colores sin tocar el dibujo')};
 $('bSetDel').onclick=()=>{if(S.sets.length<2)return;push();const n=S.sets[S.si].name;S.sets.splice(S.si,1);S.si=Math.min(S.si,S.sets.length-1);all();toast(`Paleta «${n}» eliminada. Ctrl+Z para deshacer.`)};
-$('bVariants').onclick=()=>{push();let added=0;[['Nieve',SNOW],['Cueva de cristal',CAVE]].forEach(([name,cols])=>{if(S.sets.some(st=>st.name===name))return;const pal=S.pal.map(p=>({...(cols.find(c=>c.s===p.s)||p)}));cols.forEach(c=>{if(!pal.some(p=>p.s===c.s))pal.push({...c})});S.sets.push({name,pal});added++});syncSyms();all();toast(added?'Añadidas: Nieve y Cueva de cristal (pensadas para las letras de Bosque Oscuro)':'Esas paletas ya estaban')};
+$('bVariants').onclick=()=>{push();let added=0;[[T('Nieve'),SNOW],[T('Cueva de cristal'),CAVE]].forEach(([name,cols])=>{if(S.sets.some(st=>st.name===name))return;const pal=S.pal.map(p=>({...(cols.find(c=>c.s===p.s)||p)}));cols.forEach(c=>{if(!pal.some(p=>p.s===c.s))pal.push({...c})});S.sets.push({name,pal});added++});syncSyms();all();toast(added?'Añadidas: Nieve y Cueva de cristal (pensadas para las letras de Bosque Oscuro)':'Esas paletas ya estaban')};
 /* cada símbolo existe en todas las paletas */
 function syncSyms(){const all=new Map();S.sets.forEach(st=>st.pal.forEach(p=>{if(!all.has(p.s))all.set(p.s,p)}));S.sets.forEach(st=>all.forEach((p,s)=>{if(!st.pal.some(q=>q.s===s))st.pal.push({...p})}))}
 const POOL='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#@*+=%&$';
@@ -290,9 +291,10 @@ function applyText(live){
   msg.innerHTML=`<span class="g">Pintado: ${r.w} columnas × ${r.h} filas.</span>`+(r.uneven?' <span class="w">Algunas filas eran más cortas y se completaron con «.».</span>':'')+(note?` <span class="w">${esc(note)}</span>`:'')+(unk.size?` <span class="w">Símbolos sin color: ${esc([...unk].join(' '))} (revisa el aviso bajo el lienzo).</span>`:'');
   all();
 }
+function sampleText(){return SAMPLE.split('\n').map(l=>l.startsWith('//')?T(l):l.replace(/^Fila/,T('Fila'))).join('\n')}
 function genText(){
   const pre=$('ckPre').checked,sp=$('ckSp').checked,n=String(S.h-1).length;
-  return toRows(S.grid,S.w,S.h).map((row,i)=>(pre?`Fila ${String(i).padStart(n,' ')}: `:'')+chars(row).join(sp?' ':'')).join('\n');
+  return toRows(S.grid,S.w,S.h).map((row,i)=>(pre?`${T('Fila')} ${String(i).padStart(n,' ')}: `:'')+chars(row).join(sp?' ':'')).join('\n');
 }
 $('bParse').onclick=applyText;
 $('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();applyText()}});
@@ -311,7 +313,7 @@ function syncText(){
 $('ckSync').onchange=e=>{S.sync=e.target.checked;persist();if(S.sync){toast('En vivo: el texto y el lienzo se actualizan solos');syncText()}};
 ['ckPre','ckSp'].forEach(id=>$(id).addEventListener('change',()=>{if(S.sync){lastTyped=0;syncText()}}));
 $('bGen').onclick=()=>{$('txt').value=S.text=genText();$('parseMsg').innerHTML='<span class="g">Texto actualizado desde el lienzo.</span>';persist()};
-$('bSample').onclick=()=>{$('txt').value=S.text=SAMPLE;const m=palMap();if(!FOREST.every(f=>m.has(f.s)))$('bForest').click();applyText()};
+$('bSample').onclick=()=>{$('txt').value=S.text=sampleText();const m=palMap();if(!FOREST.every(f=>m.has(f.s)))$('bForest').click();applyText()};
 async function copy(t,what){try{await navigator.clipboard.writeText(t);toast(what+' copiado al portapapeles')}catch(e){toast('No se pudo copiar; selecciónalo y copia con Ctrl+C')}}
 $('bCopyTxt').onclick=()=>copy($('txt').value||genText(),'Texto');
 
@@ -604,7 +606,7 @@ function leeme(){const i=tsInfo(),n=fname(),alt=$('ckAllPal').checked&&S.sets.le
 `Para abrir el .tmx en el editor Tiled, deja una copia de ${i.img} en la misma carpeta que el .tmx.`,
 `Los números del mapa son el índice del tile en la bandeja + 1 (0 = vacío).`,
 S.anims.length?`Incluye ${S.anims.length} tile${S.anims.length>1?'s':''} animado${S.anims.length>1?'s':''} (etiqueta <animation> de Tiled). flame_tiled los reproduce solo, sin código extra.`:'',
-alt?`\nLa carpeta "paletas" trae el mismo tileset en cada paleta. Para cambiar de bioma, reemplaza ${i.img} por una de ellas (con el mismo nombre) o carga otra imagen en tu código.`:''].join('\r\n')}
+alt?`\nLa carpeta "paletas" trae el mismo tileset en cada paleta. Para cambiar de bioma, reemplaza ${i.img} por una de ellas (con el mismo nombre) o carga otra imagen en tu código.`:''].map(l=>T(l)).join('\r\n')}
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(~c)>>>0};
 function zip(files){
@@ -622,8 +624,8 @@ function zip(files){
 const pngBytes=async c=>new Uint8Array(await (await blobOf(c)).arrayBuffer());
 $('eFlame').onclick=async()=>{
   if(!S.tiles.length)return toast('La bandeja está vacía: guarda al menos un tile');
-  const i=tsInfo(),n=fname(),files=[{name:i.img,data:await pngBytes(sheet())},{name:n+'.tmx',data:tmxXml()},{name:n+'.tsx',data:tsxXml()},{name:'ejemplo_flame.dart',data:dartCode()},{name:'LEEME.txt',data:leeme()}];
-  if($('ckAllPal').checked&&S.sets.length>1)for(const st of S.sets)files.push({name:`paletas/${n}_tileset_${slug(st.name)}.png`,data:await pngBytes(sheet(st.pal))});
+  const i=tsInfo(),n=fname(),files=[{name:i.img,data:await pngBytes(sheet())},{name:n+'.tmx',data:tmxXml()},{name:n+'.tsx',data:tsxXml()},{name:'ejemplo_flame.dart',data:dartCode().split('\n').map(l=>T(l)).join('\n')},{name:T('LEEME.txt'),data:leeme()}];
+  if($('ckAllPal').checked&&S.sets.length>1)for(const st of S.sets)files.push({name:`${T('paletas')}/${n}_tileset_${slug(st.name)}.png`,data:await pngBytes(sheet(st.pal))});
   save(`${n}_flame_tiled.zip`,zip(files));
 };
 $('eCopyTmx').onclick=()=>S.tiles.length?copy(tmxXml(),'Mapa .tmx'):toast('La bandeja está vacía');
@@ -688,7 +690,7 @@ $('bVarGen').onclick=()=>{const n=Math.max(1,Math.min(12,+$('inVarN').value|0||4
 $('vars').onclick=e=>{const b=e.target.closest('button');if(!b)return;vars[+b.dataset.i].on=!vars[+b.dataset.i].on;renderVars()};
 $('vars').ondblclick=e=>{const b=e.target.closest('button');if(!b)return;const it=vars[+b.dataset.i];if(it.w!==S.w||it.h!==S.h)return toast('El lienzo cambió de tamaño; genera de nuevo');push();S.grid=[...it.grid];$('txt').value=S.text=genText();all()};
 const varsOk=()=>{const ok=vars.filter(x=>x.on&&x.w===S.w&&x.h===S.h);if(!ok.length)toast('Marca al menos una variante del tamaño actual');return ok};
-$('bVarAdd').onclick=()=>{const ok=varsOk();if(!ok.length)return;if(S.tiles.length&&(S.tiles[0].w!==S.w||S.tiles[0].h!==S.h))return toast(`La bandeja usa tiles de ${S.tiles[0].w}×${S.tiles[0].h}.`);push();ok.forEach(x=>S.tiles.push({id:S.nextId++,w:S.w,h:S.h,grid:[...x.grid],name:'variante'}));S.sel=S.tiles.length-1;renderTray();persist();toast(`${ok.length} variante${ok.length>1?'s':''} en la bandeja`)};
+$('bVarAdd').onclick=()=>{const ok=varsOk();if(!ok.length)return;if(S.tiles.length&&(S.tiles[0].w!==S.w||S.tiles[0].h!==S.h))return toast(`La bandeja usa tiles de ${S.tiles[0].w}×${S.tiles[0].h}.`);push();ok.forEach(x=>S.tiles.push({id:S.nextId++,w:S.w,h:S.h,grid:[...x.grid],name:T('variante')}));S.sel=S.tiles.length-1;renderTray();persist();toast(`${ok.length} variante${ok.length>1?'s':''} en la bandeja`)};
 $('bVarFr').onclick=()=>{const ok=varsOk();if(!ok.length)return;push();S.frames.splice(S.fi+1,0,...ok.map(x=>[...x.grid]));all();toast(`${ok.length} cuadro${ok.length>1?'s':''} añadido${ok.length>1?'s':''}: pulsa «▶ Reproducir» para verlos`)};
 
 /* ---------- proyecto ---------- */
@@ -713,7 +715,7 @@ function openProject(text,name){try{const o=JSON.parse(text);push();load(o);uiSy
 $('bOpen').onclick=async()=>{
   if(!TAURI)return $('fileIn').click();
   try{
-    const path=await TAURI.dialog.open({multiple:false,directory:false,filters:[{name:'Proyecto de Text to Tile',extensions:['json']}]});
+    const path=await TAURI.dialog.open({multiple:false,directory:false,filters:[{name:T('Proyecto de Text to Tile'),extensions:['json']}]});
     if(!path)return;
     openProject(await TAURI.core.invoke('read_text',{path}),String(path).split(/[\\/]/).pop());
   }catch(e){toast('No se pudo abrir: '+e)}
@@ -764,7 +766,7 @@ $('bGuide').onclick=()=>{showGuide(true);$('guide').scrollIntoView({behavior:'sm
 $('bGuideX').onclick=()=>showGuide(false);
 function resetState(){S.frames=[[]];S.fi=0;S.anims=[];S.terrains=[];S.tiles=[];S.sel=-1;S.nextId=1;S.cols=4;S.play=false;S.onion=false;S.scene={w:12,h:6,cells:[]};S.mirror={h:false,v:false};S.tool='pen';S.active='M';vars=[];atLast=null;$('atSet').innerHTML='';$('atDemo').hidden=true;$('atAdd').disabled=true;$('atInfo').textContent=''}
 $('bExample').onclick=()=>{push();resetState();defaults();uiSync();fitZoom();all();renderVars();restartTimer();showGuide(true);terrBrush();toast('Proyecto de ejemplo cargado. Ctrl+Z vuelve a lo que tenías.')};
-$('bNew').onclick=()=>{push();resetState();S.sets=[{name:'Bosque Oscuro',pal:FOREST.map(f=>({...f}))}];S.si=0;S.w=S.h=16;S.grid=Array(256).fill('.');S.name='mi_tile';$('txt').value=S.text='';$('parseMsg').innerHTML='<span class="muted">Proyecto en blanco de 16×16. Pinta en el lienzo o escribe un mapa de letras aquí.</span>';uiSync();fitZoom();all();renderVars();restartTimer();toast('Proyecto nuevo. Ctrl+Z vuelve a lo que tenías.')};
+$('bNew').onclick=()=>{push();resetState();S.sets=[{name:T('Bosque Oscuro'),pal:FOREST.map(f=>({...f}))}];S.si=0;S.w=S.h=16;S.grid=Array(256).fill('.');S.name='mi_tile';$('txt').value=S.text='';$('parseMsg').innerHTML='<span class="muted">Proyecto en blanco de 16×16. Pinta en el lienzo o escribe un mapa de letras aquí.</span>';uiSync();fitZoom();all();renderVars();restartTimer();toast('Proyecto nuevo. Ctrl+Z vuelve a lo que tenías.')};
 
 /* ---------- acerca de, versión y enlaces ---------- */
 const APP_VERSION='0.1.0';
@@ -775,16 +777,18 @@ $('about').onclick=e=>{if(e.target.id==='about')$('about').classList.remove('v')
 // en escritorio, los enlaces web se abren en el navegador del sistema
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(!a||!TAURI)return;e.preventDefault();TAURI.opener.openUrl(a.href).catch(()=>toast('No se pudo abrir '+a.href))});
 
+addEventListener('beforeunload',()=>{try{localStorage.setItem(LSKEY,JSON.stringify(serialize()))}catch(e){}});
+
 /* ---------- arranque ---------- */
 function uiSync(){$('ckSync').checked=S.sync!==false;setTab(S.tab||'tile');setRTab(S.rtab||'tray');setTimeout(repInfo);syncToggles();renderKnown();$('ckGrid').checked=S.showGrid;$('ckSym').checked=S.showSym;$('ckSeam').checked=S.seam;$('inName').value=S.name;$('inW').value=S.w;$('inH').value=S.h;setTool(S.tool)}
 function all(pal=true){syncText();atSources();if(pal)renderPal();renderFrames();renderSets();$('knownSym').textContent=S.active;$('inW').value=S.w;$('inH').value=S.h;draw();status();preview();unknown();renderTray();renderPalCounts();persist()}
 function defaults(){
-  S.sets=[{name:'Bosque Oscuro',pal:FOREST.map(f=>({...f}))},{name:'Nieve',pal:SNOW.map(f=>({...f}))},{name:'Cueva de cristal',pal:CAVE.map(f=>({...f}))}];S.si=0;
-  $('txt').value=S.text=SAMPLE;
+  S.sets=[{name:T('Bosque Oscuro'),pal:FOREST.map(f=>({...f}))},{name:T('Nieve'),pal:SNOW.map(f=>({...f}))},{name:T('Cueva de cristal'),pal:CAVE.map(f=>({...f}))}];S.si=0;
+  $('txt').value=S.text=sampleText();
   const r=parseText(SAMPLE);S.w=r.w;S.h=r.h;S.grid=[];for(let y=0;y<S.h;y++)for(let x=0;x<S.w;x++)S.grid.push(r.rows[y][x]??'.');
   S.name='suelo_bosque';S.cols=6;S.active='M';S.pm='1x3';
   // bandeja: 3 piezas horizontales (suelo) y 3 verticales (pared) que encajan entre sí
-  S.tiles=PIECES.map(pc=>({id:S.nextId++,name:pc.name,w:16,h:16,grid:fromRows(pc.rows,16,16)}));
+  S.tiles=PIECES.map(pc=>({id:S.nextId++,name:T(pc.name),w:16,h:16,grid:fromRows(pc.rows,16,16)}));
   const id=n=>S.tiles[n].id,W=12,H=6,cells=Array(W*H).fill(0),put=(x,y,n)=>cells[y*W+x]=id(n);
   put(0,5,0);for(let x=1;x<11;x++)put(x,5,1);put(11,5,2);           // suelo largo
   put(2,2,3);put(2,3,4);put(2,4,5);                                   // pilar

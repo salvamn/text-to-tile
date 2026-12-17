@@ -14,6 +14,8 @@ Pensado para quienes hacen juegos y no saben dibujar.
 <a href="https://cleridor.cl"><img src="docs/img/cleridor-simbolo.png" alt="Logo de Cleridor" height="44"></a><br>
 <sub>Hecho por <a href="https://cleridor.cl"><b>Cleridor</b></a> · cleridor.cl</sub>
 
+[English](README.en.md) · **Español**
+
 </div>
 
 <br>
@@ -31,6 +33,8 @@ Fila  2: L M M M L L M M S M L L M M M L
 ```
 
 Pegas el mapa y se pinta solo. Retocas a mano y el texto se actualiza solo. Revisas que el tile se repita sin cortes, lo guardas en la bandeja y exportas el tileset listo para tu motor de juego.
+
+La app está en **español e inglés**: cambia el idioma desde el selector de la esquina superior derecha.
 
 ## Características
 
@@ -123,6 +127,10 @@ npm run build
 
 También puedes abrir `src/index.html` directamente en un navegador para probar la interfaz sin compilar nada. En ese modo, los archivos se descargan en tu carpeta de Descargas.
 
+### Traducciones
+
+La interfaz está escrita en español. `src/i18n.js` tiene el diccionario en inglés y traduce cada texto visible cuando se elige ese idioma. Para agregar un texto nuevo, súmalo a `EN` (texto fijo) o a `PATTERNS` (texto con números o nombres, donde `⟨⟩` marca lo que cambia y `$1`, `$2`… lo mismo en inglés).
+
 ### Estructura
 
 ```text
@@ -130,6 +138,7 @@ text-to-tile/
 ├─ src/                  Interfaz (HTML, CSS y JavaScript sin compilar)
 │  ├─ index.html
 │  ├─ app.js
+│  ├─ i18n.js            Traducción al inglés
 │  ├─ fonts/             Figtree y JetBrains Mono (OFL 1.1)
 │  └─ img/               Ícono y logo de Cleridor
 ├─ src-tauri/            App de escritorio (Rust + Tauri 2)
@@ -145,7 +154,7 @@ text-to-tile/
 ### Publicar una versión
 
 1. Sube la versión en `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` y `APP_VERSION` en `src/app.js`.
-2. Anota los cambios en [CHANGELOG.md](CHANGELOG.md).
+2. Anota los cambios en [CHANGELOG.md](CHANGELOG.md) y [CHANGELOG.en.md](CHANGELOG.en.md).
 3. Crea la etiqueta y súbela:
 
    ```powershell

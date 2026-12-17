@@ -1,0 +1,418 @@
+/*!
+ * Text to Tile — idiomas (español original, inglés como segunda lengua).
+ * Hecho por Cleridor · https://cleridor.cl
+ * © 2026 Cleridor. Licencia de código disponible: ver el archivo LICENSE.
+ *
+ * La interfaz está escrita en español. Cuando se elige inglés, este archivo
+ * traduce cada texto visible (y los que aparecen después: avisos, listas,
+ * mensajes) usando el diccionario de abajo. Para agregar un texto nuevo basta
+ * con sumarlo a EN (texto fijo) o a PATTERNS (texto con números o nombres).
+ */
+'use strict';
+(function () {
+  const KEY = 'text-to-tile-lang';
+  let lang = 'es';
+  try { lang = localStorage.getItem(KEY) === 'en' ? 'en' : 'es'; } catch (e) { /* sin almacenamiento */ }
+
+  // ---------------------------------------------------------------- textos fijos
+  const EN = {
+    // Encabezado, pie y acerca de
+    'Escribe el tile con letras, elige los colores y exporta el tileset.': 'Write the tile with letters, pick the colors and export the tileset.',
+    'Deshacer (Ctrl+Z)': 'Undo (Ctrl+Z)', '↶ Deshacer': '↶ Undo',
+    'Rehacer (Ctrl+Y)': 'Redo (Ctrl+Y)', '↷ Rehacer': '↷ Redo',
+    'Muestra la guía de primeros pasos': 'Show the getting started guide', 'Guía': 'Guide',
+    'Carga el proyecto de ejemplo (se puede deshacer)': 'Load the sample project (can be undone)', 'Ejemplo': 'Sample',
+    'Empieza un proyecto en blanco (se puede deshacer)': 'Start a blank project (can be undone)', 'Nuevo': 'New',
+    'Atajos': 'Shortcuts', 'Versión, licencia y créditos': 'Version, license and credits', 'Acerca de': 'About',
+    'Idioma': 'Language',
+    'Hecho por': 'Made by', 'Logo de Cleridor': 'Cleridor logo', 'Versión': 'Version',
+    'Crea tiles y tilesets de pixel art escribiendo letras y eligiendo colores, sin necesidad de saber dibujar.': 'Create pixel art tiles and tilesets by typing letters and picking colors, no drawing skills needed.',
+    'Hecho por Cleridor': 'Made by Cleridor',
+    'Licencia:': 'License:',
+    'código disponible de Cleridor. Puedes usar Text to Tile gratis, también para juegos comerciales, y todo lo que crees con él es tuyo. Puedes ver el código y proponer mejoras, pero no redistribuirlo, venderlo ni publicarlo como propio. Detalles en el archivo LICENSE.': 'Cleridor source-available license. You can use Text to Tile for free, also for commercial games, and everything you create with it is yours. You can read the code and propose improvements, but not redistribute it, sell it or publish it as your own. Details in the LICENSE file.',
+    'Componentes de terceros:': 'Third-party components:',
+    'Fuentes Figtree y JetBrains Mono (SIL Open Font License 1.1)': 'Figtree and JetBrains Mono fonts (SIL Open Font License 1.1)',
+    'Paletas PICO-8, Sweetie 16 y Endesga 32 (colores publicados en lospec.com)': 'PICO-8, Sweetie 16 and Endesga 32 palettes (colors published on lospec.com)',
+    '© 2026 Cleridor. «Text to Tile», «Cleridor» y sus logos son marcas de Cleridor.': '© 2026 Cleridor. “Text to Tile”, “Cleridor” and their logos are trademarks of Cleridor.',
+    'Cerrar': 'Close',
+
+    // Tamaño y herramientas
+    'Tamaño del tile': 'Tile size', 'Ancho': 'Width', 'Alto': 'Height', 'Aplicar': 'Apply',
+    'Al cambiar el tamaño se conserva el dibujo desde la esquina superior izquierda.': 'Resizing keeps the drawing from the top-left corner.',
+    'Herramientas': 'Tools',
+    'Lápiz (B)': 'Pencil (B)', '✎ Lápiz': '✎ Pencil',
+    'Borrador (E)': 'Eraser (E)', '⌫ Borrar': '⌫ Erase',
+    'Relleno (G)': 'Fill (G)', '▧ Relleno': '▧ Fill',
+    'Cuentagotas (I)': 'Eyedropper (I)', '⊙ Tomar': '⊙ Pick',
+    'Línea (L): arrastra de un punto a otro': 'Line (L): drag from one point to another', '╱ Línea': '╱ Line',
+    'Rectángulo (R): arrastra de esquina a esquina': 'Rectangle (R): drag from corner to corner', '▭ Rect.': '▭ Rect.',
+    'Rectángulo relleno o solo borde': 'Filled rectangle or outline only',
+    '■ Relleno: no': '■ Filled: no', '■ Relleno: sí': '■ Filled: yes',
+    'Espejo': 'Mirror',
+    'Espejo horizontal (M): lo que pintas a un lado se copia al otro': 'Horizontal mirror (M): what you paint on one side is copied to the other',
+    '⇹ Horizontal': '⇹ Horizontal',
+    'Espejo vertical (N): copia arriba/abajo': 'Vertical mirror (N): copies top/bottom', '⇳ Vertical': '⇳ Vertical',
+    'Desplazar a la izquierda (con vuelta)': 'Shift left (wraps around)', 'Desplazar arriba': 'Shift up',
+    'Desplazar abajo': 'Shift down', 'Desplazar a la derecha': 'Shift right',
+    'Desplaza medio tile para revisar las costuras en el centro': 'Shift half a tile to check the seams in the middle',
+    '½ Centro': '½ Center', 'Voltear horizontal': 'Flip horizontally', 'Voltear vertical': 'Flip vertically',
+    'Limpiar lienzo': 'Clear canvas',
+    'Clic izquierdo pinta con el color activo, clic derecho borra (pone «.»).': 'Left click paints with the active color, right click erases (sets “.”).',
+
+    // Paletas
+    'Paletas (mismo dibujo, otros colores)': 'Palettes (same drawing, other colors)',
+    'Paleta activa': 'Active palette', 'Paleta anterior ([)': 'Previous palette ([)', 'Paleta siguiente (])': 'Next palette (])',
+    'Nombre de la paleta': 'Palette name',
+    'Copia la paleta actual para cambiarle los colores': 'Copy the current palette to change its colors',
+    'Duplicar': 'Duplicate', 'Eliminar esta paleta': 'Delete this palette',
+    'Colores con símbolos': 'Colors with symbols', '+ Añadir color': '+ Add color',
+    'Cargar «Bosque Oscuro»': 'Load “Dark Forest”',
+    'Añade las paletas de ejemplo Nieve y Cueva de cristal': 'Add the sample palettes Snow and Crystal Cave',
+    '+ Nieve y Cueva': '+ Snow and Cave',
+    'Paletas conocidas': 'Known palettes', 'Paleta conocida': 'Known palette',
+    'Crea una paleta nueva con tus mismas letras, cada color cambiado por el más parecido de esta paleta': 'Create a new palette with your same letters, each color replaced by the closest one in this palette',
+    'Adaptar mi paleta': 'Adapt my palette',
+    'Agrega todos estos colores como símbolos nuevos': 'Add all these colors as new symbols', 'Añadir todos': 'Add all',
+    'Clic en un color: se lo pone al símbolo activo (': 'Click a color: it is set on the active symbol (',
+    '). Mayús+clic: lo agrega como símbolo nuevo.': '). Shift+click: adds it as a new symbol.',
+    'Las letras son las mismas en todas las paletas: cambiar de paleta recolorea el lienzo, la bandeja y la escena. Añadir, renombrar o borrar un símbolo afecta a todas; el color y el nombre, solo a la actual.': 'Letters are the same in every palette: switching palettes recolors the canvas, the tray and the scene. Adding, renaming or deleting a symbol affects all of them; the color and the name, only the current one.',
+    'Transparente / Vacío': 'Transparent / Empty', 'Reservado': 'Reserved',
+    'Color de': 'Color of', 'Símbolo': 'Symbol', 'Código hex': 'Hex code', 'Eliminar color': 'Delete color',
+    'Nombre (opcional)': 'Name (optional)', 'Nombre': 'Name',
+
+    // Guía
+    'Primeros pasos': 'Getting started',
+    'Este es un proyecto de ejemplo: 6 piezas de suelo de bosque (3 que encajan en horizontal y 3 en vertical) y una escena armada con ellas. Juega con él; con «Nuevo» empiezas en blanco y con «Ejemplo» vuelves aquí.': 'This is a sample project: 6 forest ground pieces (3 that fit horizontally and 3 vertically) and a scene built with them. Play with it; “New” starts a blank project and “Sample” brings you back here.',
+    'Ocultar la guía (vuelve con el botón Guía)': 'Hide the guide (bring it back with the Guide button)', 'Ocultar': 'Hide',
+    'Ver dónde': 'Show me',
+    'Cada color tiene una': 'Each color has a', 'letra': 'letter',
+    '. Cambia un color y todo el dibujo se recolorea; prueba otra paleta con ◀ ▶.': '. Change a color and the whole drawing is recolored; try another palette with ◀ ▶.',
+    'El tile es un': 'The tile is a', 'mapa de letras': 'letter map',
+    '. Cambia algunas letras y pulsa «Pintar en el lienzo».': '. Change some letters and press “Paint on canvas”.',
+    'Retoca a mano': 'Touch up by hand',
+    ': clic pinta con el color activo, clic derecho borra. Ctrl+Z deshace.': ': click paints with the active color, right click erases. Ctrl+Z undoes.',
+    'La': 'The', 'vista previa': 'preview',
+    'repite el tile (3×3 o 1×3) para ver si encaja sin costuras.': 'repeats the tile (3×3 or 1×3) to check that it fits without seams.',
+    'Guarda tiles en la': 'Save tiles to the', 'bandeja': 'tray',
+    ': forman la hoja (tileset) que usará tu juego.': ': they form the sheet (tileset) your game will use.',
+    'Arma un': 'Build a', 'nivel de prueba': 'test level',
+    ': elige un tile en la bandeja y haz clic en la escena para colocarlo.': ': pick a tile in the tray and click on the scene to place it.',
+    'Exporta': 'Export',
+    'PNG o el paquete para Flame/Tiled, y guarda tu proyecto en .json.': 'PNG or the Flame/Tiled package, and save your project as .json.',
+
+    // Pestañas y lienzo
+    'Secciones del centro': 'Center sections', '✎ Tile y texto': '✎ Tile and text', '▦ Escena': '▦ Scene', '◩ Autotile': '◩ Autotile',
+    'Zoom': 'Zoom', 'Alejar (-)': 'Zoom out (-)', 'Acercar (+)': 'Zoom in (+)', 'Ajustar': 'Fit',
+    'Cuadrícula': 'Grid', 'Ver letras': 'Show letters',
+    'Pasa el ratón sobre el lienzo para ver la posición.': 'Hover over the canvas to see the position.',
+    'Transparente': 'Transparent', '(no está en la paleta)': '(not in the palette)',
+
+    // Animación
+    'Cuadros de animación': 'Animation frames',
+    'Nuevo cuadro copiando el actual': 'New frame copying the current one', '+ Cuadro': '+ Frame',
+    'Nuevo cuadro vacío': 'New empty frame', '+ Vacío': '+ Empty',
+    'Mover a la izquierda': 'Move left', 'Mover a la derecha': 'Move right',
+    'Eliminar cuadro': 'Delete frame', 'Papel cebolla': 'Onion skin',
+    '▶ Reproducir': '▶ Play', '■ Detener': '■ Stop', 'Velocidad': 'Speed', 'cuadros/s': 'frames/s',
+    'Guarda cada cuadro en la bandeja y los marca como un tile animado': 'Save each frame to the tray and mark them as an animated tile',
+    'Enviar a la bandeja como animación': 'Send to tray as animation',
+    'Tira PNG': 'PNG strip', 'Tira escalada': 'Scaled strip',
+    'Cada cuadro es una copia del tile que puedes retocar (agua, antorchas, pasto moviéndose). Teclas': 'Each frame is a copy of the tile you can touch up (water, torches, swaying grass). Keys',
+    'para pasar de cuadro. Al enviarlos a la bandeja quedan como tile animado: se mueven en la Vista de escena y viajan en el paquete Flame/Tiled.': 'move between frames. Once sent to the tray they become an animated tile: they move in the Scene view and travel in the Flame/Tiled package.',
+    'Cuadro': 'Frame',
+
+    // Mapa de texto
+    'Mapa de texto': 'Text map',
+    'Lo que pintas en el lienzo se escribe solo en el texto, y lo que escribes se pinta solo al dejar de escribir': 'What you paint on the canvas is written into the text, and what you type is painted when you stop typing',
+    'En vivo': 'Live', 'Ajustar tamaño al texto': 'Fit size to text',
+    'Prefijo «Fila N:»': '“Row N:” prefix', 'Separar con espacios': 'Separate with spaces',
+    'Cambiar': 'Replace', 'Símbolo a buscar': 'Symbol to find',
+    'Invertir: buscar el otro símbolo': 'Swap: search for the other symbol', 'Símbolo nuevo': 'New symbol',
+    'Dónde cambiar': 'Where to replace', 'en este cuadro': 'in this frame', 'en todos los cuadros': 'in all frames',
+    'en cuadros y bandeja': 'in frames and tray', 'Las A pasan a O y las O pasan a A': 'A becomes O and O becomes A',
+    'Intercambiar': 'Swap', '▼ Pintar en el lienzo': '▼ Paint on canvas',
+    '▲ Generar texto desde el lienzo': '▲ Generate text from canvas', 'Copiar texto': 'Copy text',
+    'Mapa de ejemplo': 'Sample map',
+    'Con «En vivo» activo, lo que pintas aparece en el texto y lo que escribes se pinta al dejar de escribir. Acepta «Fila 0:», «Row 0:», «0:», espacios o filas entre comillas. «.» es transparente.': 'With “Live” on, what you paint shows up in the text and what you type is painted when you stop typing. Accepts “Row 0:”, “Fila 0:”, “0:”, spaces or quoted rows. “.” is transparent.',
+    'Escribe el símbolo a buscar («.» es transparente).': 'Type the symbol to find (“.” is transparent).',
+    'Texto actualizado desde el lienzo.': 'Text updated from the canvas.',
+    'Algunas filas eran más cortas y se completaron con «.».': 'Some rows were shorter and were filled with “.”.',
+    'No encontré filas con símbolos. Pega un mapa como «Fila 0: . . L L».': 'No rows with symbols found. Paste a map like “Row 0: . . L L”.',
+    'Fila': 'Row',
+    '// Cada letra es un color de la paleta y «.» es transparente.': '// Each letter is a palette color and “.” is transparent.',
+    '// Cambia letras y pulsa «Pintar en el lienzo» (o Ctrl+Enter).': '// Change letters and press “Paint on canvas” (or Ctrl+Enter).',
+
+    // Autotile (oculto)
+    'Autotile (terreno automático)': 'Autotile (automatic terrain)', 'Formato': 'Format',
+    '47 tiles · completo (esquinas interiores)': '47 tiles · complete (inner corners)', '16 tiles · solo lados (más simple)': '16 tiles · sides only (simpler)',
+    'Relleno (interior)': 'Fill (interior)', 'Filas de tapa a quitar del relleno': 'Cap rows to remove from the fill',
+    'Busca cuántas filas de arriba son pasto/tapa': 'Find how many top rows are grass/cap', 'Auto': 'Auto',
+    'Superficie (cuando arriba hay aire)': 'Surface (when there is air above)', 'Contorno': 'Outline',
+    'Símbolo de contorno': 'Outline symbol', 'Grosor del contorno': 'Outline thickness', 'Grosor (0 = sin contorno)': 'Thickness (0 = no outline)',
+    'Esquinas redondeadas (px)': 'Rounded corners (px)', 'Nombre del terreno': 'Terrain name', 'Generar prueba': 'Generate preview',
+    'Añadir a la bandeja y crear terreno': 'Add to tray and create terrain',
+    'Con el ejemplo: relleno = lienzo, tapa = 5 filas (el pasto), superficie = lienzo. La prueba muestra un terreno de ejemplo armado solo con las piezas generadas; revísala antes de añadirla. Después, en la Vista de escena, elige el pincel del terreno y pinta: las esquinas y bordes se ponen solos.': 'With the sample: fill = canvas, cap = 5 rows (the grass), surface = canvas. The preview shows a sample terrain built only from the generated pieces; check it before adding it. Then, in the Scene view, pick the terrain brush and paint: corners and edges are placed automatically.',
+    'Lienzo actual': 'Current canvas', 'Igual que el relleno, con contorno': 'Same as the fill, with outline',
+    'Terreno': 'Terrain', 'Pieza': 'Piece',
+
+    // Escena
+    'Vista de escena': 'Scene view', 'celdas': 'cells', 'Pincel de la escena': 'Scene brush',
+    'Llena la fila de abajo con el pincel elegido': 'Fill the bottom row with the chosen brush', 'Llenar suelo': 'Fill floor',
+    'Vaciar escena': 'Clear scene', 'Escena PNG': 'Scene PNG',
+    'Haz clic en un tile de la bandeja (derecha) y luego clic o arrastra aquí para colocarlo; clic derecho para quitarlo. Esta escena se exporta como mapa': 'Click a tile in the tray (right) and then click or drag here to place it; right click removes it. This scene is exported as a',
+    'en el paquete para Flame/Tiled.': 'map in the Flame/Tiled package.',
+    'Pincel: tile elegido de la bandeja': 'Brush: tile chosen in the tray',
+    'Guarda un tile en la bandeja para colocarlo aquí': 'Save a tile to the tray to place it here',
+    'Pintando terreno: los bordes se ajustan solos': 'Painting terrain: edges adjust automatically',
+
+    // Vista previa, bandeja y variantes
+    'Vista previa en mosaico': 'Tiled preview', '1 × 3 horizontal': '1 × 3 horizontal', 'Marcar bordes': 'Mark edges',
+    'Si ves cortes donde se juntan los tiles, usa «½ Centro» para llevar la costura al medio y retocarla.': 'If you see cuts where the tiles meet, use “½ Center” to bring the seam to the middle and touch it up.',
+    'Secciones de la derecha': 'Right sections', 'Bandeja': 'Tray', 'Variantes': 'Variants', 'Exportar': 'Export',
+    'Bandeja de tileset': 'Tileset tray', '+ Guardar tile actual': '+ Save current tile', 'Columnas': 'Columns',
+    'Todavía no hay tiles en la bandeja.': 'There are no tiles in the tray yet.', 'También con doble clic': 'Also with double click',
+    'Editar': 'Edit', 'Reemplazar': 'Replace', 'Eliminar': 'Delete', '· animación': '· animation',
+    'Variantes al azar': 'Random variants', 'Cantidad': 'Amount', 'Cambio': 'Change', 'Intensidad': 'Intensity',
+    'No tocar los bordes': 'Keep edges', 'No tocar transparencias': 'Keep transparency',
+    'Generar variantes': 'Generate variants', 'Añadir marcadas a la bandeja': 'Add selected to tray',
+    'Agrega las marcadas como cuadros después del actual': 'Add the selected ones as frames after the current one',
+    'Usar como cuadros': 'Use as frames',
+    'Parten del lienzo actual y mueven algunos píxeles hacia sus vecinos, sin inventar colores. Clic marca o desmarca; doble clic abre la variante en el lienzo. Con «No tocar los bordes» siguen encajando sin costuras.': 'They start from the current canvas and move some pixels towards their neighbors, without inventing colors. Click selects or deselects; double click opens the variant on the canvas. With “Keep edges” they still fit without seams.',
+    'Clic: marcar · doble clic: abrir en el lienzo': 'Click: select · double click: open on canvas',
+
+    // Exportar y proyecto
+    'Escala': 'Scale', 'Tile PNG (real)': 'Tile PNG (actual size)', 'Tile PNG escalado': 'Scaled tile PNG',
+    'Tileset PNG': 'Tileset PNG', 'Tileset escalado': 'Scaled tileset', 'Para Flame / Tiled': 'For Flame / Tiled',
+    'Paquete Flame/Tiled (.zip)': 'Flame/Tiled package (.zip)', 'Copiar .tmx': 'Copy .tmx', 'Copiar código Dart': 'Copy Dart code',
+    'Incluir el tileset en todas las paletas': 'Include the tileset in every palette',
+    'El .zip trae el tileset PNG, el': 'The .zip includes the tileset PNG, the', ', el mapa': ', the',
+    'de la escena y un LEEME con dónde va cada archivo.': 'map of the scene and a README with where each file goes.',
+    'Proyecto': 'Project', 'Guardar .json': 'Save .json', 'Abrir .json': 'Open .json', 'Copiar proyecto como JSON': 'Copy project as JSON',
+    'El tileset sale sin márgenes ni espacios: en Godot o LDtk usa celdas del mismo tamaño que el tile. Tu trabajo también se guarda solo en este navegador.': 'The tileset has no margins or spacing: in Godot or LDtk use cells the same size as the tile. Your work is also saved automatically on this computer.',
+    'Proyecto de Text to Tile': 'Text to Tile project',
+    'Texto': 'Text', 'Mapa .tmx': '.tmx map', 'Código Dart': 'Dart code', 'Proyecto JSON': 'JSON project',
+    'LEEME.txt': 'README.txt', 'paletas': 'palettes',
+
+    // Atajos
+    'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',
+    'cuentagotas': 'eyedropper', 'línea ·': 'line ·', 'rectángulo ·': 'rectangle ·', 'espejo horizontal / vertical': 'horizontal / vertical mirror',
+    'elige color de la paleta ·': 'pick palette color ·', 'transparente': 'transparent',
+    'paleta anterior / siguiente ·': 'previous / next palette ·', 'cuadro anterior / siguiente': 'previous / next frame',
+    'deshacer ·': 'undo ·', 'rehacer': 'redo', 'zoom ·': 'zoom ·', '+rueda sobre el lienzo': '+wheel over the canvas',
+    'Clic derecho en el lienzo: borrar': 'Right click on the canvas: erase', 'en el texto: pintar': 'in the text: paint',
+    'Doble clic en un color de la paleta: lo pone en «Cambiar» para reemplazarlo': 'Double click a palette color: puts it in “Replace” to swap it',
+    'Entendido': 'Got it',
+
+    // Nombres del proyecto de ejemplo
+    'Bosque Oscuro': 'Dark Forest', 'Nieve': 'Snow', 'Cueva de cristal': 'Crystal Cave',
+    'Luz musgo': 'Moss light', 'Musgo base': 'Moss base', 'Sombra musgo': 'Moss shadow', 'Losa/Piedra': 'Slab/Stone',
+    'Tierra base': 'Dirt base', 'Oscuro/Sombra': 'Dark/Shadow', 'Raíz': 'Root',
+    'Nieve luz': 'Snow light', 'Nieve base': 'Snow base', 'Nieve sombra': 'Snow shadow', 'Piedra fría': 'Cold stone',
+    'Tierra helada': 'Frozen dirt', 'Oscuro': 'Dark', 'Raíz helada': 'Frozen root',
+    'Cristal luz': 'Crystal light', 'Cristal base': 'Crystal base', 'Cristal sombra': 'Crystal shadow',
+    'Roca violeta': 'Violet rock', 'Tierra de cueva': 'Cave dirt', 'Abismo': 'Abyss', 'Raíz de cueva': 'Cave root',
+    'suelo izquierda': 'ground left', 'suelo centro': 'ground center', 'suelo derecha': 'ground right',
+    'pared arriba': 'wall top', 'pared medio': 'wall middle', 'pared abajo': 'wall bottom',
+    'variante': 'variant', 'Paleta 1': 'Palette 1', '(copia)': '(copy)',
+
+    // Avisos
+    'Nada que deshacer': 'Nothing to undo', 'Nada que rehacer': 'Nothing to redo',
+    'Código hex no válido: usa #RRGGBB': 'Invalid hex code: use #RRGGBB',
+    'El símbolo debe ser un solo carácter': 'The symbol must be a single character',
+    '«.» está reservado para transparente': '“.” is reserved for transparent',
+    'No quedan símbolos libres': 'No free symbols left',
+    'Paleta «Bosque Oscuro» cargada': '“Dark Forest” palette loaded',
+    'Paleta duplicada: cambia sus colores sin tocar el dibujo': 'Palette duplicated: change its colors without touching the drawing',
+    'Añadidas: Nieve y Cueva de cristal (pensadas para las letras de Bosque Oscuro)': 'Added: Snow and Crystal Cave (made for the Dark Forest letters)',
+    'Esas paletas ya estaban': 'Those palettes were already there',
+    'Elige primero un color (no el transparente) en la paleta': 'First pick a color (not transparent) in the palette',
+    'Paleta adaptada creada. Cambia entre ambas con [ y ] para compararlas.': 'Adapted palette created. Switch between both with [ and ] to compare them.',
+    'Ya tienes todos esos colores': 'You already have all those colors',
+    'Escribe un solo símbolo en cada casilla (puede ser «.» para transparente)': 'Type a single symbol in each box (it can be “.” for transparent)',
+    'Los dos símbolos son iguales': 'Both symbols are the same',
+    'Lienzo limpio. Ctrl+Z para deshacer.': 'Canvas cleared. Ctrl+Z to undo.',
+    'Agrega al menos un segundo cuadro con «+ Cuadro»': 'Add at least a second frame with “+ Frame”',
+    'Cuadro eliminado. Ctrl+Z para deshacer.': 'Frame deleted. Ctrl+Z to undo.',
+    'Solo hay un cuadro: se guardó como tile normal': 'There is only one frame: it was saved as a regular tile',
+    'El lienzo cambió de tamaño; genera de nuevo': 'The canvas size changed; generate again',
+    'Marca al menos una variante del tamaño actual': 'Select at least one variant of the current size',
+    'Tile eliminado. Ctrl+Z para deshacer.': 'Tile deleted. Ctrl+Z to undo.',
+    'La bandeja está vacía': 'The tray is empty',
+    'La bandeja está vacía: guarda al menos un tile': 'The tray is empty: save at least one tile',
+    'Primero elige un tile en la bandeja': 'First pick a tile in the tray',
+    'Escena vacía. Ctrl+Z para deshacer.': 'Scene cleared. Ctrl+Z to undo.',
+    'Guardado cancelado': 'Save canceled', 'Descarga cancelada': 'Download canceled',
+    'Este visor no permite descargas': 'This viewer does not allow downloads',
+    'No se pudo copiar; selecciónalo y copia con Ctrl+C': 'Could not copy; select it and copy with Ctrl+C',
+    'No pude leer ese archivo: ¿es un proyecto de Text to Tile?': 'Could not read that file: is it a Text to Tile project?',
+    'Proyecto cargado': 'Project loaded', 'Ese JSON no es un proyecto válido': 'That JSON is not a valid project',
+    'En vivo: el texto y el lienzo se actualizan solos': 'Live: text and canvas update automatically',
+    'Proyecto de ejemplo cargado. Ctrl+Z vuelve a lo que tenías.': 'Sample project loaded. Ctrl+Z brings back what you had.',
+    'Proyecto nuevo. Ctrl+Z vuelve a lo que tenías.': 'New project. Ctrl+Z brings back what you had.',
+    'Proyecto en blanco de 16×16. Pinta en el lienzo o escribe un mapa de letras aquí.': 'Blank 16×16 project. Paint on the canvas or type a letter map here.',
+    'Proyecto de ejemplo: la pieza «suelo centro» de 16×16. Cambia letras y pulsa «Pintar en el lienzo», o pinta encima. Las 6 piezas están en la bandeja.': 'Sample project: the 16×16 “ground center” piece. Change letters and press “Paint on canvas”, or paint over it. All 6 pieces are in the tray.',
+    'La superficie y el relleno deben medir lo mismo': 'The surface and the fill must be the same size',
+    'No encontré una tapa clara; ajústala a mano': 'No clear cap found; set it by hand',
+    'Ctrl': 'Ctrl', 'Enter': 'Enter',
+
+    // Paquete Flame/Tiled (LEEME y código)
+    'Dónde va cada archivo en tu proyecto Flutter con Flame:': 'Where each file goes in your Flutter project with Flame:',
+    'Agrega flame_tiled con: flutter pub add flame_tiled': 'Add flame_tiled with: flutter pub add flame_tiled',
+    '(pub elige una versión compatible con tu Flame y tu Flutter; si pub get falla, revisa que flame y flame_tiled sean de la misma generación).': '(pub picks a version compatible with your Flame and Flutter; if pub get fails, check that flame and flame_tiled are from the same generation).',
+    'Los números del mapa son el índice del tile en la bandeja + 1 (0 = vacío).': 'Map numbers are the tile index in the tray + 1 (0 = empty).',
+    '// pubspec.yaml (sección flutter):': '// pubspec.yaml (flutter section):',
+    '// Busca el mapa en assets/tiles/ y el tileset PNG en assets/images/': '// Looks for the map in assets/tiles/ and the tileset PNG in assets/images/',
+    'ejemplo_flame.dart -> código de ejemplo para cargar el mapa': 'ejemplo_flame.dart -> sample code to load the map'
+  };
+
+  // --------------------------------------------- textos con números o nombres
+  // «⟨⟩» marca lo que cambia; en inglés se escribe $1, $2… en el mismo orden.
+  const PATTERNS = [
+    ['Columna ⟨⟩, Fila ⟨⟩ · «⟨⟩» ⟨⟩', 'Column $1, Row $2 · “$3” $4'],
+    ['Reservado · ⟨⟩ px', 'Reserved · $1 px'],
+    ['Pintado: ⟨⟩ columnas × ⟨⟩ filas.', 'Painted: $1 columns × $2 rows.'],
+    ['El mapa mide ⟨⟩×⟨⟩; el máximo es ⟨⟩×⟨⟩.', 'The map is $1×$2; the maximum is $3×$4.'],
+    ['El texto mide ⟨⟩×⟨⟩ y el tile ⟨⟩×⟨⟩: se recortó o completó con «.».', 'The text is $1×$2 and the tile $3×$4: it was cropped or filled with “.”.'],
+    ['Símbolos sin color: ⟨⟩ (revisa el aviso bajo el lienzo).', 'Symbols without a color: $1 (see the notice below the canvas).'],
+    ['Hay ⟨⟩ que no está⟨⟩ en la paleta (marcados en rojo; se exportan como transparentes):', 'There $1 not in the palette (marked in red; exported as transparent):'],
+    ['un símbolo', 'is a symbol'],
+    ['+ Añadir «⟨⟩» (⟨⟩ px)', '+ Add “$1” ($2 px)'],
+    ['«⟨⟩» → transparente', '“$1” → transparent'],
+    ['«⟨⟩» ya está en uso', '“$1” is already in use'],
+    ['«⟨⟩» ya existe en otra paleta', '“$1” already exists in another palette'],
+    ['Símbolo «⟨⟩» → «⟨⟩» (también en el lienzo y la bandeja)', 'Symbol “$1” → “$2” (also on the canvas and in the tray)'],
+    ['«⟨⟩» eliminado de todas las paletas; ⟨⟩ píxeles quedaron transparentes. Ctrl+Z para deshacer.', '“$1” removed from every palette; $2 pixels became transparent. Ctrl+Z to undo.'],
+    ['«⟨⟩» eliminado de todas las paletas.', '“$1” removed from every palette.'],
+    ['«⟨⟩» ahora es ⟨⟩', '“$1” is now $2'],
+    ['Paleta «⟨⟩» eliminada. Ctrl+Z para deshacer.', 'Palette “$1” deleted. Ctrl+Z to undo.'],
+    ['Paleta: ⟨⟩', 'Palette: $1'],
+    ['⟨⟩ · ⟨⟩ colores', '$1 · $2 colors'],
+    ['⟨⟩ colores añadidos como símbolos nuevos', '$1 colors added as new symbols'],
+    ['⟨⟩ «⟨⟩» encontrados · «⟨⟩» no está en la paleta (quedará en rojo)', '$1 “$2” found · “$3” is not in the palette (it will show in red)'],
+    ['⟨⟩ «⟨⟩» encontrados → «⟨⟩» (transparente)', '$1 “$2” found → “$3” (transparent)'],
+    ['⟨⟩ «⟨⟩» encontrados → «⟨⟩» (⟨⟩)', '$1 “$2” found → “$3” ($4)'],
+    ['⟨⟩ «⟨⟩» encontrados → «⟨⟩»', '$1 “$2” found → “$3”'],
+    ['⟨⟩ «⟨⟩» encontrados', '$1 “$2” found'],
+    ['⟨⟩ píxel cambiado: «⟨⟩» ⟨⟩ «⟨⟩». Ctrl+Z para deshacer.', '$1 pixel changed: “$2” $3 “$4”. Ctrl+Z to undo.'],
+    ['⟨⟩ píxeles cambiados: «⟨⟩» ⟨⟩ «⟨⟩». Ctrl+Z para deshacer.', '$1 pixels changed: “$2” $3 “$4”. Ctrl+Z to undo.'],
+    ['No había ningún «⟨⟩» ni «⟨⟩» ahí.', 'There was no “$1” or “$2” there.'],
+    ['No había ningún «⟨⟩» ahí.', 'There was no “$1” there.'],
+    ['Editando tile ⟨⟩. Usa «Reemplazar» para guardar los cambios en la bandeja.', 'Editing tile $1. Use “Replace” to save the changes to the tray.'],
+    ['Guardado como tile ⟨⟩', 'Saved as tile $1'],
+    ['Tile ⟨⟩ reemplazado', 'Tile $1 replaced'],
+    ['Tile ⟨⟩ (doble clic para editar)', 'Tile $1 (double click to edit)'],
+    ['Tile ⟨⟩ de la bandeja', 'Tray tile $1'],
+    ['La bandeja usa tiles de ⟨⟩×⟨⟩; el actual mide ⟨⟩×⟨⟩.', 'The tray uses $1×$2 tiles; the current one is $3×$4.'],
+    ['La bandeja usa tiles de ⟨⟩×⟨⟩.', 'The tray uses $1×$2 tiles.'],
+    ['Todos los tiles de la bandeja deben medir ⟨⟩×⟨⟩; el actual mide ⟨⟩×⟨⟩.', 'Every tile in the tray must be $1×$2; the current one is $3×$4.'],
+    ['⟨⟩ tile de ⟨⟩×⟨⟩ · hoja ⟨⟩ col × ⟨⟩ fila = ⟨⟩×⟨⟩ px', '$1 tile of $2×$3 · sheet $4 col × $5 row = $6×$7 px'],
+    ['⟨⟩ tiles de ⟨⟩×⟨⟩ · hoja ⟨⟩ col × ⟨⟩ fila = ⟨⟩×⟨⟩ px', '$1 tiles of $2×$3 · sheet $4 col × $5 row = $6×$7 px'],
+    ['⟨⟩ tiles de ⟨⟩×⟨⟩ · hoja ⟨⟩ col × ⟨⟩ filas = ⟨⟩×⟨⟩ px', '$1 tiles of $2×$3 · sheet $4 col × $5 rows = $6×$7 px'],
+    ['⟨⟩ variante en la bandeja', '$1 variant in the tray'],
+    ['⟨⟩ variantes en la bandeja', '$1 variants in the tray'],
+    ['⟨⟩ cuadro añadido: pulsa «▶ Reproducir» para verlos', '$1 frame added: press “▶ Play” to see them'],
+    ['⟨⟩ cuadros añadidos: pulsa «▶ Reproducir» para verlos', '$1 frames added: press “▶ Play” to see them'],
+    ['⟨⟩ cuadro · editando el ⟨⟩', '$1 frame · editing #$2'],
+    ['⟨⟩ cuadros · editando el ⟨⟩', '$1 frames · editing #$2'],
+    ['Animación de ⟨⟩ cuadros guardada desde el tile ⟨⟩. Colócala en la escena para verla moverse.', 'Animation of $1 frames saved from tile $2. Place it in the scene to see it move.'],
+    ['Colocando: tile ⟨⟩', 'Placing: tile $1'],
+    ['Pincel: ⟨⟩ (autotile ⟨⟩)', 'Brush: $1 (autotile $2)'],
+    ['Tile: ⟨⟩×⟨⟩ px · escalado: ⟨⟩×⟨⟩ px · Tileset: ⟨⟩×⟨⟩ px (escalado ⟨⟩×⟨⟩)', 'Tile: $1×$2 px · scaled: $3×$4 px · Tileset: $5×$6 px (scaled $7×$8)'],
+    ['Tile: ⟨⟩×⟨⟩ px · escalado: ⟨⟩×⟨⟩ px', 'Tile: $1×$2 px · scaled: $3×$4 px'],
+    ['Guardado en ⟨⟩', 'Saved to $1'],
+    ['Guardado: ⟨⟩', 'Saved: $1'],
+    ['Descargando ⟨⟩', 'Downloading $1'],
+    ['No se pudo guardar: ⟨⟩', 'Could not save: $1'],
+    ['No se pudo guardar (⟨⟩)', 'Could not save ($1)'],
+    ['No se pudo abrir: ⟨⟩', 'Could not open: $1'],
+    ['No se pudo abrir ⟨⟩', 'Could not open $1'],
+    ['⟨⟩ copiado al portapapeles', '$1 copied to the clipboard'],
+    ['Proyecto «⟨⟩» cargado', 'Project “$1” loaded'],
+    ['Detecté ⟨⟩ filas de tapa arriba', 'Detected $1 cap rows at the top'],
+    ['Relleno y superficie son el mismo tile: quité ⟨⟩ filas de tapa del relleno (puedes cambiarlo)', 'Fill and surface are the same tile: I removed $1 cap rows from the fill (you can change it)'],
+    ['⟨⟩ piezas de ⟨⟩×⟨⟩', '$1 pieces of $2×$3'],
+    ['⟨⟩ piezas en la bandeja. En la Vista de escena ya puedes pintar con «⟨⟩».', '$1 pieces in the tray. In the Scene view you can now paint with “$2”.'],
+    ['Paquete de Text to Tile: ⟨⟩', 'Text to Tile package: $1'],
+    ['Tiles de ⟨⟩x⟨⟩ px, ⟨⟩ tiles en ⟨⟩ columnas. Paleta principal: ⟨⟩.', '$1x$2 px tiles, $3 tiles in $4 columns. Main palette: $5.'],
+    ['⟨⟩ -> assets/tiles/ (el mapa de la Vista de escena; capa "Suelo")', '$1 -> assets/tiles/ (the Scene view map; layer "Suelo")'],
+    ['⟨⟩.tsx -> assets/tiles/ (el tileset suelto, para reutilizarlo en el editor Tiled)', '$1.tsx -> assets/tiles/ (the standalone tileset, to reuse it in the Tiled editor)'],
+    ['Para abrir el .tmx en el editor Tiled, deja una copia de ⟨⟩ en la misma carpeta que el .tmx.', 'To open the .tmx in the Tiled editor, keep a copy of $1 in the same folder as the .tmx.'],
+    ['Incluye ⟨⟩ tile animado (etiqueta <animation> de Tiled). flame_tiled los reproduce solo, sin código extra.', 'Includes $1 animated tile (Tiled <animation> tag). flame_tiled plays it on its own, no extra code.'],
+    ['Incluye ⟨⟩ tiles animados (etiqueta <animation> de Tiled). flame_tiled los reproduce solo, sin código extra.', 'Includes $1 animated tiles (Tiled <animation> tag). flame_tiled plays them on its own, no extra code.'],
+    ['La carpeta "paletas" trae el mismo tileset en cada paleta. Para cambiar de bioma, reemplaza ⟨⟩ por una de ellas (con el mismo nombre) o carga otra imagen en tu código.', 'The "palettes" folder has the same tileset in each palette. To switch biome, replace $1 with one of them (keeping the same name) or load another image in your code.'],
+    ['Eliminar ⟨⟩', 'Delete $1'],
+    ['Color de ⟨⟩', 'Color of $1'],
+    // Genéricos al final, para que no ganen a los más específicos
+    ['⟨⟩ px', '$1 px'],
+    ['Paleta ⟨⟩', 'Palette $1'],
+    ['⟨⟩ (copia)', '$1 (copy)'],
+    ['Cuadro ⟨⟩', 'Frame $1'],
+    ['Pieza ⟨⟩', 'Piece $1'],
+    ['⟨⟩ símbolos', 'are $1 symbols'],
+  ];
+
+  // ------------------------------------------------------------------ motor
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const RX = PATTERNS.map(([es, en]) => [new RegExp('^' + es.split('⟨⟩').map(esc).join('([\\s\\S]*?)') + '$'), en]);
+
+  function tr(s) {
+    if (lang !== 'en' || typeof s !== 'string' || !s) return s;
+    const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    const core = m[2].replace(/\s+/g, ' ');
+    if (!core) return s;
+    let r = EN[core];
+    if (r === undefined) {
+      for (const [re, en] of RX) {
+        const mm = core.match(re);
+        if (mm) { r = en.replace(/\$(\d)/g, (_, i) => tr(mm[+i] || '')); break; }
+      }
+    }
+    return r === undefined ? s : m[1] + r + m[3];
+  }
+
+  const ATTRS = ['title', 'placeholder', 'aria-label', 'alt'];
+  const SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/;
+  function trNode(n) {
+    if (n.nodeType === 3) {
+      if (n.parentNode && SKIP.test(n.parentNode.nodeName)) return;
+      const v = n.nodeValue, t = tr(v);
+      if (t !== v) n.nodeValue = t;
+    } else if (n.nodeType === 1 && !/^(SCRIPT|STYLE)$/.test(n.nodeName)) {
+      for (const a of ATTRS) {
+        const v = n.getAttribute(a);
+        if (v) { const t = tr(v); if (t !== v) n.setAttribute(a, t); }
+      }
+      // en campos de texto se traducen solo sus etiquetas, nunca lo que escribe la persona
+      if (!SKIP.test(n.nodeName)) n.childNodes.forEach(trNode);
+    }
+  }
+
+  function start() {
+    document.documentElement.lang = lang;
+    const sel = document.getElementById('selLang');
+    if (sel) {
+      sel.value = lang;
+      sel.addEventListener('change', () => {
+        try { localStorage.setItem(KEY, sel.value); } catch (e) { /* sin almacenamiento */ }
+        location.reload();
+      });
+    }
+    if (lang !== 'en') return;
+    trNode(document.body);
+    new MutationObserver(list => {
+      for (const m of list) {
+        if (m.type === 'childList') m.addedNodes.forEach(trNode);
+        else if (m.type === 'characterData') trNode(m.target);
+        else if (m.type === 'attributes') {
+          const v = m.target.getAttribute(m.attributeName);
+          const t = tr(v);
+          if (v && t !== v) m.target.setAttribute(m.attributeName, t);
+        }
+      }
+    }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  }
+
+  window.T = tr;
+  window.I18N = { lang, t: tr };
+  start();
+})();

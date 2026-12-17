@@ -1,5 +1,7 @@
 # Cómo contribuir a Text to Tile
 
+[English](CONTRIBUTING.en.md) · **Español**
+
 ¡Gracias por querer mejorar Text to Tile! Esta guía explica cómo proponer cambios.
 
 ## Antes de empezar
@@ -12,7 +14,7 @@
 
 1. Haz un fork del repositorio y crea una rama con un nombre descriptivo, por ejemplo `mejora/sombreado-automatico`.
 2. Haz tus cambios y pruébalos con `npm run dev`. Para cambios solo de interfaz, también sirve abrir `src/index.html` en un navegador.
-3. Revisa que la app abra sin errores en la consola y que lo existente siga funcionando: pintar, mapa de texto, bandeja, escena y exportar.
+3. Revisa que la app abra sin errores en la consola y que lo existente siga funcionando: pintar, mapa de texto, bandeja, escena y exportar. Pruébala en los dos idiomas.
 4. Abre un pull request explicando **qué** cambia y **por qué**. Si es visual, agrega una captura.
 
 GitHub Actions compilará el instalador de Windows de tu pull request para comprobar que todo sigue compilando.
@@ -20,10 +22,10 @@ GitHub Actions compilará el instalador de Windows de tu pull request para compr
 ## Estilo del código
 
 - **Interfaz (`src/`):** HTML, CSS y JavaScript sin frameworks ni compilación. Mantén ese enfoque: abre directo en el navegador y no necesita `npm run build` para probarse.
-- **Textos de la interfaz en español,** con un lenguaje simple: la herramienta está pensada para personas que no saben de diseño.
+- **Textos de la interfaz en español,** con un lenguaje simple: la herramienta está pensada para personas que no saben de diseño. Agrega la versión en inglés de cada texto nuevo en `src/i18n.js`.
 - **Rust (`src-tauri/`):** formatea con `cargo fmt` y revisa con `cargo clippy`.
 - No agregues dependencias nuevas sin conversarlo antes.
-- Si agregas un recurso de terceros (fuente, paleta, ícono), confirma que su licencia lo permite y anótalo en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Si agregas un recurso de terceros (fuente, paleta, ícono), confirma que su licencia lo permite y anótalo en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) y [THIRD_PARTY_NOTICES.en.md](THIRD_PARTY_NOTICES.en.md).
 
 ## Reportar errores
 

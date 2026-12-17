@@ -1,0 +1,24 @@
+# Changelog
+
+**English** · [Español](CHANGELOG.md)
+
+Every Text to Tile version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] — 2026-12-17
+
+First desktop release.
+
+### Added
+
+- Desktop app for Windows, macOS and Linux built with Tauri 2, with native save and open dialogs.
+- Interface in Spanish (original) and English, with a language selector.
+- Text map and canvas synced live; tolerant reader that accepts “Fila N:” / “Row N:” prefixes, `//` comments and quoted rows.
+- Palettes with letters, several palettes per project (Dark Forest, Snow, Crystal Cave) and known palettes (PICO-8, Sweetie 16, Endesga 32).
+- Tools: pencil, eraser, fill, eyedropper, line, rectangle, mirror, wrap-around shift, “½ Center” and flip.
+- Tiled preview in 3×3 and 1×3.
+- Tileset tray, scene view, animation frames with onion skin, random variants and find and replace for letters.
+- Export to PNG (actual size and scaled), tileset PNG with no margins, Flame/Tiled package (`.tmx`, `.tsx`, PNG) and `.json` project.
+- Sample project with 6 forest ground pieces and a getting started guide.
+- Cleridor branding, “About” dialog and bundled fonts so it works offline.
+
+[0.1.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.1.0
