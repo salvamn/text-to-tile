@@ -48,7 +48,7 @@ header select{min-height:34px;padding:6px 8px}
   <img class="logo" src="img/icono.png" alt="">
   <div><h1>Text to Tile</h1><p>Escribe el tile con letras, elige los colores y exporta el tileset.</p></div>
   <div class="sp"></div>
-  <div class="row"><button id="bUndo" title="Deshacer (Ctrl+Z)">↶ Deshacer</button><button id="bRedo" title="Rehacer (Ctrl+Y)">↷ Rehacer</button><button id="bGuide" title="Muestra la guía de primeros pasos">Guía</button><button id="bExample" title="Carga el proyecto de ejemplo (se puede deshacer)">Ejemplo</button><button id="bNew" title="Empieza un proyecto en blanco (se puede deshacer)">Nuevo</button><button id="bHelp">Atajos</button><button id="bAbout" title="Versión, licencia y créditos">Acerca de</button><select id="selLang" aria-label="Idioma" title="Idioma"><option value="es">Español</option><option value="en">English</option></select></div>
+  <div class="row"><button id="bUndo" title="Deshacer (Ctrl+Z)">↶ Deshacer</button><button id="bRedo" title="Rehacer (Ctrl+Y)">↷ Rehacer</button><button id="bOpenTop" title="Abrir un proyecto .json (Ctrl+O)">📂 Abrir</button><button id="bPaste" title="Pega un proyecto JSON o un mapa de texto (Ctrl+Shift+V)">📋 Pegar JSON</button><button id="bGuide" title="Muestra la guía de primeros pasos">Guía</button><button id="bExample" title="Carga el proyecto de ejemplo (se puede deshacer)">Ejemplo</button><button id="bNew" title="Empieza un proyecto en blanco (se puede deshacer)">Nuevo</button><button id="bHelp">Atajos</button><button id="bAbout" title="Versión, licencia y créditos">Acerca de</button><select id="selLang" aria-label="Idioma" title="Idioma"><option value="es">Español</option><option value="en">English</option></select></div>
 </header>
 
 <style>
@@ -468,6 +468,14 @@ footer.brand .sp{flex:1}
 #about .by img{height:34px}
 #about a{color:var(--acc)}
 #about ul{margin:6px 0 12px;padding-left:18px;color:#c7cad3;font-size:13px;line-height:1.7}
+#paste{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:40}
+#paste.v{display:grid}
+#paste>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;max-width:640px;width:calc(100% - 32px);max-height:90vh;display:flex;flex-direction:column;gap:10px}
+#paste h2{margin:0;font-size:20px;color:var(--ink)}
+#paste p{margin:0;color:#c7cad3;font-size:13px}
+#pasteTxt{width:100%;min-height:260px;flex:1;resize:vertical;font:13px/1.4 'JetBrains Mono',monospace}
+#pasteErr{color:#ff8a8a;font-size:13px;min-height:18px}
+#paste .bt{display:flex;gap:8px;justify-content:flex-end}
 </style>
 <footer class="brand">
   <span>Text to Tile <span id="appVer">v0.2.0</span></span>
@@ -485,12 +493,21 @@ footer.brand .sp{flex:1}
   <button class="pri" id="bAboutX">Cerrar</button>
 </div></div>
 <div id="toast" role="status"></div>
+<div id="paste" role="dialog" aria-modal="true" aria-labelledby="pasteT"><div>
+  <h2 id="pasteT">Pegar proyecto o mapa</h2>
+  <p>Pega aquí un proyecto JSON de Text to Tile (por ejemplo, el que te dio una IA o el de «Copiar proyecto como JSON») o un mapa de texto. Se dibuja al instante.</p>
+  <textarea id="pasteTxt" spellcheck="false" placeholder="{ &quot;app&quot;: &quot;text-to-tile&quot;, ... }"></textarea>
+  <div id="pasteErr"></div>
+  <div class="bt"><button id="bPasteX">Cancelar</button><button class="pri" id="bPasteGo">Cargar (Ctrl+Enter)</button></div>
+</div></div>
 <div id="help"><div><h2>Atajos de teclado</h2><ul>
 <li><kbd>B</kbd> lápiz · <kbd>E</kbd> borrador · <kbd>G</kbd> relleno · <kbd>I</kbd> cuentagotas</li>
 <li><kbd>L</kbd> línea · <kbd>R</kbd> rectángulo · <kbd>M</kbd> / <kbd>N</kbd> espejo horizontal / vertical</li>
 <li><kbd>1</kbd>–<kbd>9</kbd> elige color de la paleta · <kbd>0</kbd> transparente</li>
 <li><kbd>[</kbd> / <kbd>]</kbd> paleta anterior / siguiente · <kbd>,</kbd> / <kbd>.</kbd> cuadro anterior / siguiente</li>
 <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer</li>
+<li><kbd>Ctrl</kbd>+<kbd>O</kbd> abrir proyecto · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> pegar JSON</li>
+<li><kbd>Ctrl</kbd>+<kbd>V</kbd> fuera de los cuadros de texto: carga el proyecto JSON copiado</li>
 <li><kbd>+</kbd> / <kbd>−</kbd> zoom · <kbd>Ctrl</kbd>+rueda sobre el lienzo</li>
 <li>Clic derecho en el lienzo: borrar</li>
 <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> en el texto: pintar</li>

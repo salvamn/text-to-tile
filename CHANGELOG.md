@@ -4,6 +4,13 @@
 
 Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+
+- Botones **📂 Abrir** y **📋 Pegar JSON** en la barra de arriba. Pegar JSON carga un proyecto (o un mapa de texto) al instante, acepta el bloque ```json de una IA, filas con espacios y deduce el tamaño del tile.
+- <kbd>Ctrl</kbd>+<kbd>V</kbd> fuera de los cuadros de texto carga el proyecto JSON copiado; <kbd>Ctrl</kbd>+<kbd>O</kbd> abre un proyecto.
+
 ## [0.2.0] — 2026-12-17
 
 ### Agregado

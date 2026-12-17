@@ -77,7 +77,7 @@ Text to Tile works offline. Your work is saved automatically on your computer; u
 ## Getting started
 
 1. **Pick the colors** in the left column: each color has a letter.
-2. **Type or paste the letter map** in “Text map”. With “Live” on, it is painted when you stop typing.
+2. **Type or paste the letter map** in “Text map”. With “Live” on, it is painted when you stop typing. If you have a whole project as JSON, use **📂 Open** or **📋 Paste JSON** in the top bar.
 3. **Touch up by hand** on the canvas: click paints, right click erases, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.
 4. **Check the preview** in 3×3 or 1×3 to see whether the tile fits without seams.
 5. **Save the tile to the tray**, or create a **terrain set** in the **Terrain** tab and paint a level in the **Scene** tab.
@@ -106,6 +106,9 @@ world.add(map);
 | <kbd>[</kbd> <kbd>]</kbd> | Previous / next palette |
 | <kbd>,</kbd> <kbd>.</kbd> | Previous / next animation frame |
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Undo / redo |
+| <kbd>Ctrl</kbd>+<kbd>O</kbd> | Open a .json project |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> | Paste a JSON project or a text map |
+| <kbd>Ctrl</kbd>+<kbd>V</kbd> (outside text boxes) | Load the copied JSON project |
 
 ## Asking an AI for a tile
 
@@ -156,6 +159,19 @@ Row  1: . L M L . . L M M L . . L M L .
 Row  2: L M M M L L M M S M L L M M M L
 …
 ```
+
+**Want it even faster?** Ask for the tile as a JSON project and paste it with **📋 Paste JSON** (at the top of the app) or with <kbd>Ctrl</kbd>+<kbd>V</kbd> over the app: it loads with the palette included, no adding colors by hand. Add this at the end of your request:
+
+```text
+Give me the result as Text to Tile JSON, in a code block, like this:
+{
+  "palette": [ {"symbol": "L", "hex": "#A3C95B", "name": "Moss light"} ],
+  "map": [ "L L M . . .", "..." ]
+}
+"map" has one row per line of the tile, with the letters separated by spaces.
+```
+
+Text to Tile accepts the ```` ```json ```` block exactly as you copy it from the AI, rows with or without spaces, and works out the tile size from the map. If the JSON has an error, the paste window tells you which one.
 
 **Tips**
 

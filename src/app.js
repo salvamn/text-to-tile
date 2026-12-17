@@ -46,7 +46,8 @@ const palMap=(pal=S.pal)=>{const m=new Map();pal.forEach(p=>m.set(p.s,p));return
 const rgb=h=>{h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]};
 const lum=h=>{const[r,g,b]=rgb(h);return(r*299+g*587+b*114)/1000};
 const toRows=(g,w,h)=>{const r=[];for(let y=0;y<h;y++)r.push(g.slice(y*w,y*w+w).join(''));return r};
-const fromRows=(rows,w,h)=>{const g=[];for(let y=0;y<h;y++){const c=chars(rows[y]||'');for(let x=0;x<w;x++)g.push(c[x]??'.')}return g};
+const rowCells=(row,w)=>{let c=chars(String(row||''));if(c.length>w&&c.includes(' '))c=c.filter(ch=>!/\s/.test(ch));return c};// acepta filas con espacios («A B C»), como las escriben las IA
+const fromRows=(rows,w,h)=>{const g=[];for(let y=0;y<h;y++){const c=rowCells(rows[y],w);for(let x=0;x<w;x++)g.push(c[x]??'.')}return g};
 function normHex(v){v=String(v).trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(v))v=v.split('').map(c=>c+c).join('');return /^[0-9a-f]{6}$/i.test(v)?'#'+v.toUpperCase():null}
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('v');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('v'),2600)}
 
@@ -755,12 +756,52 @@ $('bOpen').onclick=async()=>{
   }catch(e){toast('No se pudo abrir: '+e)}
 };
 $('fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;openProject(await f.text(),f.name)};
+/* ---------- pegar un proyecto JSON o un mapa de texto ---------- */
+// Quita los bloques ``` que suelen agregar las IA y el texto que rodea al JSON.
+function cleanPaste(s){
+  s=String(s||'').replace(/^\uFEFF/,'').trim();
+  const fence=s.match(/```[a-zA-Z]*\s*\n([\s\S]*?)```/);if(fence)s=fence[1].trim();
+  if(!/^[{[]/.test(s)){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a&&/"map"\s*:/.test(s))s=s.slice(a,b+1)}
+  return s;
+}
+const isProject=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Array.isArray(o.map);
+// Devuelve '' si cargó bien, o el mensaje de error para mostrar.
+function importPasted(raw){
+  const s=cleanPaste(raw);if(!s)return T('Pega algo primero.');
+  if(/^[{[]/.test(s)){
+    let o;try{o=JSON.parse(s)}catch(err){return T('El JSON tiene un error: ')+String(err.message||err)}
+    if(!isProject(o))return T('Ese JSON no es un proyecto de Text to Tile (le falta "map").');
+    // si falta el tamaño, se deduce del mapa
+    if(!(o.tileH|0))o.tileH=o.map.length;if(!(o.tileW|0))o.tileW=Math.max(1,...o.map.map(r=>chars(String(r||'')).filter(ch=>!/\s/.test(ch)).length));
+    try{push();load(o);uiSync();all();toast(T('Proyecto pegado'));return ''}catch(err){return T('No pude cargar ese proyecto: ')+String(err.message||err)}
+  }
+  // no es JSON: se trata como mapa de texto
+  push();$('txt').value=s;setTab('tile');applyText();toast(T('Mapa de texto pegado'));return '';
+}
+function openPaste(){
+  $('pasteErr').textContent='';$('pasteTxt').value='';$('paste').classList.add('v');$('pasteTxt').focus();
+  try{navigator.clipboard?.readText?.().then(c=>{const s=cleanPaste(c);if(s&&!$('pasteTxt').value&&(/^[{[]/.test(s)||/fila|row/i.test(s))){$('pasteTxt').value=c;$('pasteTxt').select()}}).catch(()=>{})}catch(e){}
+}
+const closePaste=()=>$('paste').classList.remove('v');
+$('bPaste').onclick=openPaste;$('bPasteX').onclick=closePaste;
+$('bPasteGo').onclick=()=>{const m=importPasted($('pasteTxt').value);if(m)$('pasteErr').textContent=m;else closePaste()};
+$('pasteTxt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('bPasteGo').click()}});
+$('paste').addEventListener('click',e=>{if(e.target.id==='paste')closePaste()});
+$('bOpenTop').onclick=()=>$('bOpen').click();
+// Ctrl+V fuera de los cuadros de texto: si lo copiado es un proyecto JSON, se carga directo.
+document.addEventListener('paste',e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;
+  const s=cleanPaste(e.clipboardData?.getData('text'));if(!/^[{[]/.test(s))return;
+  e.preventDefault();const m=importPasted(s);if(m)toast(m);
+});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',async e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(/\.json$/i.test(f.name)){try{push();load(JSON.parse(await f.text()));uiSync();all();toast('Proyecto cargado')}catch(err){toast('Ese JSON no es un proyecto válido')}}else if(/\.(txt|md)$/i.test(f.name)){$('txt').value=await f.text();applyText()}});
 
 /* ---------- teclado ---------- */
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){$('help').classList.remove('v');$('about').classList.remove('v')}
+  if(e.key==='Escape'){$('help').classList.remove('v');$('about').classList.remove('v');closePaste()}
+  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='o'){e.preventDefault();$('bOpen').click();return}
+  if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='v'){e.preventDefault();openPaste();return}
   const tg=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg))return;
   const k=e.key.toLowerCase();
   if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
