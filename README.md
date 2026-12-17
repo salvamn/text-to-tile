@@ -208,6 +208,29 @@ npm run build
 
 También puedes abrir `src/index.html` directamente en un navegador para probar la interfaz sin compilar nada. En ese modo, los archivos se descargan en tu carpeta de Descargas.
 
+### Generar el setup en tu PC (Windows)
+
+Si quieres el instalador sin usar GitHub Actions, `scripts/generar-setup.ps1` lo hace todo en tu PC:
+
+1. Revisa Node.js, las herramientas de C++ de Microsoft y Rust. Si falta algo, **te pregunta antes** de instalarlo con winget (gratis).
+2. Usa el código de la carpeta si el script está dentro del repositorio; si lo descargaste suelto, baja el código de GitHub (no necesita Git).
+3. Compila solo el instalador de Windows y deja `Text-to-Tile-setup.exe` en la carpeta **Text to Tile setup** del Escritorio.
+
+Descárgalo y ejecútalo en PowerShell, sin clonar nada:
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/salvamn/text-to-tile/main/scripts/generar-setup.ps1 -OutFile generar-setup.ps1
+powershell -ExecutionPolicy Bypass -File .\generar-setup.ps1
+```
+
+O, si ya clonaste el repositorio:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\generar-setup.ps1
+```
+
+Opciones: `-Rama claude/mi-rama` compila otra rama, `-Destino C:\carpeta` cambia dónde queda el setup y `-SinPreguntar` instala lo que falte sin preguntar. La primera compilación tarda 10 a 20 minutos; las siguientes son mucho más rápidas.
+
 ### Traducciones
 
 La interfaz está escrita en español. `src/i18n.js` tiene el diccionario en inglés y traduce cada texto visible cuando se elige ese idioma. Para agregar un texto nuevo, súmalo a `EN` (texto fijo) o a `PATTERNS` (texto con números o nombres, donde `⟨⟩` marca lo que cambia y `$1`, `$2`… lo mismo en inglés).
@@ -229,6 +252,7 @@ text-to-tile/
 │  └─ tauri.conf.json    Nombre, versión e instaladores
 ├─ assets/app-icon.png   Ícono original (1024×1024)
 ├─ docs/img/             Capturas e imágenes del README
+├─ scripts/              generar-setup.ps1: crea el setup de Windows en tu PC
 └─ .github/workflows/    Compilación de instaladores en GitHub Actions
 ```
 
