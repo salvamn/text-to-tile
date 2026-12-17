@@ -4,6 +4,21 @@
 
 Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Agregado
+
+- Pestaña **Terreno**: crea un set de 16 piezas (bloque 3×3, pilar, plataforma y bloque suelto) a partir de un tile de suelo con pasto, con prueba de nivel antes de añadirlo.
+- **Pincel de terreno** en la Vista de escena: cada celda elige sola su pieza según sus vecinas.
+
+### Cambiado
+
+- Los workflows de GitHub Actions («Compilar» y «Publicar versión») solo se ejecutan a mano.
+
+### Corregido
+
+- Al arrastrar rápido en la Vista de escena se saltaban celdas.
+
 ## [0.1.0] — 2026-12-17
 
 Primera versión de escritorio.

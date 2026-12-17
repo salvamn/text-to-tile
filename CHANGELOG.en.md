@@ -4,6 +4,21 @@
 
 Every Text to Tile version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Terrain** tab: creates a 16-piece set (3×3 block, pillar, platform and single block) from a grass-topped ground tile, with a level preview before adding it.
+- **Terrain brush** in the Scene view: each cell picks its own piece based on its neighbors.
+
+### Changed
+
+- GitHub Actions workflows (“Compilar” and “Publicar versión”) only run manually.
+
+### Fixed
+
+- Dragging fast in the Scene view skipped cells.
+
 ## [0.1.0] — 2026-12-17
 
 First desktop release.

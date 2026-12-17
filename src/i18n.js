@@ -155,6 +155,20 @@
     'Lienzo actual': 'Current canvas', 'Igual que el relleno, con contorno': 'Same as the fill, with outline',
     'Terreno': 'Terrain', 'Pieza': 'Piece',
 
+    // Set de terreno
+    '◩ Terreno': '◩ Terrain', 'Set de terreno': 'Terrain set',
+    'A partir de un tile de suelo con pasto arriba se crean las 16 piezas para armar niveles: bloque 3×3, pilar, plataforma y bloque suelto. Después pintas en la escena y cada celda elige su pieza sola.': 'From a ground tile with grass on top, the 16 pieces to build levels are created: 3×3 block, pillar, platform and single block. Then you paint on the scene and each cell picks its own piece.',
+    'Tile de suelo (con pasto arriba)': 'Ground tile (with grass on top)', 'Filas de pasto': 'Grass rows',
+    'Detecta cuántas filas de arriba son pasto': 'Detect how many top rows are grass', 'Interior': 'Interior',
+    'Automático (tierra del mismo tile)': 'Automatic (dirt from the same tile)', 'Tile': 'Tile',
+    'Añadir a la bandeja y crear pincel': 'Add to tray and create brush',
+    'La prueba muestra un nivel de ejemplo armado solo con las piezas generadas: revísalo antes de añadirlo. Si el pasto queda cortado, ajusta «Filas de pasto». Al añadirlo, en la pestaña Escena aparece el pincel del terreno.': 'The preview shows a sample level built only with the generated pieces: check it before adding it. If the grass looks cut, adjust “Grass rows”. Once added, the terrain brush shows up in the Scene tab.',
+    'Suelo de bosque': 'Forest ground',
+    'arriba izq': 'top left', 'arriba': 'top', 'arriba der': 'top right', 'izq': 'left', 'centro': 'center', 'der': 'right',
+    'abajo izq': 'bottom left', 'abajo': 'bottom', 'abajo der': 'bottom right',
+    'pilar arriba': 'pillar top', 'pilar medio': 'pillar middle', 'pilar abajo': 'pillar bottom',
+    'plataforma izq': 'platform left', 'plataforma centro': 'platform center', 'plataforma der': 'platform right', 'bloque suelto': 'single block',
+
     // Escena
     'Vista de escena': 'Scene view', 'celdas': 'cells', 'Pincel de la escena': 'Scene brush',
     'Llena la fila de abajo con el pincel elegido': 'Fill the bottom row with the chosen brush', 'Llenar suelo': 'Fill floor',
@@ -329,6 +343,9 @@
     ['⟨⟩ copiado al portapapeles', '$1 copied to the clipboard'],
     ['Proyecto «⟨⟩» cargado', 'Project “$1” loaded'],
     ['Detecté ⟨⟩ filas de tapa arriba', 'Detected $1 cap rows at the top'],
+    ['Detecté ⟨⟩ filas de pasto arriba', 'Detected $1 grass rows at the top'],
+    ['Pincel de terreno: ⟨⟩', 'Terrain brush: $1'],
+    ['Tile ⟨⟩ · ⟨⟩', 'Tile $1 · $2'],
     ['Relleno y superficie son el mismo tile: quité ⟨⟩ filas de tapa del relleno (puedes cambiarlo)', 'Fill and surface are the same tile: I removed $1 cap rows from the fill (you can change it)'],
     ['⟨⟩ piezas de ⟨⟩×⟨⟩', '$1 pieces of $2×$3'],
     ['⟨⟩ piezas en la bandeja. En la Vista de escena ya puedes pintar con «⟨⟩».', '$1 pieces in the tray. In the Scene view you can now paint with “$2”.'],
@@ -343,6 +360,7 @@
     ['Eliminar ⟨⟩', 'Delete $1'],
     ['Color de ⟨⟩', 'Color of $1'],
     // Genéricos al final, para que no ganen a los más específicos
+    ['⟨⟩ · ⟨⟩', '$1 · $2'],
     ['⟨⟩ px', '$1 px'],
     ['Paleta ⟨⟩', 'Palette $1'],
     ['⟨⟩ (copia)', '$1 (copy)'],
