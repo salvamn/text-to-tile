@@ -127,8 +127,19 @@ Reglas:
 - Usa como máximo 3 tonos por material (claro, medio y oscuro).
 - Debe repetirse sin cortes hacia los lados: la columna 15 tiene que
   continuar en la columna 0.
-- Entrega solo el mapa dentro de un bloque de código, sin explicaciones.
+- Entrega el mapa dentro de un bloque de código, sin explicaciones.
 ```
+
+**¿No tienes paleta?** Es opcional dársela: también puedes pedirle que la proponga. Reemplaza el bloque «Paleta» de la plantilla por este:
+
+```text
+Paleta: propón tú una de [6] colores que combinen con el tema. Para cada
+color dame una sola letra mayúscula, su código hex y un nombre, así:
+L = #A3C95B (luz musgo)
+Usa «.» para lo transparente. Entrega la paleta antes del mapa.
+```
+
+Para cargar esa paleta en Text to Tile, pega primero el mapa: cada letra nueva aparece en rojo bajo el lienzo con un botón **+ Añadir**. Después, en la columna izquierda, escribe en cada letra el código hex y el nombre que te dio la IA. También puedes crearlas una por una con **+ Añadir color**.
 
 La respuesta se verá así, lista para pegar:
 

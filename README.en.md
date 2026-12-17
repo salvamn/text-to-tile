@@ -127,8 +127,19 @@ Rules:
 - Use at most 3 shades per material (light, mid and dark).
 - It must repeat sideways without seams: column 15 has to continue
   into column 0.
-- Return only the map inside a code block, with no explanations.
+- Return the map inside a code block, with no explanations.
 ```
+
+**No palette yet?** Giving it one is optional: you can also ask it to propose one. Replace the “Palette” block of the template with this:
+
+```text
+Palette: propose one with [6] colors that match the theme. For each color
+give me a single uppercase letter, its hex code and a name, like this:
+L = #A3C95B (moss light)
+Use "." for transparent. Return the palette before the map.
+```
+
+To load that palette into Text to Tile, paste the map first: each new letter shows up in red below the canvas with an **+ Add** button. Then, in the left column, type the hex code and the name the AI gave you for each letter. You can also create them one by one with **+ Add color**.
 
 The answer will look like this, ready to paste:
 
