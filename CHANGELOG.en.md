@@ -8,6 +8,8 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- **✨ Ask an AI**: builds the request for ChatGPT, Claude or Gemini with your size and palette (one tile, 9-piece terrain set, variants or animation), as JSON or text maps.
+- Pasting text with several tiles: each `// name` is a new tile in the tray, and `L = #hex (name)` lines add the palette.
 - Right click no longer opens the browser menu (Reload, Inspect…), except in text boxes, where it is useful to copy and paste.
 - **📂 Open** and **📋 Paste JSON** buttons in the top bar. Paste JSON loads a project (or a text map) instantly, accepts an AI's ```json block and rows with spaces, and works out the tile size.
 - Pasting now **adds the tiles to the tray** without erasing the previous ones, with their colors (if a letter clashes with another color, it gets a free letter). “Replace project” opens what you pasted as a new project.

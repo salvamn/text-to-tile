@@ -112,7 +112,16 @@ world.add(map);
 
 ## Asking an AI for a tile
 
-If you don't know which letters to use, you can ask an AI assistant (Claude, ChatGPT, Gemini…) for the map. Copy this template, change what is in brackets and paste the answer into **Text map**.
+If you don't know which letters to use, you can ask an AI assistant (Claude, ChatGPT, Gemini…) for the map.
+
+**The easy way: ✨ Ask an AI** (top bar). Type what you want (“grass with flowers”), choose whether you want one tile, a 9-piece **terrain set**, variants or an animation, and the app builds the request with your size and palette. Copy it into the AI and paste its answer with **📋 I have the answer**. The tiles go straight to the tray.
+
+Text to Tile understands the answer exactly as the AI gives it, even with text around it:
+
+- **JSON** with `palette` and `tileset.tiles` (see [JSON project format](#json-project-format)).
+- **Text maps**: the palette as lines `L = #A3C95B (moss light)`, and each tile after a `// name` line, with its rows `Fila 0: L L M …`. Each `// name` becomes one tile in the tray.
+
+**By hand:** copy this template, change what is in brackets and paste the answer into **Text map**.
 
 ```text
 I need a [16×16] pixel art tile for a 2D platformer, written as a text map

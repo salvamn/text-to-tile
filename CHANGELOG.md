@@ -8,6 +8,8 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Agregado
 
+- **✨ Pedir a una IA**: arma el pedido para ChatGPT, Claude o Gemini con tu tamaño y tu paleta (un tile, set de terreno de 9 piezas, variantes o animación), en JSON o en mapas de texto.
+- Pegar texto con varios tiles: cada `// nombre` es un tile nuevo en la bandeja, y las líneas `L = #hex (nombre)` agregan la paleta.
 - El clic derecho ya no abre el menú del navegador (Recargar, Inspeccionar…), salvo en los cuadros de texto, donde sirve para copiar y pegar.
 - Botones **📂 Abrir** y **📋 Pegar JSON** en la barra de arriba. Pegar JSON carga un proyecto (o un mapa de texto) al instante, acepta el bloque ```json de una IA, filas con espacios y deduce el tamaño del tile.
 - Pegar ahora **suma los tiles a la bandeja** sin borrar los anteriores, con sus colores (si una letra choca con otro color, recibe una letra libre). «Reemplazar proyecto» abre lo pegado como proyecto nuevo.

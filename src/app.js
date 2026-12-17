@@ -764,7 +764,11 @@ function cleanPaste(s){
   if(!/^[{[]/.test(s)){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a&&/"map"\s*:/.test(s))s=s.slice(a,b+1)}
   return s;
 }
-const isProject=o=>o&&typeof o==='object'&&!Array.isArray(o)&&Array.isArray(o.map);
+const isProject=o=>{
+  if(!o||typeof o!=='object'||Array.isArray(o))return false;
+  if(!Array.isArray(o.map)&&Array.isArray(o.tileset?.tiles)&&Array.isArray(o.tileset.tiles[0]?.map))o.map=o.tileset.tiles[0].map; // la IA a veces omite "map"
+  return Array.isArray(o.map);
+};
 // Pasa los colores pegados a la paleta actual sin cambiar los tiles que ya tienes.
 // Devuelve un mapa letra pegada -> letra final.
 function mergePalette(pal){
@@ -799,6 +803,37 @@ function addToTray(o){
   toast((ok.length===1?T('1 tile añadido a la bandeja'):T('⟨⟩ tiles añadidos a la bandeja').replace('⟨⟩',ok.length))+(bad?' · '+T('⟨⟩ de otro tamaño quedaron fuera').replace('⟨⟩',bad):''));
   return '';
 }
+// Lee texto pegado (por ejemplo, la respuesta de una IA): líneas de paleta «L = #A3C95B (nombre)»,
+// títulos «// nombre» que separan tiles y filas «Fila 0: L L M …», «L L M …» o «LLM…».
+function parsePasteText(raw){
+  let s=String(raw||'').replace(/^\uFEFF/,'');
+  const fences=[...s.matchAll(/```[a-zA-Z]*[^\n]*\n([\s\S]*?)```/g)].map(m=>m[1]);
+  if(fences.length)s=fences.join('\n');
+  const pal=[],tiles=[];let cur=null;
+  const known=new Set(S.pal.map(p=>p.s).concat('.'));
+  const close=()=>{if(cur&&cur.rows.length)tiles.push(cur);cur=null};
+  for(const line0 of s.split(/\r?\n/)){
+    const line=line0.trim();
+    if(!line){if(cur&&cur.rows.length)close();continue}
+    const pm=line.match(/^[-*•]?\s*(\S)\s*[=:]\s*#?([0-9a-f]{6}|[0-9a-f]{3})\b\s*(?:[(\-–—]\s*([^)]*?)\s*\)?)?\s*$/i);
+    if(pm){pal.push({symbol:pm[1],hex:'#'+pm[2],name:(pm[3]||'').trim()});known.add(pm[1]);continue}
+    const nm=line.match(/^(?:\/\/|#{1,6}\s|--\s|tile\s*:|pieza\s*:)\s*(.*)$/i);
+    if(nm){close();cur={name:nm[1].replace(/[*_`]/g,'').trim(),rows:[]};continue}
+    let r=line.replace(/^(?:(?:fila|filas|row|línea|linea|line|f|r)\s*)?#?\s*\d+\s*[:|]\s*/i,'');
+    const fila=r!==line;
+    const q=r.match(/^["'`](.*?)["'`]\s*,?$/);if(q)r=q[1];
+    const tk=r.split(/\s+/).filter(Boolean);
+    let row=null;
+    if(tk.length>1&&tk.every(x=>chars(x).length===1))row=tk.join('');
+    else if(tk.length===1&&chars(tk[0]).length>1&&(fila||chars(tk[0]).every(c=>known.has(c))))row=tk[0];
+    else if(fila&&tk.length)row=tk.join('');
+    if(row===null)continue;                       // texto suelto de la IA: se ignora
+    if(!cur)cur={name:'',rows:[]};
+    cur.rows.push(row);
+  }
+  close();
+  return{pal,tiles};
+}
 // mode: 'add' suma a la bandeja; 'replace' abre lo pegado como proyecto nuevo.
 // Devuelve '' si cargó bien, o el mensaje de error para mostrar.
 function importPasted(raw,mode='add'){
@@ -812,11 +847,15 @@ function importPasted(raw,mode='add'){
     try{push();load(o);uiSync();all();toast(T('Proyecto pegado'));return ''}catch(err){return T('No pude cargar ese proyecto:')+' '+String(err.message||err)}
   }
   // no es JSON: se trata como mapa de texto
-  if(mode==='add'){
-    const r=parseText(s);if(!r.h)return T('No encontré filas en ese mapa.');
-    return addToTray({map:r.rows.map(row=>row.join('')),tileW:r.w,tileH:r.h});
-  }
-  push();$('txt').value=s;setTab('tile');applyText();toast(T('Mapa de texto pegado'));return '';
+  const pt=parsePasteText(raw);
+  if(!pt.tiles.length)return T('No encontré filas en ese mapa.');
+  const proj={palette:pt.pal,map:pt.tiles[0].rows,tileset:{tiles:pt.tiles.map(x=>({name:x.name,map:x.rows}))}};
+  if(mode==='add')return addToTray(proj);
+  if(pt.tiles.length===1&&!pt.pal.length){push();$('txt').value=pt.tiles[0].rows.map(r=>chars(r).join(' ')).join('\n');setTab('tile');applyText();toast(T('Mapa de texto pegado'));return ''}
+  // varios tiles o paleta propia: proyecto nuevo con la paleta actual más la pegada
+  proj.palette=palOut(S.pal).concat(pt.pal.filter(p=>!S.pal.some(q=>q.s===p.symbol)));
+  proj.tileW=rowsW(proj.map);proj.tileH=proj.map.length;
+  try{push();load(proj);const re=mergePalette(palIn(pt.pal));if(re.size){S.tiles.forEach(tl=>tl.grid=tl.grid.map(c=>re.get(c)||c));S.frames=S.frames.map(g=>g.map(c=>re.get(c)||c))}uiSync();all();toast(T('Proyecto pegado'));return ''}catch(err){return T('No pude cargar ese proyecto:')+' '+String(err.message||err)}
 }
 function openPaste(){
   $('pasteErr').textContent='';$('pasteTxt').value='';$('paste').classList.add('v');$('pasteTxt').focus();
@@ -835,6 +874,58 @@ document.addEventListener('paste',e=>{
   const s=cleanPaste(e.clipboardData?.getData('text'));if(!/^[{[]/.test(s))return;
   e.preventDefault();const m=importPasted(s,'add');if(m)toast(m);
 });
+/* ---------- pedir un tile a una IA ---------- */
+function aiPrompt(){
+  const en=(window.I18N&&window.I18N.lang)==='en';
+  const what=$('aiWhat').value.trim()||(en?'a ground tile for a 2D platformer':'un tile de suelo para un juego de plataformas 2D');
+  const kind=$('aiKind').value,n=Math.max(2,Math.min(12,$('aiN').value|0||4)),mine=$('aiPal').value==='mine'&&S.pal.length>0;
+  const nc=Math.max(3,Math.min(16,$('aiNC').value|0||6)),json=$('aiFmt').value==='json',seam=$('aiSeam').checked;
+  const W=S.w,H=S.h,L=[];
+  const palLines=S.pal.map(p=>`${p.s} = ${p.hex}${p.name?' ('+p.name+')':''}`);
+  const count={tile:1,terrain:9,vars:n,anim:n}[kind];
+  if(en){
+    L.push('You are a pixel art artist. Design '+(kind==='terrain'?'a terrain set':kind==='anim'?'an animated tile':kind==='vars'?`${n} variants of one tile`:'a tile')+' for a 2D game: '+what+'.','');
+    L.push(`Size: every tile is exactly ${W}×${H} pixels (${H} rows of ${W} letters).`);
+    if(mine){L.push('Palette (use ONLY these letters; "." is transparent):',...palLines)}
+    else L.push(`Palette: propose ${nc} colors that suit the theme. For each color give one uppercase letter, its hex code and a name, like "L = #A3C95B (moss light)". Use "." for transparent.`);
+    L.push('','Rules:','- Light comes from the top left; shadows go to the bottom right.','- At most 3 shades per material. Avoid single stray pixels of a different color.');
+    if(seam&&kind!=='terrain')L.push(`- It must tile without seams: column ${W-1} continues into column 0 and row ${H-1} continues into row 0.`);
+    if(kind==='terrain')L.push('- Give 9 pieces that fit together, in this order: top left corner, top edge, top right corner, left edge, center, right edge, bottom left corner, bottom edge, bottom right corner.','- The center repeats without seams in all 4 directions. The outer edges are closed with the darkest color.');
+    if(kind==='vars')L.push(`- Give ${n} tiles in the same style, each slightly different, that can be mixed without the change showing.`);
+    if(kind==='anim')L.push(`- Give ${n} animation frames of the same tile. Only a few pixels change from one frame to the next, and the last frame leads back into the first.`);
+    L.push('','Answer format:');
+    if(json){L.push('Reply only with a JSON code block like this:','{','  "palette": [ {"symbol": "L", "hex": "#A3C95B", "name": "moss light"} ],','  "tileset": { "tiles": [ {"name": "piece name", "map": ["L L M . …", "…"]} ] }','}',`Each "map" has ${H} rows and each row has ${W} letters separated by spaces. Give ${count} tile${count>1?'s':''} in "tiles".`)}
+    else{L.push('Reply with a code block.'+(mine?'':' First the palette, one line per color: L = #A3C95B (moss light).')+` Then each tile, starting with a line "// piece name", and its ${H} rows like this:`,'Fila 0: L L M . …',`Each row has ${W} letters separated by spaces. Give ${count} tile${count>1?'s':''}.`)}
+    L.push('',`Before answering, check that every row has exactly ${W} letters and every tile has ${H} rows.`);
+  }else{
+    L.push('Eres un artista de pixel art. Diseña '+(kind==='terrain'?'un set de terreno':kind==='anim'?'un tile animado':kind==='vars'?`${n} variantes de un mismo tile`:'un tile')+' para un juego 2D: '+what+'.','');
+    L.push(`Tamaño: cada tile mide exactamente ${W}×${H} píxeles (${H} filas de ${W} letras).`);
+    if(mine){L.push('Paleta (usa SOLO estas letras; «.» es transparente):',...palLines)}
+    else L.push(`Paleta: propón ${nc} colores que combinen con el tema. Para cada color dame una letra mayúscula, su código hex y un nombre, así: «L = #A3C95B (luz musgo)». Usa «.» para lo transparente.`);
+    L.push('','Reglas:','- La luz viene de arriba a la izquierda; las sombras van abajo a la derecha.','- Máximo 3 tonos por material. Evita píxeles sueltos de un color distinto.');
+    if(seam&&kind!=='terrain')L.push(`- Debe repetirse sin cortes: la columna ${W-1} continúa en la columna 0 y la fila ${H-1} continúa en la fila 0.`);
+    if(kind==='terrain')L.push('- Entrega 9 piezas que encajen entre sí, en este orden: esquina superior izquierda, borde superior, esquina superior derecha, borde izquierdo, centro, borde derecho, esquina inferior izquierda, borde inferior, esquina inferior derecha.','- El centro se repite sin cortes en las 4 direcciones. Los bordes exteriores se cierran con el color más oscuro.');
+    if(kind==='vars')L.push(`- Entrega ${n} tiles del mismo estilo, cada uno un poco distinto, que se puedan mezclar sin que se note el cambio.`);
+    if(kind==='anim')L.push(`- Entrega ${n} cuadros de animación del mismo tile. De un cuadro al siguiente cambian pocos píxeles, y el último vuelve al primero.`);
+    L.push('','Formato de la respuesta:');
+    if(json){L.push('Responde solo con un bloque de código JSON así:','{','  "palette": [ {"symbol": "L", "hex": "#A3C95B", "name": "luz musgo"} ],','  "tileset": { "tiles": [ {"name": "nombre de la pieza", "map": ["L L M . …", "…"]} ] }','}',`Cada "map" tiene ${H} filas y cada fila ${W} letras separadas por espacio. Entrega ${count} tile${count>1?'s':''} en "tiles".`)}
+    else{L.push('Responde con un bloque de código.'+(mine?'':' Primero la paleta, una línea por color: L = #A3C95B (luz musgo).')+` Luego cada tile, empezando con una línea «// nombre de la pieza», y sus ${H} filas así:`,'Fila 0: L L M . …',`Cada fila lleva ${W} letras separadas por espacio. Entrega ${count} tile${count>1?'s':''}.`)}
+    L.push('',`Antes de responder, revisa que cada fila tenga exactamente ${W} letras y cada tile ${H} filas.`);
+  }
+  return L.join('\n');
+}
+function aiUpdate(){
+  const kind=$('aiKind').value;$('aiN').closest('label').hidden=!(kind==='vars'||kind==='anim');
+  $('aiNC').closest('label').hidden=$('aiPal').value!=='new';
+  $('aiInfo').textContent=T('Tamaño del tile: ⟨⟩×⟨⟩ · ⟨⟩ colores en tu paleta').replace('⟨⟩',S.w).replace('⟨⟩',S.h).replace('⟨⟩',S.pal.length)+(S.w*S.h>1024?' · '+T('en tiles grandes las IA se equivocan más: si falla, prueba con 16×16'):'');
+  $('aiOut').value=aiPrompt();
+}
+['aiWhat','aiKind','aiN','aiPal','aiNC','aiFmt','aiSeam'].forEach(id=>$(id).addEventListener('input',aiUpdate));
+$('bAI').onclick=()=>{$('aiDlg').classList.add('v');aiUpdate();$('aiWhat').focus()};
+const closeAI=()=>$('aiDlg').classList.remove('v');
+$('bAIX').onclick=closeAI;$('aiDlg').addEventListener('click',e=>{if(e.target.id==='aiDlg')closeAI()});
+$('bAICopy').onclick=()=>copy($('aiOut').value,T('Pedido para la IA'));
+$('bAIPaste').onclick=()=>{closeAI();openPaste()};
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',async e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(/\.json$/i.test(f.name)){try{push();load(JSON.parse(await f.text()));uiSync();all();toast('Proyecto cargado')}catch(err){toast('Ese JSON no es un proyecto válido')}}else if(/\.(txt|md)$/i.test(f.name)){$('txt').value=await f.text();applyText()}});
 
@@ -849,7 +940,7 @@ document.addEventListener('contextmenu',e=>{
 
 /* ---------- teclado ---------- */
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){$('help').classList.remove('v');$('about').classList.remove('v');closePaste()}
+  if(e.key==='Escape'){$('help').classList.remove('v');$('about').classList.remove('v');closePaste();closeAI()}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='o'){e.preventDefault();$('bOpen').click();return}
   if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='v'){e.preventDefault();openPaste();return}
   const tg=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg))return;
