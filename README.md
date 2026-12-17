@@ -171,7 +171,7 @@ Entrega el resultado como JSON de Text to Tile, en un bloque de código, así:
 "map" lleva una fila por línea del tile, con las letras separadas por espacio.
 ```
 
-Text to Tile acepta el bloque ```` ```json ```` tal cual lo copias de la IA, filas con o sin espacios, y deduce el tamaño del tile a partir del mapa. Si el JSON trae un error, la ventana de pegar te dice cuál.
+Text to Tile acepta el bloque ```` ```json ```` tal cual lo copias de la IA, filas con o sin espacios, y deduce el tamaño del tile a partir del mapa. Si el JSON trae un error, la ventana de pegar te dice cuál. Todos los campos, incluido cómo armar un tileset completo, están en [Formato del proyecto JSON](#formato-del-proyecto-json).
 
 **Consejos**
 
@@ -180,6 +180,56 @@ Text to Tile acepta el bloque ```` ```json ```` tal cual lo copias de la IA, fil
 - **Pide piezas que encajen:** *«ahora haz la pieza izquierda y la derecha del mismo suelo, con el borde exterior cerrado con O»* o *«una pared que se repita hacia abajo: la fila 15 debe continuar en la fila 0»*.
 - **Dale un ejemplo:** pega el mapa de un tile que te guste (botón «Copiar texto») y pide *«otro tile con el mismo estilo, pero con…»*.
 - **Pide animaciones:** *«3 versiones del mismo tile donde el pasto se mueve 1 píxel»*. Luego pega cada una en un cuadro nuevo (**+ Cuadro**).
+
+### Formato del proyecto JSON
+
+Es el mismo formato de **Guardar .json** y **Copiar proyecto como JSON**. Para pegarlo o abrirlo basta con `map`; todo lo demás es opcional.
+
+**Un tile:**
+
+```json
+{
+  "palette": [
+    {"symbol": "L", "hex": "#A3C95B", "name": "Luz musgo"},
+    {"symbol": "M", "hex": "#5B8C3E", "name": "Musgo"},
+    {"symbol": "T", "hex": "#4B3621", "name": "Tierra"}
+  ],
+  "map": ["L L L L", "M M M M", "T T T T", "T T T T"]
+}
+```
+
+**Un tileset completo:** agrega `tileset` con los tiles que irán a la bandeja, en orden. `map` es el tile que queda abierto en el lienzo.
+
+```json
+{
+  "palette": [
+    {"symbol": "L", "hex": "#A3C95B", "name": "Luz musgo"},
+    {"symbol": "M", "hex": "#5B8C3E", "name": "Musgo"},
+    {"symbol": "T", "hex": "#4B3621", "name": "Tierra"}
+  ],
+  "map": ["L L L L", "M M M M", "T T T T", "T T T T"],
+  "tileset": {
+    "columns": 2,
+    "tiles": [
+      {"name": "suelo",           "map": ["L L L L", "M M M M", "T T T T", "T T T T"]},
+      {"name": "tierra",          "map": ["T T T T", "T T T T", "T T T T", "T T T T"]},
+      {"name": "borde izquierdo", "map": [". L L L", ". M M M", ". T T T", ". T T T"]}
+    ]
+  }
+}
+```
+
+| Campo | Qué es |
+|---|---|
+| `map` | **Obligatorio.** Lista de filas del tile; una letra por píxel, con o sin espacios. `.` es transparente. |
+| `palette` | Colores: `symbol` (una letra), `hex` y `name` (opcional). |
+| `tileW`, `tileH` | Tamaño del tile. Si faltan, se sacan de `map`. |
+| `tileset.columns` | Tiles por fila en el tileset PNG. |
+| `tileset.tiles` | Tiles de la bandeja: `name` (opcional), `map` y, si son de otro tamaño, `w` y `h`. Su orden es su índice en el tileset. |
+| `frames`, `fps` | Cuadros de animación del lienzo (cada uno es un `map`) y su velocidad. |
+| `palettes`, `scene`, `terrains`, `animations`, `ui` | Los escribe la app al guardar: paletas extra, escena, terrenos, tiles animados y ajustes. No hace falta escribirlos a mano. |
+
+Para pedirle a una IA un tileset entero, agrega a tu pedido: *«Entrega un JSON de Text to Tile con `palette`, `map` y `tileset.tiles`: un tile por pieza (suelo, borde izquierdo, borde derecho, esquinas…), cada uno con `name` y `map` del mismo tamaño»*.
 
 ## Desarrollo
 

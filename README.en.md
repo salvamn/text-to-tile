@@ -171,7 +171,7 @@ Give me the result as Text to Tile JSON, in a code block, like this:
 "map" has one row per line of the tile, with the letters separated by spaces.
 ```
 
-Text to Tile accepts the ```` ```json ```` block exactly as you copy it from the AI, rows with or without spaces, and works out the tile size from the map. If the JSON has an error, the paste window tells you which one.
+Text to Tile accepts the ```` ```json ```` block exactly as you copy it from the AI, rows with or without spaces, and works out the tile size from the map. If the JSON has an error, the paste window tells you which one. All fields, including how to build a full tileset, are in [JSON project format](#json-project-format).
 
 **Tips**
 
@@ -180,6 +180,56 @@ Text to Tile accepts the ```` ```json ```` block exactly as you copy it from the
 - **Ask for pieces that fit together:** *"now make the left and right pieces of the same ground, with the outer edge closed with O"* or *"a wall that repeats downwards: row 15 must continue into row 0"*.
 - **Give it an example:** paste the map of a tile you like (“Copy text” button) and ask for *"another tile in the same style, but with…"*.
 - **Ask for animations:** *"3 versions of the same tile where the grass moves 1 pixel"*. Then paste each one into a new frame (**+ Frame**).
+
+### JSON project format
+
+It is the same format as **Save .json** and **Copy project as JSON**. To paste or open it, `map` is enough; everything else is optional.
+
+**One tile:**
+
+```json
+{
+  "palette": [
+    {"symbol": "L", "hex": "#A3C95B", "name": "Moss light"},
+    {"symbol": "M", "hex": "#5B8C3E", "name": "Moss"},
+    {"symbol": "T", "hex": "#4B3621", "name": "Dirt"}
+  ],
+  "map": ["L L L L", "M M M M", "T T T T", "T T T T"]
+}
+```
+
+**A full tileset:** add `tileset` with the tiles that go to the tray, in order. `map` is the tile left open on the canvas.
+
+```json
+{
+  "palette": [
+    {"symbol": "L", "hex": "#A3C95B", "name": "Moss light"},
+    {"symbol": "M", "hex": "#5B8C3E", "name": "Moss"},
+    {"symbol": "T", "hex": "#4B3621", "name": "Dirt"}
+  ],
+  "map": ["L L L L", "M M M M", "T T T T", "T T T T"],
+  "tileset": {
+    "columns": 2,
+    "tiles": [
+      {"name": "ground",    "map": ["L L L L", "M M M M", "T T T T", "T T T T"]},
+      {"name": "dirt",      "map": ["T T T T", "T T T T", "T T T T", "T T T T"]},
+      {"name": "left edge", "map": [". L L L", ". M M M", ". T T T", ". T T T"]}
+    ]
+  }
+}
+```
+
+| Field | What it is |
+|---|---|
+| `map` | **Required.** List of the tile's rows; one letter per pixel, with or without spaces. `.` is transparent. |
+| `palette` | Colors: `symbol` (one letter), `hex` and `name` (optional). |
+| `tileW`, `tileH` | Tile size. If missing, taken from `map`. |
+| `tileset.columns` | Tiles per row in the tileset PNG. |
+| `tileset.tiles` | Tray tiles: `name` (optional), `map` and, if they are a different size, `w` and `h`. Their order is their index in the tileset. |
+| `frames`, `fps` | Canvas animation frames (each one a `map`) and their speed. |
+| `palettes`, `scene`, `terrains`, `animations`, `ui` | Written by the app when saving: extra palettes, scene, terrains, animated tiles and settings. No need to write them by hand. |
+
+To ask an AI for a whole tileset, add to your request: *“Give me a Text to Tile JSON with `palette`, `map` and `tileset.tiles`: one tile per piece (ground, left edge, right edge, corners…), each with `name` and a `map` of the same size”*.
 
 ## Development
 
