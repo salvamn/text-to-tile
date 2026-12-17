@@ -4,7 +4,7 @@
 
 Every Text to Tile version. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] — 2026-12-17
 
 ### Added
 
@@ -37,4 +37,5 @@ First desktop release.
 - Sample project with 6 forest ground pieces and a getting started guide.
 - Cleridor branding, “About” dialog and bundled fonts so it works offline.
 
+[0.2.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.2.0
 [0.1.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.1.0

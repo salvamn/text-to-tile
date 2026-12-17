@@ -803,7 +803,7 @@ $('bExample').onclick=()=>{push();resetState();defaults();uiSync();fitZoom();all
 $('bNew').onclick=()=>{push();resetState();S.sets=[{name:T('Bosque Oscuro'),pal:FOREST.map(f=>({...f}))}];S.si=0;S.w=S.h=16;S.grid=Array(256).fill('.');S.name='mi_tile';$('txt').value=S.text='';$('parseMsg').innerHTML='<span class="muted">Proyecto en blanco de 16×16. Pinta en el lienzo o escribe un mapa de letras aquí.</span>';uiSync();fitZoom();all();renderVars();restartTimer();toast('Proyecto nuevo. Ctrl+Z vuelve a lo que tenías.')};
 
 /* ---------- acerca de, versión y enlaces ---------- */
-const APP_VERSION='0.1.0';
+const APP_VERSION='0.2.0';
 function setVer(v){$('appVer').textContent='v'+v;$('aboutVer').textContent=v}
 setVer(APP_VERSION);
 $('atName').value=T($('atName').value);TAURI?.app?.getVersion?.().then(setVer).catch(()=>{});

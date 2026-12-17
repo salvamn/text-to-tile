@@ -4,7 +4,7 @@
 
 Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [Versionado Semántico](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [0.2.0] — 2026-12-17
 
 ### Agregado
 
@@ -37,4 +37,5 @@ Primera versión de escritorio.
 - Proyecto de ejemplo con 6 piezas de suelo de bosque y guía de primeros pasos.
 - Marca de Cleridor, diálogo «Acerca de» y fuentes incluidas para funcionar sin internet.
 
+[0.2.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.2.0
 [0.1.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.1.0
