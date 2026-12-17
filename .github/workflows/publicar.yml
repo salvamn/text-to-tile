@@ -1,11 +1,10 @@
-# Crea un BORRADOR de release con los instaladores de Windows, macOS y Linux
-# cuando se sube una etiqueta de versión (por ejemplo v0.1.0).
-# El borrador solo lo ven los colaboradores hasta que se publica a mano.
+# Crea un BORRADOR de release con los instaladores de Windows, macOS y Linux.
+# Se ejecuta SOLO a mano: pestaña «Actions» → «Publicar versión» → «Run workflow».
+# La versión sale de src-tauri/tauri.conf.json (etiqueta v<versión>).
+# El borrador solo lo ven los colaboradores hasta que se publica.
 name: Publicar versión
 
 on:
-  push:
-    tags: ['v*']
   workflow_dispatch:
 
 jobs:

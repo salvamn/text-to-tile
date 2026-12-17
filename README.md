@@ -213,16 +213,10 @@ text-to-tile/
 
 1. Sube la versión en `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` y `APP_VERSION` en `src/app.js`.
 2. Anota los cambios en [CHANGELOG.md](CHANGELOG.md) y [CHANGELOG.en.md](CHANGELOG.en.md).
-3. Crea la etiqueta y súbela:
+3. Sube los cambios a `main` y, en GitHub, ve a **Actions → «Publicar versión» → «Run workflow»**.
+4. GitHub Actions compila los instaladores de Windows, macOS y Linux y crea un **borrador de release** con la etiqueta `v<versión>`. Revísalo y publícalo desde la pestaña Releases.
 
-   ```powershell
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
-
-4. GitHub Actions compila los instaladores de Windows, macOS y Linux y crea un **borrador de release**. Revísalo y publícalo desde la pestaña Releases.
-
-Cada push a una rama compila además el instalador de Windows y lo deja como artefacto en la pestaña **Actions**.
+Los workflows **solo se ejecutan a mano**. Para probar un instalador de Windows sin publicar nada, usa **Actions → «Compilar» → «Run workflow»** y elige la rama; el instalador queda como artefacto en esa ejecución.
 
 ## Contribuir
 

@@ -213,16 +213,10 @@ text-to-tile/
 
 1. Bump the version in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and `APP_VERSION` in `src/app.js`.
 2. Write the changes in [CHANGELOG.en.md](CHANGELOG.en.md) and [CHANGELOG.md](CHANGELOG.md).
-3. Create the tag and push it:
+3. Push the changes to `main` and, on GitHub, go to **Actions → “Publicar versión” → “Run workflow”**.
+4. GitHub Actions builds the Windows, macOS and Linux installers and creates a **draft release** tagged `v<version>`. Review it and publish it from the Releases tab.
 
-   ```powershell
-   git tag v0.1.0
-   git push origin v0.1.0
-   ```
-
-4. GitHub Actions builds the Windows, macOS and Linux installers and creates a **draft release**. Review it and publish it from the Releases tab.
-
-Every push to a branch also builds the Windows installer and leaves it as an artifact in the **Actions** tab.
+Workflows **only run manually**. To try a Windows installer without publishing anything, use **Actions → “Compilar” → “Run workflow”** and pick the branch; the installer is left as an artifact of that run.
 
 ## Contributing
 

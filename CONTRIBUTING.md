@@ -17,7 +17,7 @@
 3. Revisa que la app abra sin errores en la consola y que lo existente siga funcionando: pintar, mapa de texto, bandeja, escena y exportar. Pruébala en los dos idiomas.
 4. Abre un pull request explicando **qué** cambia y **por qué**. Si es visual, agrega una captura.
 
-GitHub Actions compilará el instalador de Windows de tu pull request para comprobar que todo sigue compilando.
+Los workflows de GitHub Actions solo se ejecutan a mano; quien mantiene el repo compilará el instalador cuando revise tu pull request.
 
 ## Estilo del código
 

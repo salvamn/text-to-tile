@@ -17,7 +17,7 @@ Thanks for wanting to improve Text to Tile! This guide explains how to propose c
 3. Check that the app opens with no console errors and that existing features still work: painting, text map, tray, scene and export. Try it in both languages.
 4. Open a pull request explaining **what** changes and **why**. If it is visual, add a screenshot.
 
-GitHub Actions will build the Windows installer for your pull request to check that everything still compiles.
+GitHub Actions workflows only run manually; the maintainer will build the installer when reviewing your pull request.
 
 ## Code style
 

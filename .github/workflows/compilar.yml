@@ -1,12 +1,9 @@
-# Compila el instalador de Windows en cada push a una rama y en cada pull request.
-# En repositorios públicos los runners estándar de GitHub Actions son gratis.
-# El instalador queda como artefacto descargable en la pestaña «Actions».
+# Compila el instalador de Windows SOLO cuando se pide a mano:
+# pestaña «Actions» → «Compilar» → «Run workflow» (eligiendo la rama).
+# El instalador queda como artefacto descargable en esa ejecución.
 name: Compilar
 
 on:
-  push:
-    branches: ['**']
-  pull_request:
   workflow_dispatch:
 
 concurrency:
