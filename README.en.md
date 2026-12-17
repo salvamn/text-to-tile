@@ -192,6 +192,29 @@ npm run build
 
 You can also open `src/index.html` directly in a browser to try the interface without building anything. In that mode, files are downloaded to your Downloads folder.
 
+### Build the setup on your PC (Windows)
+
+If you want the installer without GitHub Actions, `scripts/generar-setup.ps1` does everything on your PC:
+
+1. Checks Node.js, Microsoft's C++ build tools and Rust. If something is missing, it **asks before** installing it with winget (free).
+2. Uses the code in the folder if the script is inside the repository; if you downloaded it alone, it fetches the code from GitHub (no Git needed).
+3. Builds only the Windows installer and leaves `Text-to-Tile-setup.exe` in the **Text to Tile setup** folder on your Desktop.
+
+Download and run it in PowerShell, without cloning anything:
+
+```powershell
+Invoke-WebRequest https://raw.githubusercontent.com/salvamn/text-to-tile/main/scripts/generar-setup.ps1 -OutFile generar-setup.ps1
+powershell -ExecutionPolicy Bypass -File .\generar-setup.ps1
+```
+
+Or, if you already cloned the repository:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\generar-setup.ps1
+```
+
+Options: `-Rama claude/my-branch` builds another branch, `-Destino C:\folder` changes where the setup goes and `-SinPreguntar` installs anything missing without asking. The script's messages are in Spanish. The first build takes 10 to 20 minutes; later ones are much faster.
+
 ### Translations
 
 The interface is written in Spanish. `src/i18n.js` holds the English dictionary and translates every visible text when English is selected. To add a new text, add it to `EN` (fixed text) or to `PATTERNS` (text with numbers or names, where `⟨⟩` marks what changes and `$1`, `$2`… the same values in English).
@@ -213,6 +236,7 @@ text-to-tile/
 │  └─ tauri.conf.json    Name, version and installers
 ├─ assets/app-icon.png   Original icon (1024×1024)
 ├─ docs/img/             Screenshots and README images
+├─ scripts/              generar-setup.ps1: builds the Windows setup on your PC
 └─ .github/workflows/    Installer builds on GitHub Actions
 ```
 
