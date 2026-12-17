@@ -48,6 +48,7 @@ jobs:
         run: npm ci
 
       - name: Compilar y adjuntar al release
+        id: tauri
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -57,7 +58,8 @@ jobs:
           releaseBody: |
             Text to Tile v__VERSION__ — hecho por Cleridor (https://cleridor.cl).
 
-            **Windows:** descarga el archivo `-setup.exe` (recomendado) o el `.msi`.
+            **Windows:** descarga `Text-to-Tile-setup.exe` (recomendado) o el `.msi`.
+            Enlace directo que siempre apunta a la última versión: https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe
             **macOS:** descarga el `.dmg`.
             **Linux:** descarga el `.AppImage` o el `.deb`.
 
@@ -65,3 +67,19 @@ jobs:
           releaseDraft: true
           prerelease: false
           args: ${{ matrix.args }}
+
+      # Copia del instalador de Windows con nombre fijo, para que el enlace
+      # .../releases/latest/download/Text-to-Tile-setup.exe funcione en todas las versiones.
+      - name: Instalador de Windows con nombre fijo
+        if: matrix.platform == 'windows-latest'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          exe=$(ls src-tauri/target/release/bundle/nsis/*-setup.exe | head -1)
+          cp "$exe" Text-to-Tile-setup.exe
+          curl -sS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Content-Type: application/octet-stream" \
+            --data-binary @Text-to-Tile-setup.exe \
+            "https://uploads.github.com/repos/${{ github.repository }}/releases/${{ steps.tauri.outputs.releaseId }}/assets?name=Text-to-Tile-setup.exe"

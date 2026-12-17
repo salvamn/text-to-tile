@@ -16,6 +16,10 @@ Made for game makers who can't draw.
 
 **English** · [Español](README.md)
 
+### [⬇ Download for Windows (setup.exe)](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)
+
+<sub>Other platforms and versions: <a href="https://github.com/salvamn/text-to-tile/releases">Releases</a></sub>
+
 </div>
 
 <br>
@@ -55,7 +59,9 @@ The app is in **Spanish and English**: switch languages from the selector in the
 
 ## Download
 
-Download the installer from **[Releases](https://github.com/salvamn/text-to-tile/releases)**:
+**Windows:** direct download of the latest version's installer → **[Text-to-Tile-setup.exe](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)**
+
+For other platforms or older versions, go to **[Releases](https://github.com/salvamn/text-to-tile/releases)**:
 
 | System | File |
 |---|---|

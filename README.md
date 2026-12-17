@@ -16,6 +16,10 @@ Pensado para quienes hacen juegos y no saben dibujar.
 
 [English](README.en.md) · **Español**
 
+### [⬇ Descargar para Windows (setup.exe)](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)
+
+<sub>Otras plataformas y versiones: <a href="https://github.com/salvamn/text-to-tile/releases">Releases</a></sub>
+
 </div>
 
 <br>
@@ -55,7 +59,9 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 
 ## Descargar
 
-Descarga el instalador desde **[Releases](https://github.com/salvamn/text-to-tile/releases)**:
+**Windows:** descarga directa del instalador de la última versión → **[Text-to-Tile-setup.exe](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)**
+
+Para otras plataformas o versiones anteriores, entra a **[Releases](https://github.com/salvamn/text-to-tile/releases)**:
 
 | Sistema | Archivo |
 |---|---|
