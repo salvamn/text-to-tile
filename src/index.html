@@ -186,7 +186,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
   <nav class="tabs" id="ctabs" aria-label="Secciones del centro">
     <button class="tab" data-tab="tile">✎ Tile y texto</button>
     <button class="tab" data-tab="scene">▦ Escena</button>
-    <button class="tab" data-tab="auto" hidden>◩ Autotile</button>
+    <button class="tab" data-tab="auto">◩ Terreno</button>
   </nav>
 <div class="pan tileGrid" data-panel="tile"><div class="tileL">
   <div class="ctrTop">
@@ -273,28 +273,29 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
 </div></div>
 <div class="pan" data-panel="auto" hidden>
   <style>
-  #atSet{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:3px;margin-top:8px}
-  #atSet canvas{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated;border-radius:3px}
+  #atSet{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:10px}
+  #atSet figure{margin:0;text-align:center;font-size:11px;color:var(--mute)}
+  #atSet canvas{width:100%;aspect-ratio:1;display:block;image-rendering:pixelated;border-radius:3px;margin-bottom:2px}
   #atDemo{display:block;margin:8px auto 0;image-rendering:pixelated;max-width:100%;border-radius:6px}
   .atGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 12px}
   .atGrid label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}
   .atGrid select,.atGrid input{width:100%}
   </style>
   <div class="box" id="boxAuto">
-    <div class="txtHead"><h2 style="margin:0">Autotile (terreno automático)</h2><span id="atInfo" class="muted" style="font-size:13px"></span></div>
+    <div class="txtHead"><h2 style="margin:0">Set de terreno</h2><span id="atInfo" class="muted" style="font-size:13px"></span></div>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">A partir de un tile de suelo con pasto arriba se crean las 16 piezas para armar niveles: bloque 3×3, pilar, plataforma y bloque suelto. Después pintas en la escena y cada celda elige su pieza sola.</p>
     <div class="atGrid">
-      <label>Formato<select id="atKind"><option value="47">47 tiles · completo (esquinas interiores)</option><option value="16">16 tiles · solo lados (más simple)</option></select></label>
-      <label>Relleno (interior)<select id="atFill"></select></label>
-      <label>Filas de tapa a quitar del relleno<span class="row" style="flex-wrap:nowrap"><input type="number" id="atCap" min="0" max="64" value="0"><button id="atCapAuto" title="Busca cuántas filas de arriba son pasto/tapa">Auto</button></span></label>
-      <label>Superficie (cuando arriba hay aire)<select id="atTop"></select></label>
-      <label>Contorno<span class="row" style="flex-wrap:nowrap"><input type="text" id="atOut" maxlength="2" value="O" style="width:44px;text-align:center;font:700 15px var(--mono)" aria-label="Símbolo de contorno"><input type="number" id="atThick" min="0" max="4" value="1" aria-label="Grosor del contorno" title="Grosor (0 = sin contorno)"></span></label>
-      <label>Esquinas redondeadas (px)<input type="number" id="atRound" min="0" max="8" value="2"></label>
-      <label>Nombre del terreno<input type="text" id="atName" value="Terreno bosque"></label>
+      <label>Tile de suelo (con pasto arriba)<select id="atSrc"></select></label>
+      <label>Filas de pasto<span class="row" style="flex-wrap:nowrap"><input type="number" id="atCap" min="0" max="64" value="0" aria-label="Filas de pasto"><button id="atCapAuto" title="Detecta cuántas filas de arriba son pasto">Auto</button></span></label>
+      <label>Interior<select id="atInner"></select></label>
+      <label>Contorno<span class="row" style="flex-wrap:nowrap"><input type="text" id="atOut" maxlength="2" value="O" style="width:44px;text-align:center;font:700 15px var(--mono)" aria-label="Símbolo de contorno"><input type="number" id="atThick" min="0" max="3" value="1" aria-label="Grosor del contorno" title="Grosor (0 = sin contorno)"></span></label>
+      <label>Esquinas redondeadas (px)<input type="number" id="atRound" min="0" max="6" value="2"></label>
+      <label>Nombre del terreno<input type="text" id="atName" value="Suelo de bosque"></label>
     </div>
-    <div class="row" style="margin-top:10px"><button class="pri" id="atGen">Generar prueba</button><button id="atAdd" disabled>Añadir a la bandeja y crear terreno</button></div>
+    <div class="row" style="margin-top:10px"><button class="pri" id="atGen">Generar prueba</button><button id="atAdd" disabled>Añadir a la bandeja y crear pincel</button></div>
     <canvas id="atDemo" class="checker" hidden></canvas>
     <div id="atSet"></div>
-    <p class="muted" style="margin:8px 0 0;font-size:12px">Con el ejemplo: relleno = lienzo, tapa = 5 filas (el pasto), superficie = lienzo. La prueba muestra un terreno de ejemplo armado solo con las piezas generadas; revísala antes de añadirla. Después, en la Vista de escena, elige el pincel del terreno y pinta: las esquinas y bordes se ponen solos.</p>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">La prueba muestra un nivel de ejemplo armado solo con las piezas generadas: revísalo antes de añadirlo. Si el pasto queda cortado, ajusta «Filas de pasto». Al añadirlo, en la pestaña Escena aparece el pincel del terreno.</p>
   </div>
 
 </div>

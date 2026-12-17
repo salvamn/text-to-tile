@@ -43,7 +43,8 @@ The app is in **Spanish and English**: switch languages from the selector in the
 - **Drawing tools:** pencil, eraser, fill, eyedropper, line, rectangle, mirror, wrap-around shift and flip.
 - **Tiled preview** in 3×3 and 1×3 to check that the edges fit.
 - **Tileset tray:** build the tile sheet with no margins, in as many columns as you want.
-- **Scene view:** place tiles and build a test level.
+- **Terrain set:** from a single grass-topped ground tile, the 16 pieces to build levels are created (3×3 block, pillar, platform and single block).
+- **Scene view with terrain brush:** paint the level like squares on a grid and each cell picks its own piece: grass where there is air, edges, corners and interior. You can also place single tiles from the tray.
 - **Animation:** several frames per tile, onion skin and animated tiles.
 - **Random variants** so a long floor doesn't look repetitive.
 - **Find and replace letters** in the current frame, in the animation or in the whole tray.
@@ -73,7 +74,7 @@ Text to Tile works offline. Your work is saved automatically on your computer; u
 2. **Type or paste the letter map** in “Text map”. With “Live” on, it is painted when you stop typing.
 3. **Touch up by hand** on the canvas: click paints, right click erases, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.
 4. **Check the preview** in 3×3 or 1×3 to see whether the tile fits without seams.
-5. **Save the tile to the tray** and build a level in the **Scene** tab.
+5. **Save the tile to the tray**, or create a **terrain set** in the **Terrain** tab and paint a level in the **Scene** tab.
 6. **Export** from the **Export** tab.
 
 ### Using the tileset in your game

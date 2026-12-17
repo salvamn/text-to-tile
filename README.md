@@ -43,7 +43,8 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 - **Herramientas de dibujo:** lápiz, borrador, relleno, cuentagotas, línea, rectángulo, espejo, desplazar con vuelta y voltear.
 - **Vista previa en mosaico** 3×3 y 1×3 para comprobar que los bordes encajan.
 - **Bandeja de tileset:** arma la hoja de tiles sin márgenes, en las columnas que quieras.
-- **Vista de escena:** coloca los tiles y arma un nivel de prueba.
+- **Set de terreno:** a partir de un solo tile de suelo con pasto se crean las 16 piezas para armar niveles (bloque 3×3, pilar, plataforma y bloque suelto).
+- **Vista de escena con pincel de terreno:** pintas el nivel como si fueran cuadritos y cada celda elige su pieza sola: pasto donde hay aire, bordes, esquinas e interior. También puedes colocar tiles sueltos de la bandeja.
 - **Animación:** varios cuadros por tile, papel cebolla y tiles animados.
 - **Variantes al azar** para que un suelo largo no se vea repetido.
 - **Buscar y reemplazar letras** en el cuadro, en la animación o en toda la bandeja.
@@ -73,7 +74,7 @@ Text to Tile funciona sin conexión a internet. Tu trabajo se guarda solo en el 
 2. **Escribe o pega el mapa de letras** en «Mapa de texto». Con «En vivo» activado se pinta al dejar de escribir.
 3. **Retoca a mano** en el lienzo: clic pinta, clic derecho borra, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.
 4. **Revisa la vista previa** 3×3 o 1×3 para ver si el tile encaja sin cortes.
-5. **Guarda el tile en la bandeja** y arma un nivel en la pestaña **Escena**.
+5. **Guarda el tile en la bandeja**, o crea un **set de terreno** en la pestaña **Terreno** y pinta un nivel en la pestaña **Escena**.
 6. **Exporta** desde la pestaña **Exportar**.
 
 ### Usar el tileset en tu juego

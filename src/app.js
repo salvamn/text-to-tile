@@ -453,7 +453,7 @@ function renderScene(){
   sceneFix();const s=S.scene,[tw,th]=tileSz(),avail=Math.max(200,$('scWrap').clientWidth-20),k=Math.max(1,Math.min(6,Math.floor(avail/(s.w*tw))));
   const src=sceneCanvas(k,S.sceneGrid);scv.width=src.width;scv.height=src.height;scv.getContext('2d').drawImage(src,0,0);
   $('inScW').value=s.w;$('inScH').value=s.h;$('ckScGrid').checked=S.sceneGrid;
-  const md=$('scMode'),cur=md.value;md.hidden=!AUTOTILE;md.innerHTML='<option value="tile">Pincel: tile elegido de la bandeja</option>'+(AUTOTILE?S.terrains:[]).map((tr,i)=>`<option value="t${i}">Pincel: ${esc(tr.name)} (autotile ${tr.kind})</option>`).join('');md.value=[...md.options].some(o=>o.value===cur)?cur:'tile';
+  const md=$('scMode'),cur=md.value;md.hidden=!S.terrains.length;md.innerHTML='<option value="tile">Pincel: tile elegido de la bandeja</option>'+S.terrains.map((tr,i)=>`<option value="t${i}">${esc(tr.kind==='set'?'Pincel de terreno: '+tr.name:'Pincel: '+tr.name+' (autotile '+tr.kind+')')}</option>`).join('');md.value=[...md.options].some(o=>o.value===cur)?cur:'tile';
   const t=S.tiles[S.sel],b=$('scBrush');b.innerHTML='';if(md.value!=='tile'){b.textContent='Pintando terreno: los bordes se ajustan solos';return}
   if(t){b.append('Colocando: tile '+S.sel+(t.name?' ('+t.name+')':'')+' ');b.append(tileCanvas(t.grid,t.w,t.h))}else b.textContent='Guarda un tile en la bandeja para colocarlo aquí';
 }
@@ -461,8 +461,15 @@ function scCell(e){const r=scv.getBoundingClientRect(),s=S.scene,x=Math.floor((e
 scv.addEventListener('contextmenu',e=>e.preventDefault());
 function scPut(i,v){const s=S.scene;if(v&&v.terr!=null){s.terr[i]=v.terr;applyTerrains()}else{s.terr[i]=-1;s.cells[i]=v;if(s.terr.some(x=>x>=0))applyTerrains()}}
 const scBrushVal=right=>{const m=AUTOTILE?$('scMode').value:'tile';if(right)return 0;if(/^t\d+$/.test(m))return{terr:+m.slice(1)};return S.tiles[S.sel]?.id};
-scv.addEventListener('pointerdown',e=>{const i=scCell(e);if(i<0)return;e.preventDefault();const v=scBrushVal(e.button===2);if(v==null)return toast('Primero elige un tile en la bandeja');push();scPaint=v;scPut(i,v);scv.setPointerCapture(e.pointerId);renderScene()});
-scv.addEventListener('pointermove',e=>{if(scPaint==null)return;const i=scCell(e);if(i<0)return;const s=S.scene,same=scPaint.terr!=null?s.terr[i]===scPaint.terr:(s.terr[i]<0&&s.cells[i]===scPaint);if(!same){scPut(i,scPaint);renderScene()}});
+let scLast=-1;
+scv.addEventListener('pointerdown',e=>{const i=scCell(e);if(i<0)return;e.preventDefault();const v=scBrushVal(e.button===2);if(v==null)return toast('Primero elige un tile en la bandeja');push();scPaint=v;scLast=i;scPut(i,v);scv.setPointerCapture(e.pointerId);renderScene()});
+// al arrastrar rápido se rellenan también las celdas intermedias
+scv.addEventListener('pointermove',e=>{
+  if(scPaint==null)return;const i=scCell(e);if(i<0||i===scLast)return;const s=S.scene;
+  let x0=scLast%s.w,y0=Math.floor(scLast/s.w);const x1=i%s.w,y1=Math.floor(i/s.w),dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let er=dx+dy,ch=false;
+  for(;;){const j=y0*s.w+x0,same=scPaint.terr!=null?s.terr[j]===scPaint.terr:(s.terr[j]<0&&s.cells[j]===scPaint);if(!same){scPut(j,scPaint);ch=true}if(x0===x1&&y0===y1)break;const e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}
+  scLast=i;if(ch)renderScene();
+});
 const scEnd=()=>{if(scPaint!=null){scPaint=null;persist()}};scv.addEventListener('pointerup',scEnd);scv.addEventListener('pointercancel',scEnd);
 $('bScSize').onclick=()=>{const w=Math.max(1,Math.min(200,+$('inScW').value|0)),h=Math.max(1,Math.min(200,+$('inScH').value|0)),s=S.scene;if(w===s.w&&h===s.h)return;push();
   // se mantiene pegado abajo a la izquierda, para que el suelo no se pierda
@@ -473,80 +480,102 @@ $('ckScGrid').onchange=e=>{S.sceneGrid=e.target.checked;renderScene();persist()}
 $('eScene').onclick=async()=>{if(!S.tiles.length)return toast('La bandeja está vacía');const k=sc();save(`${fname()}_escena_x${k}.png`,await blobOf(sceneCanvas(k,false)))};
 new ResizeObserver(()=>renderScene()).observe($('scWrap'));
 
-/* ---------- autotile ---------- */
-// bits de vecinos: N=1 E=2 S=4 O=8, diagonales NE=16 SE=32 SO=64 NO=128 (solo cuentan si sus dos lados están)
+/* ---------- set de terreno ---------- */
+// bits de vecinos del autotile antiguo (16/47), se conservan para abrir proyectos viejos
 function atKey(m,kind){if(kind==='16')return m&15;let k=m&15;if((m&16)&&(m&1)&&(m&2))k|=16;if((m&32)&&(m&4)&&(m&2))k|=32;if((m&64)&&(m&4)&&(m&8))k|=64;if((m&128)&&(m&1)&&(m&8))k|=128;return k}
-const atKeys=kind=>[...new Set(Array.from({length:kind==='16'?16:256},(_,m)=>atKey(m,kind)))].sort((a,b)=>a-b);
 function srcGrid(v){if(v==='canvas')return{g:[...S.grid],w:S.w,h:S.h};const t=S.tiles[+v];return t?{g:[...t.grid],w:t.w,h:t.h}:null}
-// quita N filas de arriba y las rellena repitiendo el patrón vertical del resto del tile
-function stripCap(g,w,h,n){
-  if(n<=0||n>=h)return g;const row=y=>g.slice(y*w,y*w+w).join('\u0000');let p=0;
-  for(let q=2;q<=h-n-1&&!p;q++){let ok=0,bad=0;for(let y=n;y+q<h;y++){row(y)===row(y+q)?ok++:bad++}if(!bad&&ok>=Math.min(3,h-n-q))p=q}
-  const out=[...g];for(let y=0;y<n;y++){let sy=p?y:h-n+y;if(p){while(sy<n)sy+=p}for(let x=0;x<w;x++)out[y*w+x]=g[sy*w+x]}return out;
+// las 16 piezas del set y en qué lados tienen borde (arriba, abajo, izquierda, derecha)
+const SET_PIECES=[
+  ['TL','arriba izq',1,0,1,0],['T','arriba',1,0,0,0],['TR','arriba der',1,0,0,1],
+  ['L','izq',0,0,1,0],['C','centro',0,0,0,0],['R','der',0,0,0,1],
+  ['BL','abajo izq',0,1,1,0],['B','abajo',0,1,0,0],['BR','abajo der',0,1,0,1],
+  ['PT','pilar arriba',1,0,1,1],['PM','pilar medio',0,0,1,1],['PB','pilar abajo',0,1,1,1],
+  ['FL','plataforma izq',1,1,1,0],['FC','plataforma centro',1,1,0,0],['FR','plataforma der',1,1,0,1],['U','bloque suelto',1,1,1,1]];
+const rowOf=(g,w,y)=>g.slice(y*w,y*w+w);
+const mostCommon=a=>{const m=new Map();a.forEach(c=>{if(c!=='.')m.set(c,(m.get(c)||0)+1)});let b=null,n=-1;m.forEach((v,k)=>{if(v>n){n=v;b=k}});return b};
+// filas de pasto: las de arriba hasta que el color principal de la tierra ocupa 3/4 de la fila
+function capAuto(g,w,h){const body=mostCommon(g.slice(Math.floor(h/2)*w));for(let y=0;y<h;y++){const r=rowOf(g,w,y);if(!r.includes('.')&&r.filter(c=>c===body).length>=w*.75)return y}return 0}
+// filas de borde abajo: las que son casi todas del color de contorno
+function bottomBorder(g,w,h,out){let k=0;for(let y=h-1;y>=0;y--){if(rowOf(g,w,y).filter(c=>c===out).length>=w/2)k++;else break}return k}
+// interior que se repite hacia abajo sin cortes, hecho con la tierra del propio tile
+function autoInterior(g,w,h,cap,out){
+  const bb=bottomBorder(g,w,h,out),body=[];for(let y=cap;y<h-bb;y++)body.push(rowOf(g,w,y));
+  if(!body.length)return g.slice();
+  let unit=body;const same=(a,b)=>a.join()===b.join();
+  for(let p=2;p<=body.length-1;p++){let ok=0,bad=0;for(let y=0;y+p<body.length;y++)same(body[y],body[y+p])?ok++:bad++;if(!bad&&ok>=2){unit=body.slice(0,p);break}}
+  const out2=[];for(let y=0;y<h;y++)out2.push(...unit[(((y-cap)%unit.length)+unit.length)%unit.length]);return out2;
 }
-function capAuto(g,w,h){for(let n=1;n<h-3;n++){for(let q=2;q<=h-n-1;q++){let ok=0,bad=0;for(let y=n;y+q<h;y++){g.slice(y*w,y*w+w).join()===g.slice((y+q)*w,(y+q)*w+w).join()?ok++:bad++}if(!bad&&ok>=3)return n}}return 0}
-function atOpts(){return{kind:$('atKind').value,fill:$('atFill').value,top:$('atTop').value,cap:Math.max(0,+$('atCap').value|0),out:one($('atOut').value)||'O',th:Math.max(0,Math.min(4,+$('atThick').value|0)),r:Math.max(0,Math.min(8,+$('atRound').value|0)),name:$('atName').value.trim()||'Terreno'}}
-function genAuto(o){
-  const F=srcGrid(o.fill);if(!F)return null;const{w,h}=F,fill=stripCap(F.g,w,h,o.cap);
-  let top=null;if(o.top!=='none'){const T=srcGrid(o.top);if(!T||T.w!==w||T.h!==h)return null;top=T.g}
-  return atKeys(o.kind).map(k=>{
-    const N=k&1,E=k&2,Sx=k&4,W=k&8,up=!N&&top,g=[...(up?top:fill)],r=o.r,t=o.th;
-    const eT=!N&&!top,eB=!Sx,eL=!W,eR=!E;
-    const corners=[[!N&&!W,0,0],[!N&&!E,1,0],[!Sx&&!W,0,1],[!Sx&&!E,1,1]];
+function setOpts(){return{src:$('atSrc').value,cap:Math.max(0,+$('atCap').value|0),inner:$('atInner').value,out:one($('atOut').value)||'O',th:Math.max(0,Math.min(3,+$('atThick').value|0)),r:Math.max(0,Math.min(6,+$('atRound').value|0)),name:$('atName').value.trim()||T('Terreno')}}
+function genSet(o){
+  const Sg=srcGrid(o.src);if(!Sg)return null;const{w,h}=Sg,src=Sg.g,cap=Math.min(o.cap,h-2);
+  let inner;if(o.inner==='auto')inner=autoInterior(src,w,h,cap,o.out);else{const I=srcGrid(o.inner);if(!I||I.w!==w||I.h!==h)return null;inner=I.g}
+  const bb=bottomBorder(src,w,h,o.out);
+  return SET_PIECES.map(([key,name,top,bot,lf,rt])=>{
+    const g=inner.slice();
+    if(top)for(let y=0;y<cap;y++)for(let x=0;x<w;x++)g[y*w+x]=src[y*w+x];
+    if(bot){if(bb>=2)for(let y=h-bb;y<h;y++)for(let x=0;x<w;x++)g[y*w+x]=src[y*w+x];
+      else for(let x=0;x<w;x++){g[(h-1)*w+x]=o.out;if(x%3!==1)g[(h-2)*w+x]=o.out}}
+    const t=o.th,r=o.r,corners=[[top&&lf,0,0],[top&&rt,1,0],[bot&&lf,0,1],[bot&&rt,1,1]];
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-      const i=y*w+x;let d=99;
-      for(const[on,cx,cy]of corners){if(!on||!r)continue;const dx=cx?w-1-x:x,dy=cy?h-1-y:y,s=dx+dy;if(s<r){g[i]='.';d=-1;break}d=Math.min(d,s-r)}
-      if(d<0||g[i]==='.')continue;
-      if(eL)d=Math.min(d,x);if(eR)d=Math.min(d,w-1-x);if(eT)d=Math.min(d,y);if(eB)d=Math.min(d,h-1-y);
-      // esquinas interiores (solo 47): la diagonal falta aunque los dos lados están
-      if(o.kind==='47'){if(N&&E&&!(k&16)&&w-1-x<t&&y<t)d=0;if(Sx&&E&&!(k&32)&&w-1-x<t&&h-1-y<t)d=0;if(Sx&&W&&!(k&64)&&x<t&&h-1-y<t)d=0;if(N&&W&&!(k&128)&&x<t&&y<t)d=0}
-      if(d<t)g[i]=o.out;
+      const i=y*w+x;let cut=false,edge=false;
+      for(const[on,cx,cy]of corners){if(!on||!r)continue;const s=(cx?w-1-x:x)+(cy?h-1-y:y);if(s<r)cut=true;else if(s<r+t)edge=true}
+      if(cut){g[i]='.';continue}
+      if(g[i]==='.')continue;
+      if((lf&&x<t)||(rt&&w-1-x<t)||edge)g[i]=o.out;
     }
-    return{key:k,grid:g,w,h};
+    return{key,name,grid:g,w,h};
   });
 }
-// terreno de ejemplo para la prueba
-const DEMO=['..........','..###.....','.#####..##','.#####..##','.##.##....','.#####.###','.......###'];
-function demoCanvas(set,kind){
-  const map=new Map(set.map(s=>[s.key,s])),H=DEMO.length,W=DEMO[0].length,{w,h}=set[0],k=Math.max(1,Math.min(4,Math.floor(560/(W*w))));
+// elige la pieza según qué vecinos son del mismo terreno (fuera de la escena cuenta como terreno)
+function pickPiece(up,dn,lf,rt){
+  if(lf&&rt)return up&&dn?'U':up?'PT':dn?'PB':'PM';
+  if(up&&dn)return lf?'FL':rt?'FR':'FC';
+  const v=up?'T':dn?'B':'',hz=lf?'L':rt?'R':'';return(v+hz)||'C';
+}
+const DEMO=['..............','...#.###......','...#.....#####','...#.....#####','##############','##############'];
+function demoCanvas(set){
+  const map=new Map(set.map(s=>[s.key,s])),H=DEMO.length,W=DEMO[0].length,{w,h}=set[0],k=Math.max(1,Math.min(4,Math.floor(620/(W*w))));
   const c=document.createElement('canvas');c.width=W*w*k;c.height=H*h*k;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
-  const on=(a,b)=>a<0||b<0||a>=W||b>=H?false:DEMO[b][a]==='#';
-  for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){if(!on(xx,y))continue;const m=(on(xx,y-1)?1:0)|(on(xx+1,y)?2:0)|(on(xx,y+1)?4:0)|(on(xx-1,y)?8:0)|(on(xx+1,y-1)?16:0)|(on(xx+1,y+1)?32:0)|(on(xx-1,y+1)?64:0)|(on(xx-1,y-1)?128:0);const s=map.get(atKey(m,kind));if(s)x.drawImage(tileCanvas(s.grid,w,h),xx*w*k,y*h*k,w*k,h*k)}
+  const on=(a,b)=>a<0||a>=W||b>=H?true:b<0?false:DEMO[b][a]==='#';
+  for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){if(DEMO[y][xx]!=='#')continue;const s=map.get(pickPiece(!on(xx,y-1),!on(xx,y+1),!on(xx-1,y),!on(xx+1,y)));if(s)x.drawImage(tileCanvas(s.grid,w,h),xx*w*k,y*h*k,w*k,h*k)}
   return c;
 }
 let atLast=null;
 function atSources(){
-  const opts=['<option value="canvas">Lienzo actual</option>'].concat(S.tiles.map((t,i)=>`<option value="${i}">Tile ${i} de la bandeja</option>`));
-  const f=$('atFill').value,tp=$('atTop').value;
-  $('atFill').innerHTML=opts.join('');$('atTop').innerHTML='<option value="none">Igual que el relleno, con contorno</option>'+opts.join('');
-  $('atFill').value=[...$('atFill').options].some(o=>o.value===f)?f:'canvas';$('atTop').value=[...$('atTop').options].some(o=>o.value===tp)?tp:'canvas';
+  const opts=[`<option value="canvas">${esc(T('Lienzo actual'))}</option>`].concat(S.tiles.map((t,i)=>`<option value="${i}">${esc(T('Tile')+' '+i+(t.name?' · '+t.name:''))}</option>`));
+  const f=$('atSrc').value,ii=$('atInner').value;
+  $('atSrc').innerHTML=opts.join('');$('atInner').innerHTML=`<option value="auto">${esc(T('Automático (tierra del mismo tile)'))}</option>`+opts.slice(1).join('');
+  $('atSrc').value=[...$('atSrc').options].some(o=>o.value===f)?f:'canvas';$('atInner').value=[...$('atInner').options].some(o=>o.value===ii)?ii:'auto';
 }
-$('atCapAuto').onclick=()=>{const F=srcGrid($('atFill').value);if(!F)return;const n=capAuto(F.g,F.w,F.h);$('atCap').value=n;toast(n?`Detecté ${n} filas de tapa arriba`:'No encontré una tapa clara; ajústala a mano')};
+function detectCap(){const F=srcGrid($('atSrc').value);if(!F)return 0;const n=capAuto(F.g,F.w,F.h);$('atCap').value=n;return n}
+$('atCapAuto').onclick=()=>{const n=detectCap();toast(n?`Detecté ${n} filas de pasto arriba`:'No encontré una tapa clara; ajústala a mano')};
+$('atSrc').onchange=()=>detectCap();
 $('atGen').onclick=()=>{
-  if($('atFill').value===$('atTop').value&&!(+$('atCap').value)){const F=srcGrid($('atFill').value),n=F?capAuto(F.g,F.w,F.h):0;if(n){$('atCap').value=n;toast(`Relleno y superficie son el mismo tile: quité ${n} filas de tapa del relleno (puedes cambiarlo)`)}}
-  const o=atOpts(),set=genAuto(o);if(!set)return toast('La superficie y el relleno deben medir lo mismo');
-  atLast={o,set};const d=$('atDemo'),dc=demoCanvas(set,o.kind);d.hidden=false;d.width=dc.width;d.height=dc.height;d.getContext('2d').drawImage(dc,0,0);
-  $('atSet').innerHTML='';set.forEach(s=>{const c=tileCanvas(s.grid,s.w,s.h);c.title='Pieza '+s.key;c.classList.add('checker');$('atSet').append(c)});
+  if(!(+$('atCap').value))detectCap();
+  const o=setOpts(),set=genSet(o);if(!set)return toast('La superficie y el relleno deben medir lo mismo');
+  atLast={o,set};const d=$('atDemo'),dc=demoCanvas(set);d.hidden=false;d.width=dc.width;d.height=dc.height;d.getContext('2d').drawImage(dc,0,0);
+  $('atSet').innerHTML='';set.forEach(s=>{const f=document.createElement('figure'),c=tileCanvas(s.grid,s.w,s.h);c.classList.add('checker');f.append(c,T(s.name));$('atSet').append(f)});
   $('atInfo').textContent=`${set.length} piezas de ${set[0].w}×${set[0].h}`;$('atAdd').disabled=false;
 };
 $('atAdd').onclick=()=>{
   if(!atLast)return;const{o,set}=atLast,{w,h}=set[0];
   if(S.tiles.length&&(S.tiles[0].w!==w||S.tiles[0].h!==h))return toast(`La bandeja usa tiles de ${S.tiles[0].w}×${S.tiles[0].h}.`);
-  push();const map={};set.forEach(s=>{const id=S.nextId++;S.tiles.push({id,w,h,grid:[...s.grid],name:o.name+' '+s.key});map[s.key]=id});
-  const col=palMap().get(o.out)?.hex||'#5B8C3E';S.terrains.push({name:o.name,kind:o.kind,map,color:col});
-  if(o.kind==='47'&&S.cols<8)S.cols=8;
+  push();const map={};set.forEach(s=>{const id=S.nextId++;S.tiles.push({id,w,h,grid:[...s.grid],name:o.name+' · '+T(s.name)});map[s.key]=id});
+  S.terrains.push({name:o.name,kind:'set',map,color:palMap().get(o.out)?.hex||'#5B8C3E'});
+  if(S.cols<8)S.cols=8;
   renderTray();setTab('scene');$('scMode').value='t'+(S.terrains.length-1);renderScene();persist();
   toast(`${set.length} piezas en la bandeja. En la Vista de escena ya puedes pintar con «${o.name}».`);
 };
 function applyTerrains(){
-  sceneFix();const s=S.scene,on=(x,y,ti)=>x<0||y<0||x>=s.w||y>=s.h?true:s.terr[y*s.w+x]===ti;
+  sceneFix();const s=S.scene,on=(x,y,ti)=>x<0||x>=s.w||y>=s.h?true:y<0?false:s.terr[y*s.w+x]===ti;
   for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const i=y*s.w+x,ti=s.terr[i];if(ti<0)continue;const tr=S.terrains[ti];if(!tr){s.terr[i]=-1;continue}
+    if(tr.kind==='set'){s.cells[i]=tr.map[pickPiece(!on(x,y-1,ti),!on(x,y+1,ti),!on(x-1,y,ti),!on(x+1,y,ti))]||0;continue}
     const m=(on(x,y-1,ti)?1:0)|(on(x+1,y,ti)?2:0)|(on(x,y+1,ti)?4:0)|(on(x-1,y,ti)?8:0)|(on(x+1,y-1,ti)?16:0)|(on(x+1,y+1,ti)?32:0)|(on(x-1,y+1,ti)?64:0)|(on(x-1,y-1,ti)?128:0);
     s.cells[i]=tr.map[atKey(m,tr.kind)]||0}
 }
 function wangTags(ind){
-  const ix=new Map(S.tiles.map((t,j)=>[t.id,j]));if(!S.terrains.length)return'';
-  return`\n${ind}<wangsets>`+S.terrains.map(tr=>`\n${ind} <wangset name="${xesc(tr.name)}" type="${tr.kind==='16'?'edge':'mixed'}" tile="-1">\n${ind}  <wangcolor name="${xesc(tr.name)}" color="${tr.color.toLowerCase()}" tile="-1" probability="1"/>`+Object.entries(tr.map).filter(([,id])=>ix.has(id)).map(([k,id])=>{k=+k;const b=v=>k&v?1:0;return`\n${ind}  <wangtile tileid="${ix.get(id)}" wangid="${[b(1),b(16),b(2),b(32),b(4),b(64),b(8),b(128)].join(',')}"/>`}).join('')+`\n${ind} </wangset>`).join('')+`\n${ind}</wangsets>`;
+  const ix=new Map(S.tiles.map((t,j)=>[t.id,j])),old=S.terrains.filter(tr=>tr.kind!=='set');if(!old.length)return'';
+  return`\n${ind}<wangsets>`+old.map(tr=>`\n${ind} <wangset name="${xesc(tr.name)}" type="${tr.kind==='16'?'edge':'mixed'}" tile="-1">\n${ind}  <wangcolor name="${xesc(tr.name)}" color="${tr.color.toLowerCase()}" tile="-1" probability="1"/>`+Object.entries(tr.map).filter(([,id])=>ix.has(id)).map(([k,id])=>{k=+k;const b=v=>k&v?1:0;return`\n${ind}  <wangtile tileid="${ix.get(id)}" wangid="${[b(1),b(16),b(2),b(32),b(4),b(64),b(8),b(128)].join(',')}"/>`}).join('')+`\n${ind} </wangset>`).join('')+`\n${ind}</wangsets>`;
 }
 
 /* ---------- Flame / Tiled ---------- */
@@ -704,7 +733,7 @@ function load(o){
   S.w=Math.max(1,Math.min(MAXD,o.tileW|0||16));S.h=Math.max(1,Math.min(MAXD,o.tileH|0||16));S.frames=Array.isArray(o.frames)&&o.frames.length?o.frames.map(f=>fromRows(f,S.w,S.h)):[fromRows(o.map,S.w,S.h)];S.fi=0;S.fps=Math.max(1,Math.min(30,o.fps|0||6));
   S.nextId=1;S.cols=o.tileset?.columns|0||4;S.tiles=(o.tileset?.tiles||[]).map(t=>({id:S.nextId++,name:t.name||'',w:t.w|0||S.w,h:t.h|0||S.h,grid:fromRows(t.map||[],t.w|0||S.w,t.h|0||S.h)}));S.sel=S.tiles.length?0:-1;
   S.anims=(o.animations||[]).map(a=>({ids:(a.tiles||[]).map(v=>S.tiles[v|0]?.id).filter(Boolean),ms:Math.max(16,a.ms|0||166)})).filter(a=>a.ids.length>1);
-  S.terrains=(o.terrains||[]).map(tr=>({name:String(tr.name||'Terreno'),kind:tr.kind==='16'?'16':'47',color:normHex(tr.color)||'#5B8C3E',map:Object.fromEntries(Object.entries(tr.tiles||{}).map(([k,v])=>[k,S.tiles[v|0]?.id]).filter(([,id])=>id))}));
+  S.terrains=(o.terrains||[]).map(tr=>({name:String(tr.name||'Terreno'),kind:tr.kind==='set'?'set':tr.kind==='16'?'16':'47',color:normHex(tr.color)||'#5B8C3E',map:Object.fromEntries(Object.entries(tr.tiles||{}).map(([k,v])=>[k,S.tiles[v|0]?.id]).filter(([,id])=>id))}));
   const sc0=o.scene||{};S.scene={w:sc0.w|0||12,h:sc0.h|0||6,cells:(sc0.cells||[]).map(v=>S.tiles[(v|0)-1]?.id||0),terr:Array.isArray(sc0.terrain)?sc0.terrain.map(v=>v|0):undefined};sceneFix();S.sceneGrid=o.ui?.sceneGrid!==false;
   const u=o.ui||{};S.active=u.active??S.pal[0]?.s??'.';S.tool=u.tool||'pen';S.zoom=u.zoom||24;S.showGrid=u.showGrid!==false;S.showSym=u.showSym!==false;S.pm=u.preview==='1x3'?'1x3':'3x3';S.seam=!!u.seam;S.name=u.name||S.name;S.mirror={h:!!u.mirror?.h,v:!!u.mirror?.v};S.rectFill=!!u.rectFill;S.known=KNOWN[u.known]?u.known:'pico8';S.onion=!!u.onion;S.sync=u.sync!==false;S.tab=u.tab||'tile';S.rtab=u.rtab||'tray';
   $('txt').value=S.text=typeof o.text==='string'?o.text:'';
@@ -743,7 +772,7 @@ $('bHelp').onclick=()=>$('help').classList.add('v');$('bHelpX').onclick=()=>$('h
 $('help').onclick=e=>{if(e.target.id==='help')$('help').classList.remove('v')};
 
 /* ---------- pestañas ---------- */
-const AUTOTILE=false; // el autotile queda oculto por ahora
+const AUTOTILE=true; // pestaña «Terreno»: set de 16 piezas y pincel de terreno
 function setTab(tb){if(!['tile','scene'].concat(AUTOTILE?['auto']:[]).includes(tb))tb='tile';S.tab=tb;document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==tb);document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tb));if(tb==='scene'){setRTab('tray');renderScene()}if(tb==='tile')draw();persist()}
 function setRTab(tb){if(!['tray','vars','exp'].includes(tb))tb='tray';S.rtab=tb;document.querySelectorAll('[data-rpanel]').forEach(p=>p.hidden=p.dataset.rpanel!==tb);document.querySelectorAll('[data-rtab]').forEach(b=>b.classList.toggle('on',b.dataset.rtab===tb));persist()}
 $('ctabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)};
@@ -771,7 +800,8 @@ $('bNew').onclick=()=>{push();resetState();S.sets=[{name:T('Bosque Oscuro'),pal:
 /* ---------- acerca de, versión y enlaces ---------- */
 const APP_VERSION='0.1.0';
 function setVer(v){$('appVer').textContent='v'+v;$('aboutVer').textContent=v}
-setVer(APP_VERSION);TAURI?.app?.getVersion?.().then(setVer).catch(()=>{});
+setVer(APP_VERSION);
+$('atName').value=T($('atName').value);TAURI?.app?.getVersion?.().then(setVer).catch(()=>{});
 $('bAbout').onclick=()=>$('about').classList.add('v');$('bAboutX').onclick=()=>$('about').classList.remove('v');
 $('about').onclick=e=>{if(e.target.id==='about')$('about').classList.remove('v')};
 // en escritorio, los enlaces web se abren en el navegador del sistema
