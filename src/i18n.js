@@ -212,7 +212,13 @@
     'Abrir un proyecto .json (Ctrl+O)': 'Open a .json project (Ctrl+O)',
     'Pega un proyecto JSON o un mapa de texto (Ctrl+Shift+V)': 'Paste a JSON project or a text map (Ctrl+Shift+V)',
     'Pegar proyecto o mapa': 'Paste project or map',
-    'Pega aquí un proyecto JSON de Text to Tile (por ejemplo, el que te dio una IA o el de «Copiar proyecto como JSON») o un mapa de texto. Se dibuja al instante.': 'Paste a Text to Tile JSON project here (for example, one an AI gave you or the one from “Copy project as JSON”) or a text map. It is drawn right away.',
+    'Pega aquí un proyecto JSON de Text to Tile (por ejemplo, el que te dio una IA o el de «Copiar proyecto como JSON») o un mapa de texto.': 'Paste a Text to Tile JSON project here (for example, one an AI gave you or the one from “Copy project as JSON”) or a text map.',
+    'Añadir a la bandeja': 'Add to the tray', 'suma sus tiles a los que ya tienes, con sus colores.': 'adds its tiles to the ones you already have, with their colors.',
+    'Reemplazar proyecto': 'Replace project', 'lo abre como un proyecto nuevo.': 'opens it as a new project.',
+    'Añadir a la bandeja (Ctrl+Enter)': 'Add to the tray (Ctrl+Enter)', 'Abre lo pegado como proyecto nuevo (se puede deshacer)': 'Opens what you pasted as a new project (can be undone)',
+    '1 tile añadido a la bandeja': '1 tile added to the tray',
+    'No encontré tiles para añadir.': 'No tiles found to add.', 'No encontré filas en ese mapa.': 'No rows found in that map.',
+    'fuera de los cuadros de texto: suma a la bandeja los tiles del JSON copiado': 'outside text boxes: adds the copied JSON tiles to the tray',
     'Cancelar': 'Cancel', 'Cargar (Ctrl+Enter)': 'Load (Ctrl+Enter)',
     'Pega algo primero.': 'Paste something first.', 'El JSON tiene un error:': 'The JSON has an error:',
     'Ese JSON no es un proyecto de Text to Tile (le falta "map").': 'That JSON is not a Text to Tile project (it has no "map").',
@@ -296,6 +302,7 @@
   // --------------------------------------------- textos con números o nombres
   // «⟨⟩» marca lo que cambia; en inglés se escribe $1, $2… en el mismo orden.
   const PATTERNS = [
+    ['La bandeja usa tiles de ⟨⟩×⟨⟩ y lo pegado mide ⟨⟩×⟨⟩.', 'The tray uses $1×$2 tiles and what you pasted is $3×$4.'],
     ['Columna ⟨⟩, Fila ⟨⟩ · «⟨⟩» ⟨⟩', 'Column $1, Row $2 · “$3” $4'],
     ['Reservado · ⟨⟩ px', 'Reserved · $1 px'],
     ['Pintado: ⟨⟩ columnas × ⟨⟩ filas.', 'Painted: $1 columns × $2 rows.'],
@@ -356,6 +363,8 @@
     ['No se pudo abrir ⟨⟩', 'Could not open $1'],
     ['⟨⟩ copiado al portapapeles', '$1 copied to the clipboard'],
     ['Proyecto «⟨⟩» cargado', 'Project “$1” loaded'],
+    ['⟨⟩ de otro tamaño quedaron fuera', '$1 of another size were left out'],
+    ['⟨⟩ tiles añadidos a la bandeja', '$1 tiles added to the tray'],
     ['Detecté ⟨⟩ filas de tapa arriba', 'Detected $1 cap rows at the top'],
     ['Detecté ⟨⟩ filas de pasto arriba', 'Detected $1 grass rows at the top'],
     ['Pincel de terreno: ⟨⟩', 'Terrain brush: $1'],

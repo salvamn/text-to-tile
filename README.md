@@ -108,7 +108,7 @@ world.add(mapa);
 | <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd> | Deshacer / rehacer |
 | <kbd>Ctrl</kbd>+<kbd>O</kbd> | Abrir un proyecto .json |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> | Pegar un proyecto JSON o un mapa de texto |
-| <kbd>Ctrl</kbd>+<kbd>V</kbd> (fuera de los cuadros de texto) | Cargar el proyecto JSON copiado |
+| <kbd>Ctrl</kbd>+<kbd>V</kbd> (fuera de los cuadros de texto) | Sumar a la bandeja los tiles del JSON copiado |
 
 ## Pedirle un tile a una IA
 
@@ -160,7 +160,7 @@ Fila  2: L M M M L L M M S M L L M M M L
 …
 ```
 
-**¿Lo quieres aún más rápido?** Pídele el tile como proyecto JSON y pégalo con **📋 Pegar JSON** (arriba en la app) o con <kbd>Ctrl</kbd>+<kbd>V</kbd> sobre la app: se carga con la paleta incluida, sin añadir colores a mano. Agrega esto al final de tu pedido:
+**¿Lo quieres aún más rápido?** Pídele el tile como proyecto JSON y pégalo con **📋 Pegar JSON** (arriba en la app) o con <kbd>Ctrl</kbd>+<kbd>V</kbd> sobre la app: sus tiles se **suman a la bandeja** con sus colores, sin borrar lo que ya tienes, así que puedes ir pegando pieza por pieza hasta armar el tileset. Si una letra ya existe con otro color, Text to Tile le da una letra libre para que nada cambie de color. Los tiles pegados tienen que ser del mismo tamaño que los de la bandeja. Para abrirlo como proyecto nuevo, usa **Reemplazar proyecto** en la ventana de pegar. Agrega esto al final de tu pedido:
 
 ```text
 Entrega el resultado como JSON de Text to Tile, en un bloque de código, así:

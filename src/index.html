@@ -495,10 +495,11 @@ footer.brand .sp{flex:1}
 <div id="toast" role="status"></div>
 <div id="paste" role="dialog" aria-modal="true" aria-labelledby="pasteT"><div>
   <h2 id="pasteT">Pegar proyecto o mapa</h2>
-  <p>Pega aquí un proyecto JSON de Text to Tile (por ejemplo, el que te dio una IA o el de «Copiar proyecto como JSON») o un mapa de texto. Se dibuja al instante.</p>
+  <p>Pega aquí un proyecto JSON de Text to Tile (por ejemplo, el que te dio una IA o el de «Copiar proyecto como JSON») o un mapa de texto.</p>
+  <p><b>Añadir a la bandeja</b> suma sus tiles a los que ya tienes, con sus colores. <b>Reemplazar proyecto</b> lo abre como un proyecto nuevo.</p>
   <textarea id="pasteTxt" spellcheck="false" placeholder="{ &quot;app&quot;: &quot;text-to-tile&quot;, ... }"></textarea>
   <div id="pasteErr"></div>
-  <div class="bt"><button id="bPasteX">Cancelar</button><button class="pri" id="bPasteGo">Cargar (Ctrl+Enter)</button></div>
+  <div class="bt"><button id="bPasteX">Cancelar</button><button id="bPasteRep" title="Abre lo pegado como proyecto nuevo (se puede deshacer)">Reemplazar proyecto</button><button class="pri" id="bPasteGo">Añadir a la bandeja (Ctrl+Enter)</button></div>
 </div></div>
 <div id="help"><div><h2>Atajos de teclado</h2><ul>
 <li><kbd>B</kbd> lápiz · <kbd>E</kbd> borrador · <kbd>G</kbd> relleno · <kbd>I</kbd> cuentagotas</li>
@@ -507,7 +508,7 @@ footer.brand .sp{flex:1}
 <li><kbd>[</kbd> / <kbd>]</kbd> paleta anterior / siguiente · <kbd>,</kbd> / <kbd>.</kbd> cuadro anterior / siguiente</li>
 <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer</li>
 <li><kbd>Ctrl</kbd>+<kbd>O</kbd> abrir proyecto · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> pegar JSON</li>
-<li><kbd>Ctrl</kbd>+<kbd>V</kbd> fuera de los cuadros de texto: carga el proyecto JSON copiado</li>
+<li><kbd>Ctrl</kbd>+<kbd>V</kbd> fuera de los cuadros de texto: suma a la bandeja los tiles del JSON copiado</li>
 <li><kbd>+</kbd> / <kbd>−</kbd> zoom · <kbd>Ctrl</kbd>+rueda sobre el lienzo</li>
 <li>Clic derecho en el lienzo: borrar</li>
 <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> en el texto: pintar</li>
