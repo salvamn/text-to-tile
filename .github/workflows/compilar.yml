@@ -18,9 +18,9 @@ jobs:
     name: Instalador de Windows
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -38,7 +38,7 @@ jobs:
         uses: tauri-apps/tauri-action@v0
 
       - name: Subir instaladores
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: text-to-tile-windows
           path: |
