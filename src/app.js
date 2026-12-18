@@ -54,7 +54,10 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('v')
 
 /* ---------- deshacer ---------- */
 const snap=()=>JSON.stringify({cols:S.cols,terrains:S.terrains,text:$('txt').value,w:S.w,h:S.h,frames:S.frames,fi:S.fi,anims:S.anims,sets:S.sets,si:S.si,tiles:S.tiles,scene:S.scene});
-function restore(j){const o=JSON.parse(j);if(typeof o.text==='string')$('txt').value=S.text=o.text;S.terrains=o.terrains||[];if(o.cols)S.cols=o.cols;S.w=o.w;S.h=o.h;S.frames=o.frames;S.fi=Math.min(o.fi,o.frames.length-1);S.anims=o.anims;S.sets=o.sets;S.si=Math.min(S.si,o.sets.length-1);S.tiles=o.tiles;S.scene=o.scene;if(S.sel>=S.tiles.length)S.sel=S.tiles.length-1;if(S.play&&S.frames.length<2)S.play=false;restartTimer();all()}
+// Cada tile necesita un número de identificación único: la escena, las animaciones, los
+// terrenos y los sellos lo usan. Si hay repetidos (por ejemplo, tras deshacer), se reparan.
+function syncIds(){const seen=new Set();let mx=0;S.tiles.forEach(t=>{if(t.id>mx)mx=t.id});S.tiles.forEach(t=>{if(!t.id||seen.has(t.id))t.id=++mx;seen.add(t.id)});S.nextId=Math.max(S.nextId|0,mx+1)}
+function restore(j){const o=JSON.parse(j);if(typeof o.text==='string')$('txt').value=S.text=o.text;S.terrains=o.terrains||[];if(o.cols)S.cols=o.cols;S.w=o.w;S.h=o.h;S.frames=o.frames;S.fi=Math.min(o.fi,o.frames.length-1);S.anims=o.anims;S.sets=o.sets;S.si=Math.min(S.si,o.sets.length-1);S.tiles=o.tiles;syncIds();S.scene=o.scene;if(S.sel>=S.tiles.length)S.sel=S.tiles.length-1;if(S.play&&S.frames.length<2)S.play=false;restartTimer();all()}
 function push(pre){undo.push(pre??snap());if(undo.length>200)undo.shift();redo=[]}
 function doUndo(){if(!undo.length)return toast('Nada que deshacer');redo.push(snap());restore(undo.pop())}
 function doRedo(){if(!redo.length)return toast('Nada que rehacer');undo.push(snap());restore(redo.pop())}
@@ -520,6 +523,14 @@ function renderScene(){
   sceneFix();const s=S.scene,[tw,th]=tileSz(),avail=Math.max(200,$('scWrap').clientWidth-20),k=Math.max(1,Math.min(6,Math.floor(avail/(s.w*tw)),Math.floor(availH(220)/(s.h*th))));
   const src=sceneCanvas(k,S.sceneGrid);scv.width=src.width;scv.height=src.height;const cx=scv.getContext('2d');cx.drawImage(src,0,0);
   if(scSel){const x0=Math.min(scSel.a%s.w,scSel.b%s.w),y0=Math.min(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w)),x1=Math.max(scSel.a%s.w,scSel.b%s.w),y1=Math.max(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w));cx.fillStyle='#4fc3f733';cx.strokeStyle='#4fc3f7';cx.lineWidth=2;cx.fillRect(x0*tw*k,y0*th*k,(x1-x0+1)*tw*k,(y1-y0+1)*th*k);cx.strokeRect(x0*tw*k+1,y0*th*k+1,(x1-x0+1)*tw*k-2,(y1-y0+1)*th*k-2)}
+  // número de cada tile (su posición en la bandeja), arriba a la izquierda; el de la capa de frente, arriba a la derecha
+  const cw=tw*k,ch=th*k;
+  if(S.sceneNums!==false&&cw>=14){
+    const ix=new Map(S.tiles.map((t,j)=>[t.id,j])),fs=Math.max(9,Math.min(13,Math.round(cw*.34)));cx.font=`700 ${fs}px "JetBrains Mono", monospace`;cx.textBaseline='top';
+    const tag=(n,x,y,right,col)=>{const s=String(n),w=cx.measureText(s).width+6,X=right?x+cw-w-1:x+1;cx.fillStyle='#000000b3';cx.fillRect(X,y+1,w,fs+3);cx.fillStyle=col;cx.fillText(s,X+3,y+2.5)};
+    for(let i=0;i<s.w*s.h;i++){const x=(i%s.w)*cw,y=Math.floor(i/s.w)*ch,a=ix.get(s.cells[i]),b=ix.get(s.deco[i]);if(a!=null)tag(a,x,y,false,'#ffffff');if(b!=null)tag(b,x,y,true,'#ffd166')}
+  }
+  $('ckScNum').checked=S.sceneNums!==false;
   $('scLayer').value=S.scLayer||'base';$('bScSel').classList.toggle('on',S.scTool==='sel');
   $('inScW').value=s.w;$('inScH').value=s.h;$('ckScGrid').checked=S.sceneGrid;
   const md=$('scMode'),cur=md.value;md.hidden=!S.terrains.length&&!s.stamps.length;md.innerHTML='<option value="tile">Pincel: tile elegido de la bandeja</option>'+S.terrains.map((tr,i)=>`<option value="t${i}">${esc(tr.kind==='set'?'Pincel de terreno: '+tr.name:'Pincel: '+tr.name+' (autotile '+tr.kind+')')}</option>`).join('')+s.stamps.map((st,i)=>`<option value="s${i}">${esc('Sello: '+st.name+' ('+st.w+'×'+st.h+')')}</option>`).join('');md.value=[...md.options].some(o=>o.value===cur)?cur:'tile';
@@ -563,6 +574,7 @@ $('bScSize').onclick=()=>{const w=Math.max(1,Math.min(200,+$('inScW').value|0)),
 $('bScFloor').onclick=()=>{const v=scBrushVal(false);if(v==null)return toast('Primero elige un tile en la bandeja');push();sceneFix();const s=S.scene;for(let x=0;x<s.w;x++)scPut((s.h-1)*s.w+x,v);renderScene();persist()};
 $('bScClear').onclick=()=>{push();S.scene.cells=S.scene.cells.map(()=>0);S.scene.terr=S.scene.cells.map(()=>-1);S.scene.deco=S.scene.cells.map(()=>0);renderScene();persist();toast('Escena vacía. Ctrl+Z para deshacer.')};
 $('ckScGrid').onchange=e=>{S.sceneGrid=e.target.checked;renderScene();persist()};
+$('ckScNum').onchange=e=>{S.sceneNums=e.target.checked;renderScene();persist()};
 $('scLayer').onchange=e=>{S.scLayer=e.target.value;renderScene()};
 $('bScSel').onclick=()=>{S.scTool=S.scTool==='sel'?'paint':'sel';scSel=null;renderScene()};
 $('bScDelStamp').onclick=()=>{const m=$('scMode').value;if(!/^s\d+$/.test(m))return;push();S.scene.stamps.splice(+m.slice(1),1);$('scMode').value='tile';renderScene();persist();toast(T('Sello borrado'))};
@@ -937,17 +949,17 @@ $('bVarFr').onclick=()=>{const ok=varsOk();if(!ok.length)return;push();S.frames.
 
 /* ---------- proyecto ---------- */
 const palOut=pal=>pal.map(p=>({symbol:p.s,hex:p.hex,name:p.name||''}));
-function serialize(){sceneFix();const idx=new Map(S.tiles.map((t,j)=>[t.id,j+1]));return{app:'text-to-tile',version:2,tileW:S.w,tileH:S.h,palette:palOut(S.pal),palettes:S.sets.map(st=>({name:st.name,colors:palOut(st.pal)})),activePalette:S.si,transparent:'.',map:toRows(S.grid,S.w,S.h),frames:S.frames.map(g=>toRows(g,S.w,S.h)),fps:S.fps,animations:S.anims.map(a=>({tiles:a.ids.map(id=>S.tiles.findIndex(t=>t.id===id)).filter(i=>i>=0),ms:a.ms})),text:$('txt').value,tileset:{columns:S.cols,tiles:S.tiles.map(t=>({name:t.name||'',w:t.w,h:t.h,map:toRows(t.grid,t.w,t.h)}))},scene:{w:S.scene.w,h:S.scene.h,cells:S.scene.cells.map(id=>idx.get(id)||0),terrain:S.scene.terr,deco:S.scene.deco.map(id=>idx.get(id)||0),stamps:S.scene.stamps.map(st=>({name:st.name,w:st.w,h:st.h,cells:st.cells.map(id=>idx.get(id)||0),deco:st.deco.map(id=>idx.get(id)||0)}))},terrains:S.terrains.map(tr=>({name:tr.name,kind:tr.kind,color:tr.color,tiles:Object.fromEntries(Object.entries(tr.map).map(([k,id])=>[k,(idx.get(id)||0)-1]).filter(([,v])=>v>=0))})),ui:{active:S.active,tool:S.tool,zoom:S.zoom,showGrid:S.showGrid,showSym:S.showSym,preview:S.pm,seam:S.seam,name:S.name,sceneGrid:S.sceneGrid,mirror:S.mirror,rectFill:S.rectFill,known:S.known,onion:S.onion,sync:S.sync,tab:S.tab,rtab:S.rtab,autoZoom:S.autoZoom!==false}}}
+function serialize(){sceneFix();const idx=new Map(S.tiles.map((t,j)=>[t.id,j+1]));return{app:'text-to-tile',version:2,tileW:S.w,tileH:S.h,palette:palOut(S.pal),palettes:S.sets.map(st=>({name:st.name,colors:palOut(st.pal)})),activePalette:S.si,transparent:'.',map:toRows(S.grid,S.w,S.h),frames:S.frames.map(g=>toRows(g,S.w,S.h)),fps:S.fps,animations:S.anims.map(a=>({tiles:a.ids.map(id=>S.tiles.findIndex(t=>t.id===id)).filter(i=>i>=0),ms:a.ms})),text:$('txt').value,tileset:{columns:S.cols,tiles:S.tiles.map(t=>({name:t.name||'',w:t.w,h:t.h,map:toRows(t.grid,t.w,t.h)}))},scene:{w:S.scene.w,h:S.scene.h,cells:S.scene.cells.map(id=>idx.get(id)||0),terrain:S.scene.terr,deco:S.scene.deco.map(id=>idx.get(id)||0),stamps:S.scene.stamps.map(st=>({name:st.name,w:st.w,h:st.h,cells:st.cells.map(id=>idx.get(id)||0),deco:st.deco.map(id=>idx.get(id)||0)}))},terrains:S.terrains.map(tr=>({name:tr.name,kind:tr.kind,color:tr.color,tiles:Object.fromEntries(Object.entries(tr.map).map(([k,id])=>[k,(idx.get(id)||0)-1]).filter(([,v])=>v>=0))})),ui:{active:S.active,tool:S.tool,zoom:S.zoom,showGrid:S.showGrid,showSym:S.showSym,preview:S.pm,seam:S.seam,name:S.name,sceneGrid:S.sceneGrid,sceneNums:S.sceneNums!==false,mirror:S.mirror,rectFill:S.rectFill,known:S.known,onion:S.onion,sync:S.sync,tab:S.tab,rtab:S.rtab,autoZoom:S.autoZoom!==false}}}
 function palIn(arr){const seen=new Set();return(arr||[]).map(p=>({s:chars(String(p.symbol??p.s??''))[0],hex:normHex(p.hex)||'#FF00FF',name:p.name||''})).filter(p=>p.s&&p.s!=='.'&&!seen.has(p.s)&&seen.add(p.s))}
 function load(o){
   if(!o||!Array.isArray(o.map))throw new Error('formato');
   S.sets=Array.isArray(o.palettes)&&o.palettes.length?o.palettes.map((st,i)=>({name:String(st.name||'Paleta '+(i+1)),pal:palIn(st.colors)})):[{name:'Paleta 1',pal:palIn(o.palette)}];
   S.si=Math.max(0,Math.min(S.sets.length-1,o.activePalette|0));syncSyms();
   S.w=Math.max(1,Math.min(MAXD,o.tileW|0||16));S.h=Math.max(1,Math.min(MAXD,o.tileH|0||16));S.frames=Array.isArray(o.frames)&&o.frames.length?o.frames.map(f=>fromRows(f,S.w,S.h)):[fromRows(o.map,S.w,S.h)];S.fi=0;S.fps=Math.max(1,Math.min(30,o.fps|0||6));
-  S.nextId=1;S.cols=o.tileset?.columns|0||4;S.tiles=(o.tileset?.tiles||[]).map(t=>({id:S.nextId++,name:t.name||'',w:t.w|0||S.w,h:t.h|0||S.h,grid:fromRows(t.map||[],t.w|0||S.w,t.h|0||S.h)}));S.sel=S.tiles.length?0:-1;
+  S.nextId=1;S.cols=o.tileset?.columns|0||4;S.tiles=(o.tileset?.tiles||[]).map(t=>({id:S.nextId++,name:t.name||'',w:t.w|0||S.w,h:t.h|0||S.h,grid:fromRows(t.map||[],t.w|0||S.w,t.h|0||S.h)}));S.sel=S.tiles.length?0:-1;syncIds();
   S.anims=(o.animations||[]).map(a=>({ids:(a.tiles||[]).map(v=>S.tiles[v|0]?.id).filter(Boolean),ms:Math.max(16,a.ms|0||166)})).filter(a=>a.ids.length>1);
   S.terrains=(o.terrains||[]).map(tr=>({name:String(tr.name||'Terreno'),kind:tr.kind==='set'?'set':tr.kind==='16'?'16':'47',color:normHex(tr.color)||'#5B8C3E',map:Object.fromEntries(Object.entries(tr.tiles||{}).map(([k,v])=>[k,S.tiles[v|0]?.id]).filter(([,id])=>id))}));
-  const sc0=o.scene||{};const tid=v=>S.tiles[(v|0)-1]?.id||0;S.scene={w:sc0.w|0||12,h:sc0.h|0||6,cells:(sc0.cells||[]).map(tid),terr:Array.isArray(sc0.terrain)?sc0.terrain.map(v=>v|0):undefined,deco:Array.isArray(sc0.deco)?sc0.deco.map(tid):undefined,stamps:(sc0.stamps||[]).map(st=>({name:String(st.name||''),w:st.w|0||1,h:st.h|0||1,cells:(st.cells||[]).map(tid),deco:(st.deco||[]).map(tid)}))};sceneFix();S.sceneGrid=o.ui?.sceneGrid!==false;
+  const sc0=o.scene||{};const tid=v=>S.tiles[(v|0)-1]?.id||0;S.scene={w:sc0.w|0||12,h:sc0.h|0||6,cells:(sc0.cells||[]).map(tid),terr:Array.isArray(sc0.terrain)?sc0.terrain.map(v=>v|0):undefined,deco:Array.isArray(sc0.deco)?sc0.deco.map(tid):undefined,stamps:(sc0.stamps||[]).map(st=>({name:String(st.name||''),w:st.w|0||1,h:st.h|0||1,cells:(st.cells||[]).map(tid),deco:(st.deco||[]).map(tid)}))};sceneFix();S.sceneGrid=o.ui?.sceneGrid!==false;S.sceneNums=o.ui?.sceneNums!==false;
   const u=o.ui||{};S.active=u.active??S.pal[0]?.s??'.';S.tool=u.tool==='paste'?'sel':(u.tool||'pen');S.zoom=u.zoom||24;S.showGrid=u.showGrid!==false;S.showSym=u.showSym!==false;S.pm=u.preview==='1x3'?'1x3':'3x3';S.seam=!!u.seam;S.name=u.name||S.name;S.mirror={h:!!u.mirror?.h,v:!!u.mirror?.v};S.rectFill=!!u.rectFill;S.known=KNOWN[u.known]?u.known:'pico8';S.onion=!!u.onion;S.sync=u.sync!==false;S.tab=u.tab||'tile';S.rtab=u.rtab||'tray';S.autoZoom=u.autoZoom!==false;
   $('txt').value=S.text=typeof o.text==='string'?o.text:'';
 }

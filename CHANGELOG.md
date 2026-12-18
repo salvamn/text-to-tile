@@ -8,6 +8,7 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Agregado
 
+- Escena: casilla **Números** que muestra en cada celda el número del tile en la bandeja (amarillo: capa de frente).
 - **Pantalla de carga** en la app de escritorio: un tile se escribe con letras y se convierte en píxeles mientras la app carga, sin el destello blanco del inicio.
 - **Manual en PDF para principiantes** (español e inglés) en `docs/manual/`: tutorial paso a paso, capturas, recuadros que explican cada palabra técnica y glosario. Viene dentro del instalador y se abre con el botón **Manual (PDF)**.
 - Barras de desplazamiento delgadas y redondeadas, con los colores de la app.
@@ -28,6 +29,10 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 - Pegar ahora **suma los tiles a la bandeja** sin borrar los anteriores, con sus colores (si una letra choca con otro color, recibe una letra libre). «Reemplazar proyecto» abre lo pegado como proyecto nuevo.
 - <kbd>Ctrl</kbd>+<kbd>V</kbd> fuera de los cuadros de texto suma a la bandeja los tiles del JSON copiado; <kbd>Ctrl</kbd>+<kbd>O</kbd> abre un proyecto.
 - El setup y el desinstalador usan el ícono de Text to Tile, y el instalador muestra el logo de Cleridor en el encabezado y en las pantallas de bienvenida y final (también en el MSI).
+
+### Corregido
+
+- Tras **Deshacer**, un tile nuevo podía recibir el mismo número interno que otro, y la escena mostraba un tile distinto al elegido. Ahora los números se reparan solos, también en proyectos ya guardados.
 
 ## [0.2.0] — 2026-12-17
 

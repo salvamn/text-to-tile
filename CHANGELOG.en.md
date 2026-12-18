@@ -8,6 +8,7 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- Scene: **Numbers** checkbox that shows the tray number of each tile in its cell (yellow: front layer).
 - **Splash screen** in the desktop app: a tile is typed with letters and turns into pixels while the app loads, without the white flash at startup.
 - **Beginner PDF manual** (Spanish and English) in `docs/manual/`: step-by-step tutorial, screenshots, boxes explaining every technical word and a glossary. It comes inside the installer and opens with the **Manual (PDF)** button.
 - Thin, rounded scrollbars in the app colors.
@@ -28,6 +29,10 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 - Pasting now **adds the tiles to the tray** without erasing the previous ones, with their colors (if a letter clashes with another color, it gets a free letter). “Replace project” opens what you pasted as a new project.
 - <kbd>Ctrl</kbd>+<kbd>V</kbd> outside text boxes adds the copied JSON tiles to the tray; <kbd>Ctrl</kbd>+<kbd>O</kbd> opens a project.
 - The setup and the uninstaller use the Text to Tile icon, and the installer shows the Cleridor logo in the header and on the welcome and finish screens (in the MSI too).
+
+### Fixed
+
+- After **Undo**, a new tile could get the same internal number as another one, and the scene showed a different tile than the chosen one. The numbers now repair themselves, also in projects already saved.
 
 ## [0.2.0] — 2026-12-17
 
