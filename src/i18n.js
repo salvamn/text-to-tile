@@ -347,6 +347,9 @@
     // Manual
     'Manual (PDF)': 'Manual (PDF)', 'Abre el manual completo en PDF, para empezar desde cero': 'Opens the full PDF manual, to start from zero', 'No pude abrir el manual.': 'Could not open the manual.',
 
+    // Números en la escena
+    'Números': 'Numbers', 'Muestra en cada celda el número del tile en la bandeja (amarillo: capa de frente)': 'Shows in each cell the tile number in the tray (yellow: front layer)',
+
     // Atajos
     'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',
     'cuentagotas': 'eyedropper', 'línea ·': 'line ·', 'rectángulo ·': 'rectangle ·', 'espejo horizontal / vertical': 'horizontal / vertical mirror',
