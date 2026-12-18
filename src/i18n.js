@@ -286,6 +286,16 @@
     'Tu paleta está vacía: elige «Usar los colores de la imagen».': 'Your palette is empty: choose “Use the image colors”.',
     'La imagen es más chica que un tile.': 'The image is smaller than one tile.',
 
+    // Selección y tablet
+    '⬚ Selec.': '⬚ Select', 'Seleccionar (S): arrastra para elegir una zona y cópiala, córtala o bórrala': 'Select (S): drag to choose an area and copy, cut or delete it',
+    'Copiar': 'Copy', 'Cortar': 'Cut', 'Pegar': 'Paste', 'Copiar (Ctrl+C)': 'Copy (Ctrl+C)', 'Cortar (Ctrl+X)': 'Cut (Ctrl+X)',
+    'Pegar (Ctrl+V): clic donde va la esquina': 'Paste (Ctrl+V): click where the corner goes', 'Borrar (Supr)': 'Delete (Del)',
+    'Haz clic donde va la esquina de arriba a la izquierda · Esc para terminar': 'Click where the top left corner goes · Esc to finish',
+    'Arrastra sobre el lienzo para seleccionar': 'Drag over the canvas to select', 'Ctrl+V para pegar': 'Ctrl+V to paste',
+    'Primero copia una zona con la herramienta Seleccionar': 'First copy an area with the Select tool',
+    'seleccionar ·': 'select ·', 'copiar, cortar y pegar la zona ·': 'copy, cut and paste the area ·', 'borrarla': 'delete it',
+    'En tablet: dos dedos para hacer zoom y moverte por el lienzo': 'On a tablet: two fingers to zoom and move around the canvas',
+
     // Atajos
     'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',
     'cuentagotas': 'eyedropper', 'línea ·': 'line ·', 'rectángulo ·': 'rectangle ·', 'espejo horizontal / vertical': 'horizontal / vertical mirror',
@@ -361,6 +371,7 @@
   // --------------------------------------------- textos con números o nombres
   // «⟨⟩» marca lo que cambia; en inglés se escribe $1, $2… en el mismo orden.
   const PATTERNS = [
+    ['Selección de ⟨⟩×⟨⟩', 'Selection of $1×$2'], ['Recortado: ⟨⟩×⟨⟩', 'Cut: $1×$2'], ['Copiado: ⟨⟩×⟨⟩', 'Copied: $1×$2'],
     ['Imagen de ⟨⟩×⟨⟩ px · demasiado grande para un tile (máximo ⟨⟩×⟨⟩): usa «Cortar en tiles»', '$1×$2 px image · too big for one tile (maximum $3×$4): use “Cut into tiles”'],
     ['Imagen de ⟨⟩×⟨⟩ px · quedará como un tile de ⟨⟩×⟨⟩', '$1×$2 px image · it will become a $3×$4 tile'],
     ['Imagen de ⟨⟩×⟨⟩ px · ⟨⟩ × ⟨⟩ tiles de ⟨⟩×⟨⟩ · los bordes que sobran se ignoran', '$1×$2 px image · $3 × $4 tiles of $5×$6 · leftover edges are ignored'],

@@ -8,6 +8,9 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- **Select** tool to copy, cut, paste and delete areas (also between tiles).
+- Linked text and canvas: the letter under the mouse is highlighted in the text and the text cursor marks its pixel.
+- Tablet: two-finger zoom and pan, and bigger buttons on touch screens.
 - **Godot 4 / LDtk package**: tileset PNG + `TileSet` `.tres` for `TileMapLayer` + LDtk steps.
 - **🖼 Import PNG image** as one tile or cut into tiles for the tray, with exact colors or matched to your palette (also by dragging the image).
 - Scene: **front layer** for decoration (second layer in the `.tmx`), **stamps** to save and repeat areas, and **🎲 Generate level** for platform levels with your terrain set or the tray tiles.

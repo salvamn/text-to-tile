@@ -45,6 +45,9 @@ The app is in **Spanish and English**: switch languages from the selector in the
 - **Live text and canvas:** what you type gets painted and what you paint gets written.
 - **Palettes with letters:** several palettes for the same drawing (forest, snow, cave…) and known palettes such as PICO-8, Sweetie 16 and Endesga 32.
 - **Drawing tools:** pencil, eraser, fill, eyedropper, line, rectangle, mirror, wrap-around shift and flip.
+- **Select, copy and paste** canvas areas (also between tiles), with <kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd>/<kbd>V</kbd> and <kbd>Del</kbd>.
+- **Linked text and canvas:** hovering a pixel highlights its letter in the text, and moving the cursor in the text marks its pixel.
+- **Tablet:** paint with your finger or pen; two fingers zoom and move around the canvas. Buttons get bigger on touch screens.
 - **Tiled preview** in 3×3 and 1×3 to check that the edges fit.
 - **Tileset tray:** build the tile sheet with no margins, in as many columns as you want.
 - **Terrain set:** from a single grass-topped ground tile, the 16 pieces to build levels are created (3×3 block, pillar, platform and single block).
@@ -109,6 +112,7 @@ world.add(map);
 |---|---|
 | <kbd>B</kbd> <kbd>E</kbd> <kbd>G</kbd> <kbd>I</kbd> | Pencil, eraser, fill, eyedropper |
 | <kbd>L</kbd> <kbd>R</kbd> | Line, rectangle |
+| <kbd>S</kbd> | Select; then <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>A</kbd> and <kbd>Del</kbd> |
 | <kbd>M</kbd> <kbd>N</kbd> | Horizontal mirror, vertical mirror |
 | <kbd>1</kbd>–<kbd>9</kbd> / <kbd>0</kbd> | Pick color / transparent |
 | <kbd>[</kbd> <kbd>]</kbd> | Previous / next palette |

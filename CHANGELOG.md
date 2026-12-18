@@ -8,6 +8,9 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Agregado
 
+- Herramienta **Seleccionar** con copiar, cortar, pegar y borrar zonas (también entre tiles).
+- Texto y lienzo enlazados: la letra bajo el ratón se resalta en el texto y el cursor del texto marca su píxel.
+- Tablet: zoom y desplazamiento con dos dedos, y botones más grandes en pantallas táctiles.
 - **Paquete Godot 4 / LDtk**: tileset PNG + `TileSet` `.tres` para `TileMapLayer` + pasos para LDtk.
 - **🖼 Importar imagen PNG** como tile o cortada en tiles para la bandeja, con colores exactos o ajustada a tu paleta (también arrastrando la imagen).
 - Escena: **capa de frente** para decorar (segunda capa en el `.tmx`), **sellos** para guardar y repetir zonas, y **🎲 Generar nivel** de plataformas con tu set de terreno o los tiles de la bandeja.

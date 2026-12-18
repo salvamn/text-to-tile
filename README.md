@@ -45,6 +45,9 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 - **Texto y lienzo en vivo:** lo que escribes se pinta y lo que pintas se escribe.
 - **Paletas con letras:** varias paletas para el mismo dibujo (bosque, nieve, cueva…) y paletas conocidas como PICO-8, Sweetie 16 y Endesga 32.
 - **Herramientas de dibujo:** lápiz, borrador, relleno, cuentagotas, línea, rectángulo, espejo, desplazar con vuelta y voltear.
+- **Seleccionar, copiar y pegar** zonas del lienzo (también entre tiles), con <kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd>/<kbd>V</kbd> y <kbd>Supr</kbd>.
+- **Texto y lienzo enlazados:** al pasar el ratón por un píxel se resalta su letra en el texto, y al mover el cursor en el texto se marca su píxel.
+- **Tablet:** pinta con el dedo o el lápiz; con dos dedos haces zoom y te mueves por el lienzo. Los botones se agrandan en pantallas táctiles.
 - **Vista previa en mosaico** 3×3 y 1×3 para comprobar que los bordes encajan.
 - **Bandeja de tileset:** arma la hoja de tiles sin márgenes, en las columnas que quieras.
 - **Set de terreno:** a partir de un solo tile de suelo con pasto se crean las 16 piezas para armar niveles (bloque 3×3, pilar, plataforma y bloque suelto).
@@ -109,6 +112,7 @@ world.add(mapa);
 |---|---|
 | <kbd>B</kbd> <kbd>E</kbd> <kbd>G</kbd> <kbd>I</kbd> | Lápiz, borrador, relleno, cuentagotas |
 | <kbd>L</kbd> <kbd>R</kbd> | Línea, rectángulo |
+| <kbd>S</kbd> | Seleccionar; luego <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>A</kbd> y <kbd>Supr</kbd> |
 | <kbd>M</kbd> <kbd>N</kbd> | Espejo horizontal, espejo vertical |
 | <kbd>1</kbd>–<kbd>9</kbd> / <kbd>0</kbd> | Elegir color / transparente |
 | <kbd>[</kbd> <kbd>]</kbd> | Paleta anterior / siguiente |

@@ -123,6 +123,11 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
       <button data-t="line" title="Línea (L): arrastra de un punto a otro">╱ Línea</button>
       <button data-t="rect" title="Rectángulo (R): arrastra de esquina a esquina">▭ Rect.</button>
       <button id="bRectFill" title="Rectángulo relleno o solo borde">■ Relleno: no</button>
+      <button data-t="sel" title="Seleccionar (S): arrastra para elegir una zona y cópiala, córtala o bórrala">⬚ Selec.</button>
+    </div>
+    <div id="selBar" hidden>
+      <div class="row"><button id="bSelCopy" title="Copiar (Ctrl+C)">Copiar</button><button id="bSelCut" title="Cortar (Ctrl+X)">Cortar</button><button id="bSelPaste" title="Pegar (Ctrl+V): clic donde va la esquina">Pegar</button><button id="bSelDel" title="Borrar (Supr)">Borrar</button></div>
+      <p class="muted" id="selInfo" style="margin:6px 0 0;font-size:12px"></p>
     </div>
     <div class="row" style="margin-top:8px">
       <span class="muted" style="font-size:13px">Espejo</span>
@@ -179,6 +184,13 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
 #status{font:12px var(--mono);color:var(--mute);margin:6px 2px 14px;min-height:18px}
 .txtHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
 #txt{width:100%;min-height:260px;resize:vertical;font:13px/1.5 var(--mono);white-space:pre;overflow:auto;tab-size:4}
+.txtWrap{position:relative}
+#txtHl{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden;white-space:pre;font:13px/1.5 var(--mono);tab-size:4;color:transparent;padding:6px 8px;border:1px solid transparent;border-radius:6px;box-sizing:border-box}
+#txtHl .row{background:#4cc2ff14}
+#txtHl mark{background:#4cc2ff59;color:transparent;border-radius:2px;box-shadow:0 0 0 1px #4cc2ff}
+#selBar{margin-top:8px;padding:8px;border:1px dashed var(--line);border-radius:8px}
+#selBar button.on{border-color:var(--acc);background:var(--acc2);color:#fff}
+@media (pointer:coarse){button,select,input[type=number]{min-height:40px}#tools button{padding:9px 2px}}
 #parseMsg{font-size:13px;margin-top:6px;min-height:20px}
 #parseMsg .w{color:#ffb3c1}#parseMsg .g{color:var(--ok)}
 label.ck{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);cursor:pointer}
@@ -265,7 +277,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
         <label class="ck"><input type="checkbox" id="ckSp" checked> Separar con espacios</label>
       </div>
     </div>
-    <textarea id="txt" spellcheck="false" aria-label="Mapa de texto"></textarea>
+    <div class="txtWrap"><textarea id="txt" spellcheck="false" aria-label="Mapa de texto"></textarea><div id="txtHl" aria-hidden="true"></div></div>
     <div id="parseMsg"></div>
     <div class="row" id="repRow" style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)">
       <strong style="font-size:13px">Cambiar</strong>
@@ -600,6 +612,8 @@ footer.brand .sp{flex:1}
 <div id="help"><div><h2>Atajos de teclado</h2><ul>
 <li><kbd>B</kbd> lápiz · <kbd>E</kbd> borrador · <kbd>G</kbd> relleno · <kbd>I</kbd> cuentagotas</li>
 <li><kbd>L</kbd> línea · <kbd>R</kbd> rectángulo · <kbd>M</kbd> / <kbd>N</kbd> espejo horizontal / vertical</li>
+<li><kbd>S</kbd> seleccionar · <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> copiar, cortar y pegar la zona · <kbd>Supr</kbd> borrarla</li>
+<li>En tablet: dos dedos para hacer zoom y moverte por el lienzo</li>
 <li><kbd>1</kbd>–<kbd>9</kbd> elige color de la paleta · <kbd>0</kbd> transparente</li>
 <li><kbd>[</kbd> / <kbd>]</kbd> paleta anterior / siguiente · <kbd>,</kbd> / <kbd>.</kbd> cuadro anterior / siguiente</li>
 <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer</li>
