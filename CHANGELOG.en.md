@@ -8,6 +8,7 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- **Splash screen** in the desktop app: a tile is typed with letters and turns into pixels while the app loads, without the white flash at startup.
 - **Beginner PDF manual** (Spanish and English) in `docs/manual/`: step-by-step tutorial, screenshots, boxes explaining every technical word and a glossary. It comes inside the installer and opens with the **Manual (PDF)** button.
 - Thin, rounded scrollbars in the app colors.
 - Professional line icons ([Lucide](https://lucide.dev)) across the whole interface instead of emojis and symbols. In narrow windows, the less used header buttons show only their icon.

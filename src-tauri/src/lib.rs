@@ -41,6 +41,59 @@ fn open_manual(app: tauri::AppHandle, en: bool) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// Si la pantalla de carga o la interfaz nunca avisan, la app se muestra igual tras este tiempo.
+const SPLASH_MAX: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// Qué falta para mostrar la ventana principal: que la interfaz cargue y que
+/// la animación de la pantalla de carga termine.
+#[derive(Default)]
+struct Startup {
+    ui_ready: bool,
+    splash_done: bool,
+}
+
+/// Cierra la pantalla de carga y muestra la ventana principal (una sola vez).
+fn show_main(app: &tauri::AppHandle) {
+    use tauri::Manager;
+    if let Some(main) = app.get_webview_window("main") {
+        if !main.is_visible().unwrap_or(false) {
+            let _ = main.show();
+            let _ = main.set_focus();
+        }
+    }
+    if let Some(splash) = app.get_webview_window("splash") {
+        let _ = splash.close();
+    }
+}
+
+/// Marca un paso del arranque y, si ya están los dos, muestra la app.
+fn startup_step(app: &tauri::AppHandle, state: &std::sync::Mutex<Startup>, ui: bool) {
+    let ready = {
+        let mut s = state.lock().unwrap_or_else(|e| e.into_inner());
+        if ui {
+            s.ui_ready = true;
+        } else {
+            s.splash_done = true;
+        }
+        s.ui_ready && s.splash_done
+    };
+    if ready {
+        show_main(app);
+    }
+}
+
+/// La interfaz principal terminó de cargar.
+#[tauri::command]
+fn app_ready(app: tauri::AppHandle, state: tauri::State<'_, std::sync::Mutex<Startup>>) {
+    startup_step(&app, &state, true);
+}
+
+/// La animación de la pantalla de carga terminó.
+#[tauri::command]
+fn splash_done(app: tauri::AppHandle, state: tauri::State<'_, std::sync::Mutex<Startup>>) {
+    startup_step(&app, &state, false);
+}
+
 /// Dice si las actualizaciones automáticas están configuradas: hace falta la
 /// clave pública en `plugins.updater.pubkey` de `tauri.conf.json`. Mientras esté
 /// vacía, la app no busca versiones nuevas.
@@ -65,11 +118,24 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init());
     builder
+        .manage(std::sync::Mutex::new(Startup::default()))
+        .setup(|app| {
+            // Respaldo: si la interfaz no avisa, la ventana principal aparece igual.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(SPLASH_MAX);
+                let h = handle.clone();
+                let _ = handle.run_on_main_thread(move || show_main(&h));
+            });
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             write_file,
             read_text,
             updates_enabled,
-            open_manual
+            open_manual,
+            app_ready,
+            splash_done
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Text to Tile");

@@ -17,7 +17,24 @@
         "minWidth": 1024,
         "minHeight": 640,
         "center": true,
-        "maximized": true
+        "maximized": true,
+        "visible": false,
+        "backgroundColor": "#101116"
+      },
+      {
+        "label": "splash",
+        "title": "Text to Tile",
+        "url": "splash.html",
+        "width": 540,
+        "height": 300,
+        "resizable": false,
+        "maximizable": false,
+        "minimizable": false,
+        "decorations": false,
+        "center": true,
+        "skipTaskbar": false,
+        "focus": true,
+        "backgroundColor": "#101116"
       }
     ],
     "security": {
