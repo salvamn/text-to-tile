@@ -67,6 +67,7 @@ header select{min-height:34px;padding:6px 8px}
 /* íconos (Lucide) */
 .ic{width:16px;height:16px;flex:none;vertical-align:-3px;stroke-width:2}
 button[data-ic]{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+[hidden]{display:none!important}
 .tools button[data-ic]{gap:5px}
 .tab[data-ic]{display:inline-flex;align-items:center;gap:6px}
 .icl{display:inline-flex;align-items:center;gap:6px}
@@ -345,6 +346,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
     </div>
     <div class="row" style="margin-top:10px"><button class="pri" id="atGen">Generar prueba</button><button id="atAdd" disabled>Añadir a la bandeja y crear pincel</button></div>
     <canvas id="atDemo" class="checker" hidden></canvas>
+    <div class="row" id="atPick" hidden style="margin-top:10px"><span class="muted" id="atCount" style="font-size:13px"></span><button id="atAll">Todas</button><button id="atNone">Ninguna</button></div>
     <div id="atSet"></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">La prueba muestra un nivel de ejemplo armado solo con las piezas generadas: revísalo antes de añadirlo. Si el pasto queda cortado, ajusta «Filas de pasto». Al añadirlo, en la pestaña Escena aparece el pincel del terreno.</p>
   </div>
@@ -427,8 +429,11 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
       <button id="bTRep">Reemplazar</button>
       <button id="bTL" data-ic="chevron-left" title="Mover a la izquierda" aria-label="Mover a la izquierda"></button><button id="bTR" data-ic="chevron-right" title="Mover a la derecha" aria-label="Mover a la derecha"></button>
       <button id="bTDel">Eliminar</button>
+      <button id="bTLock" data-ic="lock" title="Pone o quita el candado al tile elegido: los tiles con candado se conservan al usar «Borrar sin candado»">Candado</button>
+      <button id="bTPrune" data-ic="trash-2" hidden title="Borra todos los tiles que no tienen candado (se puede deshacer)">Borrar sin candado</button>
     </div>
     <p id="trayInfo" class="muted" style="margin:8px 0 0;font-size:12px"></p>
+    <p class="muted" style="margin:4px 0 0;font-size:12px"><span id="lockInfo"></span> Elige un tile y pulsa «Candado» para conservarlo (en tiles grandes, también el candado de la esquina); después «Borrar sin candado» quita el resto.</p>
   </div>
 
 </div>
@@ -558,6 +563,22 @@ footer.brand .sp{flex:1}
 #impDlg .bt{display:flex;gap:8px;justify-content:flex-end}
 #upd{position:fixed;right:16px;bottom:44px;z-index:45;background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0008;max-width:360px;display:flex;flex-direction:column;gap:8px}
 #upd[hidden]{display:none}
+#tray .tc .lk{position:absolute;right:1px;top:1px;width:14px;height:14px;display:grid;place-items:center;border-radius:3px;background:#000a;color:#c7cad3;opacity:0;transition:opacity .12s;pointer-events:none}
+#tray .tc .lk .ic{width:10px;height:10px}
+#tray .tc.big .lk{width:18px;height:18px;pointer-events:auto;cursor:pointer}
+#tray .tc.big .lk .ic{width:12px;height:12px}
+#tray .tc.big:hover .lk,#tray .tc.big:focus-visible .lk,#tray .tc.locked .lk{opacity:1}
+#tray .tc.locked .lk{background:#ffb84d;color:#16171c}
+#tray .tc.locked{box-shadow:inset 0 0 0 2px #ffb84d}
+@media (pointer:coarse){#tray .tc.big .lk{opacity:1;width:22px;height:22px}}
+#lockInfo{font-size:12px;color:#ffb84d}
+#atSet figure{cursor:pointer;position:relative;border-radius:6px;padding:3px;transition:opacity .12s}
+#atSet figure:hover{background:#ffffff0d}
+#atSet figure.off{opacity:.35}
+#atSet figure.off canvas{filter:grayscale(1)}
+#atSet figure i{position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:4px;display:grid;place-items:center;background:#000a;color:#fff}
+#atSet figure.on i{background:var(--ok,#5dd39e);color:#0c1a12}
+#atSet figure i .ic{width:12px;height:12px}
 </style>
 <footer class="brand">
   <span>Text to Tile <span id="appVer">v0.2.0</span></span>

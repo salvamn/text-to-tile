@@ -8,6 +8,8 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- Tray: **Lock** to mark the tiles you need and **Delete unlocked** to remove the rest at once. A locked tile is not deleted by mistake.
+- Terrain: you choose which pieces to add (click to leave them out). If a set is missing a piece, the brush uses the closest one.
 - Scene: **Numbers** checkbox that shows the tray number of each tile in its cell (yellow: front layer).
 - **Splash screen** in the desktop app: a tile is typed with letters and turns into pixels while the app loads, without the white flash at startup.
 - **Beginner PDF manual** (Spanish and English) in `docs/manual/`: step-by-step tutorial, screenshots, boxes explaining every technical word and a glossary. It comes inside the installer and opens with the **Manual (PDF)** button.

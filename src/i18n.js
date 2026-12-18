@@ -350,6 +350,19 @@
     // Números en la escena
     'Números': 'Numbers', 'Muestra en cada celda el número del tile en la bandeja (amarillo: capa de frente)': 'Shows in each cell the tile number in the tray (yellow: front layer)',
 
+    // Candados y piezas de terreno
+    'Borra todos los tiles que no tienen candado (se puede deshacer)': 'Deletes every tile without a lock (can be undone)',
+    'Elige un tile y pulsa «Candado» para conservarlo (en tiles grandes, también el candado de la esquina); después «Borrar sin candado» quita el resto.': 'Choose a tile and press “Lock” to keep it (on big tiles, the corner lock too); then “Delete unlocked” removes the rest.',
+    'Candado': 'Lock', 'Quitar candado': 'Unlock', 'Borrar sin candado': 'Delete unlocked', 'Candado quitado': 'Lock removed', 'Candado puesto: este tile se conserva': 'Locked: this tile is kept',
+    'Pone o quita el candado al tile elegido: los tiles con candado se conservan al usar «Borrar sin candado»': 'Locks or unlocks the chosen tile: locked tiles are kept when using “Delete unlocked”',
+    'Quitar el candado': 'Remove the lock', 'Poner candado: este tile se conserva al borrar los demás': 'Lock: this tile is kept when deleting the others',
+    'Este tile tiene candado: quítaselo para eliminarlo.': 'This tile is locked: unlock it to delete it.',
+    'Primero ponle el candado a los tiles que quieres conservar.': 'First lock the tiles you want to keep.',
+    'Todos los tiles tienen candado: no hay nada que borrar.': 'Every tile is locked: there is nothing to delete.',
+    'Tile eliminado. Ctrl+Z para deshacer.': 'Tile deleted. Ctrl+Z to undo.',
+    'Todas': 'All', 'Ninguna': 'None', 'Elige al menos una pieza.': 'Choose at least one piece.',
+    'Clic para no añadir esta pieza': 'Click to leave this piece out', 'Clic para añadir esta pieza': 'Click to add this piece',
+
     // Atajos
     'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',
     'cuentagotas': 'eyedropper', 'línea ·': 'line ·', 'rectángulo ·': 'rectangle ·', 'espejo horizontal / vertical': 'horizontal / vertical mirror',
@@ -425,6 +438,10 @@
   // --------------------------------------------- textos con números o nombres
   // «⟨⟩» marca lo que cambia; en inglés se escribe $1, $2… en el mismo orden.
   const PATTERNS = [
+    ['Borrar sin candado (⟨⟩)', 'Delete unlocked ($1)'],
+    ['⟨⟩ de ⟨⟩ piezas elegidas', '$1 of $2 pieces chosen'], ['⟨⟩ con candado', '$1 locked'],
+    ['¿Borrar ⟨⟩ tiles sin candado? Se conservan ⟨⟩. Puedes deshacerlo con Ctrl+Z.', 'Delete $1 unlocked tiles? $2 are kept. You can undo it with Ctrl+Z.'],
+    ['⟨⟩ tiles borrados · Ctrl+Z para deshacer', '$1 tiles deleted · Ctrl+Z to undo'],
     ['Ya tienes la última versión (⟨⟩).', 'You already have the latest version ($1).'],
     ['Hay una versión nueva: ⟨⟩ (tienes la ⟨⟩).', 'There is a new version: $1 (you have $2).'],
     ['Descargando… ⟨⟩%', 'Downloading… $1%'],

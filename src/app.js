@@ -457,22 +457,44 @@ function renderTray(){
   const tr=$('tray');S.cols=Math.max(1,Math.min(64,S.cols|0));$('inCols').value=S.cols;
   tr.style.gridTemplateColumns=`repeat(${S.cols},minmax(0,1fr))`;
   tr.innerHTML='';
-  S.tiles.forEach((t,i)=>{const b=document.createElement('button');b.className='tc'+(i===S.sel?' on':'');b.dataset.i=i;b.title=`Tile ${i}${t.name?' · '+t.name:''} (doble clic para editar)`;b.style.setProperty('--ar',t.w/t.h);b.append(tileCanvas(t.grid,t.w,t.h));const n=document.createElement('i'),an=S.anims.find(a=>a.ids.includes(t.id));n.textContent=i+(an?(an.ids[0]===t.id?' · '+an.ids.length:' ·'):'');if(an&&an.ids[0]===t.id&&window.ICON){const pi=ICON('play');pi.style.cssText='width:9px;height:9px;margin-left:2px;vertical-align:-1px';n.append(pi)}if(an)b.title+=' · animación';b.append(n);b.classList.add('checker');tr.append(b)});
+  S.tiles.forEach((t,i)=>{const b=document.createElement('button');b.className='tc'+(i===S.sel?' on':'');b.dataset.i=i;b.title=`Tile ${i}${t.name?' · '+t.name:''} (doble clic para editar)`;b.style.setProperty('--ar',t.w/t.h);b.append(tileCanvas(t.grid,t.w,t.h));const n=document.createElement('i'),an=S.anims.find(a=>a.ids.includes(t.id));n.textContent=i+(an?(an.ids[0]===t.id?' · '+an.ids.length:' ·'):'');if(an&&an.ids[0]===t.id&&window.ICON){const pi=ICON('play');pi.style.cssText='width:9px;height:9px;margin-left:2px;vertical-align:-1px';n.append(pi)}if(an)b.title+=' · animación';b.append(n);const lk=document.createElement('span');lk.className='lk';lk.setAttribute('role','button');lk.title=T(t.lock?'Quitar el candado':'Poner candado: este tile se conserva al borrar los demás');if(window.ICON)lk.append(ICON(t.lock?'lock':'lock-open'));b.append(lk);b.classList.toggle('locked',!!t.lock);b.classList.add('checker');tr.append(b)});
   $('trayEmpty').style.display=S.tiles.length?'none':'block';
   const has=S.sel>=0&&S.sel<S.tiles.length;['bTLoad','bTRep','bTL','bTR','bTDel'].forEach(id=>$(id).disabled=!has);
+  const nl=S.tiles.filter(t=>t.lock).length,nu=S.tiles.length-nl;$('bTPrune').hidden=!nl;$('bTPrune').disabled=!nu;setLabel($('bTPrune'),T('Borrar sin candado (⟨⟩)').replace('⟨⟩',nu));$('lockInfo').textContent=nl?T('⟨⟩ con candado').replace('⟨⟩',nl):'';
+  const st=S.tiles[S.sel];$('bTLock').disabled=!st;setLabel($('bTLock'),T(st?.lock?'Quitar candado':'Candado'),st?.lock?'lock-open':'lock');
+  // el candado de la miniatura solo se puede pulsar si el tile es grande; si no, tapa el tile
+  requestAnimationFrame(()=>tr.querySelectorAll('.tc').forEach(b=>b.classList.toggle('big',b.clientWidth>=48)));
   if(S.tiles.length){const rows=Math.ceil(S.tiles.length/S.cols),tw=S.tiles[0].w,th=S.tiles[0].h;$('trayInfo').textContent=`${S.tiles.length} tile${S.tiles.length>1?'s':''} de ${tw}×${th} · hoja ${S.cols} col × ${rows} fila${rows>1?'s':''} = ${S.cols*tw}×${rows*th} px`}else $('trayInfo').textContent='';
   $('trayCount').textContent=S.tiles.length?'('+S.tiles.length+')':'';expInfo();atSources();renderScene();
 }
 function sizeOk(){if(!S.tiles.length)return true;const t=S.tiles.find((x,i)=>i!==S.sel)||S.tiles[0];if(S.tiles.length===1&&S.sel===0)return true;if(t.w!==S.w||t.h!==S.h){toast(`Todos los tiles de la bandeja deben medir ${t.w}×${t.h}; el actual mide ${S.w}×${S.h}.`);return false}return true}
 $('bTAdd').onclick=()=>{if(S.tiles.length&&(S.tiles[0].w!==S.w||S.tiles[0].h!==S.h))return toast(`La bandeja usa tiles de ${S.tiles[0].w}×${S.tiles[0].h}; el actual mide ${S.w}×${S.h}.`);push();S.tiles.push({id:S.nextId++,w:S.w,h:S.h,grid:[...S.grid],name:''});S.sel=S.tiles.length-1;renderTray();persist();toast(`Guardado como tile ${S.sel}`)};
-$('tray').addEventListener('click',e=>{const b=e.target.closest('.tc');if(!b)return;S.sel=+b.dataset.i;$('scMode').value='tile';renderTray()});
-$('tray').addEventListener('dblclick',e=>{const b=e.target.closest('.tc');if(b){S.sel=+b.dataset.i;loadSel()}});
+$('tray').addEventListener('click',e=>{const lk=e.target.closest('.lk');if(lk){e.stopPropagation();const t=S.tiles[+lk.closest('.tc').dataset.i];if(t){push();t.lock=!t.lock;renderTray();persist()}return}const b=e.target.closest('.tc');if(!b)return;S.sel=+b.dataset.i;$('scMode').value='tile';renderTray()});
+$('tray').addEventListener('dblclick',e=>{if(e.target.closest('.lk'))return;const b=e.target.closest('.tc');if(b){S.sel=+b.dataset.i;loadSel()}});
 function loadSel(){const t=S.tiles[S.sel];if(!t)return;push();setSize(t.w,t.h);S.grid=[...t.grid];$('txt').value=S.text=genText();all();toast(`Editando tile ${S.sel}. Usa «Reemplazar» para guardar los cambios en la bandeja.`)}
 $('bTLoad').onclick=loadSel;
 $('bTRep').onclick=()=>{if(!sizeOk())return;push();S.tiles[S.sel]={...S.tiles[S.sel],w:S.w,h:S.h,grid:[...S.grid]};renderTray();persist();toast(`Tile ${S.sel} reemplazado`)};
 function mv(d){const j=S.sel+d;if(j<0||j>=S.tiles.length)return;push();[S.tiles[S.sel],S.tiles[j]]=[S.tiles[j],S.tiles[S.sel]];S.sel=j;renderTray();persist()}
 $('bTL').onclick=()=>mv(-1);$('bTR').onclick=()=>mv(1);
-$('bTDel').onclick=()=>{push();const gone=S.tiles[S.sel].id;S.scene.cells=S.scene.cells.map(v=>v===gone?0:v);S.anims=S.anims.map(a=>({...a,ids:a.ids.filter(id=>id!==gone)})).filter(a=>a.ids.length>1);S.terrains.forEach(tr=>{for(const k in tr.map)if(tr.map[k]===gone)delete tr.map[k]});S.tiles.splice(S.sel,1);S.sel=Math.min(S.sel,S.tiles.length-1);renderTray();persist();toast('Tile eliminado. Ctrl+Z para deshacer.')};
+// Quita tiles de la bandeja y de todo lo que los usa (escena, sellos, animaciones y terrenos).
+function removeTiles(ids){
+  sceneFix();const s=S.scene,z=v=>ids.has(v)?0:v;
+  s.cells=s.cells.map(z);s.deco=s.deco.map(z);s.stamps.forEach(st=>{st.cells=st.cells.map(z);st.deco=st.deco.map(z)});
+  s.stamps=s.stamps.filter(st=>st.cells.some(Boolean)||st.deco.some(Boolean));
+  S.anims=S.anims.map(a=>({...a,ids:a.ids.filter(id=>!ids.has(id))})).filter(a=>a.ids.length>1);
+  S.terrains.forEach(tr=>{for(const k in tr.map)if(ids.has(tr.map[k]))delete tr.map[k]});
+  const cur=S.tiles[S.sel]?.id;S.tiles=S.tiles.filter(t=>!ids.has(t.id));S.sel=Math.max(-1,cur!=null&&!ids.has(cur)?S.tiles.findIndex(t=>t.id===cur):Math.min(S.sel,S.tiles.length-1));
+  applyTerrains();renderTray();renderScene();persist();
+}
+$('bTDel').onclick=()=>{const t=S.tiles[S.sel];if(!t)return;if(t.lock)return toast(T('Este tile tiene candado: quítaselo para eliminarlo.'));push();removeTiles(new Set([t.id]));toast(T('Tile eliminado. Ctrl+Z para deshacer.'))};
+$('bTLock').onclick=()=>{const t=S.tiles[S.sel];if(!t)return;push();t.lock=!t.lock;renderTray();persist();toast(T(t.lock?'Candado puesto: este tile se conserva':'Candado quitado'))};
+$('bTPrune').onclick=()=>{
+  const keep=S.tiles.filter(t=>t.lock).length,gone=S.tiles.filter(t=>!t.lock);
+  if(!keep)return toast(T('Primero ponle el candado a los tiles que quieres conservar.'));
+  if(!gone.length)return toast(T('Todos los tiles tienen candado: no hay nada que borrar.'));
+  if(!confirm(T('¿Borrar ⟨⟩ tiles sin candado? Se conservan ⟨⟩. Puedes deshacerlo con Ctrl+Z.').replace('⟨⟩',gone.length).replace('⟨⟩',keep)))return;
+  push();removeTiles(new Set(gone.map(t=>t.id)));toast(T('⟨⟩ tiles borrados · Ctrl+Z para deshacer').replace('⟨⟩',gone.length));
+};
 $('inCols').onchange=e=>{S.cols=+e.target.value||1;renderTray();persist()};
 
 /* ---------- exportación ---------- */
@@ -650,6 +672,11 @@ function genSet(o){
   });
 }
 // elige la pieza según qué vecinos son del mismo terreno (fuera de la escena cuenta como terreno)
+// Si el set no tiene una pieza (la persona no la eligió o la borró), se usa la más parecida.
+const PIECE_ALT={TL:['T','FL','PT','U','C'],T:['FC','TL','TR','PT','U','C'],TR:['T','FR','PT','U','C'],L:['C','PM','TL','BL'],C:['L','R','PM','B','T'],R:['C','PM','TR','BR'],
+  BL:['B','L','C'],B:['C','BL','BR','PB'],BR:['B','R','C'],PT:['U','T','TL','TR','FC'],PM:['C','L','R','PT'],PB:['B','PM','C'],
+  FL:['TL','FC','T','U'],FC:['T','FL','FR','U'],FR:['TR','FC','T','U'],U:['PT','FC','T','C']};
+function pieceOf(has,key){if(has(key))return key;for(const k of PIECE_ALT[key]||[])if(has(k))return k;return null}
 function pickPiece(up,dn,lf,rt){
   if(lf&&rt)return up&&dn?'U':up?'PT':dn?'PB':'PM';
   if(up&&dn)return lf?'FL':rt?'FR':'FC';
@@ -657,13 +684,23 @@ function pickPiece(up,dn,lf,rt){
 }
 const DEMO=['..............','...#.###......','...#.....#####','...#.....#####','##############','##############'];
 function demoCanvas(set){
-  const map=new Map(set.map(s=>[s.key,s])),H=DEMO.length,W=DEMO[0].length,{w,h}=set[0],k=Math.max(1,Math.min(4,Math.floor(620/(W*w))));
+  const map=new Map(set.filter(s=>!atLast||!atLast.off?.has(s.key)).map(s=>[s.key,s])),H=DEMO.length,W=DEMO[0].length,{w,h}=set[0],k=Math.max(1,Math.min(4,Math.floor(620/(W*w))));
   const c=document.createElement('canvas');c.width=W*w*k;c.height=H*h*k;const x=c.getContext('2d');x.imageSmoothingEnabled=false;
   const on=(a,b)=>a<0||a>=W||b>=H?true:b<0?false:DEMO[b][a]==='#';
-  for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){if(DEMO[y][xx]!=='#')continue;const s=map.get(pickPiece(!on(xx,y-1),!on(xx,y+1),!on(xx-1,y),!on(xx+1,y)));if(s)x.drawImage(tileCanvas(s.grid,w,h),xx*w*k,y*h*k,w*k,h*k)}
+  for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){if(DEMO[y][xx]!=='#')continue;const s=map.get(pieceOf(k=>map.has(k),pickPiece(!on(xx,y-1),!on(xx,y+1),!on(xx-1,y),!on(xx+1,y))));if(s)x.drawImage(tileCanvas(s.grid,w,h),xx*w*k,y*h*k,w*k,h*k)}
   return c;
 }
 let atLast=null;
+$('atAll').onclick=()=>{if(atLast){atLast.off.clear();atRender()}};$('atNone').onclick=()=>{if(atLast){atLast.set.forEach(s=>atLast.off.add(s.key));atRender()}};
+// Dibuja la prueba y las piezas; clic en una pieza la quita o la vuelve a elegir.
+function atRender(){
+  if(!atLast)return;const{set,off}=atLast,d=$('atDemo'),dc=demoCanvas(set);d.hidden=false;d.width=dc.width;d.height=dc.height;d.getContext('2d').drawImage(dc,0,0);
+  const box=$('atSet');box.innerHTML='';
+  set.forEach(s=>{const f=document.createElement('figure'),c=tileCanvas(s.grid,s.w,s.h),on=!off.has(s.key);c.classList.add('checker');f.className=on?'on':'off';f.tabIndex=0;f.title=T(on?'Clic para no añadir esta pieza':'Clic para añadir esta pieza');
+    const m=document.createElement('i');if(window.ICON)m.append(ICON(on?'check':'square'));f.append(c,m,T(s.name));
+    const tog=()=>{on?off.add(s.key):off.delete(s.key);atRender()};f.onclick=tog;f.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();tog()}};box.append(f)});
+  const n=set.length-off.size;$('atPick').hidden=false;$('atCount').textContent=T('⟨⟩ de ⟨⟩ piezas elegidas').replace('⟨⟩',n).replace('⟨⟩',set.length);$('atAdd').disabled=!n;
+}
 function atSources(){
   const opts=[`<option value="canvas">${esc(T('Lienzo actual'))}</option>`].concat(S.tiles.map((t,i)=>`<option value="${i}">${esc(T('Tile')+' '+i+(t.name?' · '+t.name:''))}</option>`));
   const f=$('atSrc').value,ii=$('atInner').value;
@@ -676,14 +713,14 @@ $('atSrc').onchange=()=>detectCap();
 $('atGen').onclick=()=>{
   if(!(+$('atCap').value))detectCap();
   const o=setOpts(),set=genSet(o);if(!set)return toast('La superficie y el relleno deben medir lo mismo');
-  atLast={o,set};const d=$('atDemo'),dc=demoCanvas(set);d.hidden=false;d.width=dc.width;d.height=dc.height;d.getContext('2d').drawImage(dc,0,0);
-  $('atSet').innerHTML='';set.forEach(s=>{const f=document.createElement('figure'),c=tileCanvas(s.grid,s.w,s.h);c.classList.add('checker');f.append(c,T(s.name));$('atSet').append(f)});
+  atLast={o,set,off:atLast?.off||new Set()};atRender();
   $('atInfo').textContent=`${set.length} piezas de ${set[0].w}×${set[0].h}`;$('atAdd').disabled=false;
 };
 $('atAdd').onclick=()=>{
   if(!atLast)return;const{o,set}=atLast,{w,h}=set[0];
   if(S.tiles.length&&(S.tiles[0].w!==w||S.tiles[0].h!==h))return toast(`La bandeja usa tiles de ${S.tiles[0].w}×${S.tiles[0].h}.`);
-  push();const map={};set.forEach(s=>{const id=S.nextId++;S.tiles.push({id,w,h,grid:[...s.grid],name:o.name+' · '+T(s.name)});map[s.key]=id});
+  const pick=set.filter(s=>!atLast.off.has(s.key));if(!pick.length)return toast(T('Elige al menos una pieza.'));
+  push();const map={};pick.forEach(s=>{const id=S.nextId++;S.tiles.push({id,w,h,grid:[...s.grid],name:o.name+' · '+T(s.name)});map[s.key]=id});
   S.terrains.push({name:o.name,kind:'set',map,color:palMap().get(o.out)?.hex||'#5B8C3E'});
   if(S.cols<8)S.cols=8;
   renderTray();setTab('scene');$('scMode').value='t'+(S.terrains.length-1);renderScene();persist();
@@ -692,7 +729,7 @@ $('atAdd').onclick=()=>{
 function applyTerrains(){
   sceneFix();const s=S.scene,on=(x,y,ti)=>x<0||x>=s.w||y>=s.h?true:y<0?false:s.terr[y*s.w+x]===ti;
   for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const i=y*s.w+x,ti=s.terr[i];if(ti<0)continue;const tr=S.terrains[ti];if(!tr){s.terr[i]=-1;continue}
-    if(tr.kind==='set'){s.cells[i]=tr.map[pickPiece(!on(x,y-1,ti),!on(x,y+1,ti),!on(x-1,y,ti),!on(x+1,y,ti))]||0;continue}
+    if(tr.kind==='set'){const has=k=>tr.map[k]!=null&&S.tiles.some(t=>t.id===tr.map[k]);const key=pieceOf(has,pickPiece(!on(x,y-1,ti),!on(x,y+1,ti),!on(x-1,y,ti),!on(x+1,y,ti)));s.cells[i]=key?tr.map[key]:0;continue}
     const m=(on(x,y-1,ti)?1:0)|(on(x+1,y,ti)?2:0)|(on(x,y+1,ti)?4:0)|(on(x-1,y,ti)?8:0)|(on(x+1,y-1,ti)?16:0)|(on(x+1,y+1,ti)?32:0)|(on(x-1,y+1,ti)?64:0)|(on(x-1,y-1,ti)?128:0);
     s.cells[i]=tr.map[atKey(m,tr.kind)]||0}
 }
@@ -949,14 +986,14 @@ $('bVarFr').onclick=()=>{const ok=varsOk();if(!ok.length)return;push();S.frames.
 
 /* ---------- proyecto ---------- */
 const palOut=pal=>pal.map(p=>({symbol:p.s,hex:p.hex,name:p.name||''}));
-function serialize(){sceneFix();const idx=new Map(S.tiles.map((t,j)=>[t.id,j+1]));return{app:'text-to-tile',version:2,tileW:S.w,tileH:S.h,palette:palOut(S.pal),palettes:S.sets.map(st=>({name:st.name,colors:palOut(st.pal)})),activePalette:S.si,transparent:'.',map:toRows(S.grid,S.w,S.h),frames:S.frames.map(g=>toRows(g,S.w,S.h)),fps:S.fps,animations:S.anims.map(a=>({tiles:a.ids.map(id=>S.tiles.findIndex(t=>t.id===id)).filter(i=>i>=0),ms:a.ms})),text:$('txt').value,tileset:{columns:S.cols,tiles:S.tiles.map(t=>({name:t.name||'',w:t.w,h:t.h,map:toRows(t.grid,t.w,t.h)}))},scene:{w:S.scene.w,h:S.scene.h,cells:S.scene.cells.map(id=>idx.get(id)||0),terrain:S.scene.terr,deco:S.scene.deco.map(id=>idx.get(id)||0),stamps:S.scene.stamps.map(st=>({name:st.name,w:st.w,h:st.h,cells:st.cells.map(id=>idx.get(id)||0),deco:st.deco.map(id=>idx.get(id)||0)}))},terrains:S.terrains.map(tr=>({name:tr.name,kind:tr.kind,color:tr.color,tiles:Object.fromEntries(Object.entries(tr.map).map(([k,id])=>[k,(idx.get(id)||0)-1]).filter(([,v])=>v>=0))})),ui:{active:S.active,tool:S.tool,zoom:S.zoom,showGrid:S.showGrid,showSym:S.showSym,preview:S.pm,seam:S.seam,name:S.name,sceneGrid:S.sceneGrid,sceneNums:S.sceneNums!==false,mirror:S.mirror,rectFill:S.rectFill,known:S.known,onion:S.onion,sync:S.sync,tab:S.tab,rtab:S.rtab,autoZoom:S.autoZoom!==false}}}
+function serialize(){sceneFix();const idx=new Map(S.tiles.map((t,j)=>[t.id,j+1]));return{app:'text-to-tile',version:2,tileW:S.w,tileH:S.h,palette:palOut(S.pal),palettes:S.sets.map(st=>({name:st.name,colors:palOut(st.pal)})),activePalette:S.si,transparent:'.',map:toRows(S.grid,S.w,S.h),frames:S.frames.map(g=>toRows(g,S.w,S.h)),fps:S.fps,animations:S.anims.map(a=>({tiles:a.ids.map(id=>S.tiles.findIndex(t=>t.id===id)).filter(i=>i>=0),ms:a.ms})),text:$('txt').value,tileset:{columns:S.cols,tiles:S.tiles.map(t=>({name:t.name||'',w:t.w,h:t.h,map:toRows(t.grid,t.w,t.h),...(t.lock?{lock:true}:{})}))},scene:{w:S.scene.w,h:S.scene.h,cells:S.scene.cells.map(id=>idx.get(id)||0),terrain:S.scene.terr,deco:S.scene.deco.map(id=>idx.get(id)||0),stamps:S.scene.stamps.map(st=>({name:st.name,w:st.w,h:st.h,cells:st.cells.map(id=>idx.get(id)||0),deco:st.deco.map(id=>idx.get(id)||0)}))},terrains:S.terrains.map(tr=>({name:tr.name,kind:tr.kind,color:tr.color,tiles:Object.fromEntries(Object.entries(tr.map).map(([k,id])=>[k,(idx.get(id)||0)-1]).filter(([,v])=>v>=0))})),ui:{active:S.active,tool:S.tool,zoom:S.zoom,showGrid:S.showGrid,showSym:S.showSym,preview:S.pm,seam:S.seam,name:S.name,sceneGrid:S.sceneGrid,sceneNums:S.sceneNums!==false,mirror:S.mirror,rectFill:S.rectFill,known:S.known,onion:S.onion,sync:S.sync,tab:S.tab,rtab:S.rtab,autoZoom:S.autoZoom!==false}}}
 function palIn(arr){const seen=new Set();return(arr||[]).map(p=>({s:chars(String(p.symbol??p.s??''))[0],hex:normHex(p.hex)||'#FF00FF',name:p.name||''})).filter(p=>p.s&&p.s!=='.'&&!seen.has(p.s)&&seen.add(p.s))}
 function load(o){
   if(!o||!Array.isArray(o.map))throw new Error('formato');
   S.sets=Array.isArray(o.palettes)&&o.palettes.length?o.palettes.map((st,i)=>({name:String(st.name||'Paleta '+(i+1)),pal:palIn(st.colors)})):[{name:'Paleta 1',pal:palIn(o.palette)}];
   S.si=Math.max(0,Math.min(S.sets.length-1,o.activePalette|0));syncSyms();
   S.w=Math.max(1,Math.min(MAXD,o.tileW|0||16));S.h=Math.max(1,Math.min(MAXD,o.tileH|0||16));S.frames=Array.isArray(o.frames)&&o.frames.length?o.frames.map(f=>fromRows(f,S.w,S.h)):[fromRows(o.map,S.w,S.h)];S.fi=0;S.fps=Math.max(1,Math.min(30,o.fps|0||6));
-  S.nextId=1;S.cols=o.tileset?.columns|0||4;S.tiles=(o.tileset?.tiles||[]).map(t=>({id:S.nextId++,name:t.name||'',w:t.w|0||S.w,h:t.h|0||S.h,grid:fromRows(t.map||[],t.w|0||S.w,t.h|0||S.h)}));S.sel=S.tiles.length?0:-1;syncIds();
+  S.nextId=1;S.cols=o.tileset?.columns|0||4;S.tiles=(o.tileset?.tiles||[]).map(t=>({id:S.nextId++,lock:!!t.lock,name:t.name||'',w:t.w|0||S.w,h:t.h|0||S.h,grid:fromRows(t.map||[],t.w|0||S.w,t.h|0||S.h)}));S.sel=S.tiles.length?0:-1;syncIds();
   S.anims=(o.animations||[]).map(a=>({ids:(a.tiles||[]).map(v=>S.tiles[v|0]?.id).filter(Boolean),ms:Math.max(16,a.ms|0||166)})).filter(a=>a.ids.length>1);
   S.terrains=(o.terrains||[]).map(tr=>({name:String(tr.name||'Terreno'),kind:tr.kind==='set'?'set':tr.kind==='16'?'16':'47',color:normHex(tr.color)||'#5B8C3E',map:Object.fromEntries(Object.entries(tr.tiles||{}).map(([k,v])=>[k,S.tiles[v|0]?.id]).filter(([,id])=>id))}));
   const sc0=o.scene||{};const tid=v=>S.tiles[(v|0)-1]?.id||0;S.scene={w:sc0.w|0||12,h:sc0.h|0||6,cells:(sc0.cells||[]).map(tid),terr:Array.isArray(sc0.terrain)?sc0.terrain.map(v=>v|0):undefined,deco:Array.isArray(sc0.deco)?sc0.deco.map(tid):undefined,stamps:(sc0.stamps||[]).map(st=>({name:String(st.name||''),w:st.w|0||1,h:st.h|0||1,cells:(st.cells||[]).map(tid),deco:(st.deco||[]).map(tid)}))};sceneFix();S.sceneGrid=o.ui?.sceneGrid!==false;S.sceneNums=o.ui?.sceneNums!==false;
@@ -1369,7 +1406,7 @@ $('guideSteps').onclick=e=>{const id=e.target.dataset.go;if(!id)return;const tm=
 function showGuide(v){$('guide').hidden=!v;try{localStorage.setItem(LSKEY+'-guide',v?'1':'0')}catch(e){}}
 $('bGuide').onclick=()=>{showGuide(true);$('guide').scrollIntoView({behavior:'smooth',block:'start'})};
 $('bGuideX').onclick=()=>showGuide(false);
-function resetState(){S.frames=[[]];S.fi=0;S.anims=[];S.terrains=[];S.tiles=[];S.sel=-1;S.nextId=1;S.cols=4;S.play=false;S.onion=false;S.scene={w:12,h:6,cells:[]};S.mirror={h:false,v:false};S.tool='pen';S.active='M';vars=[];atLast=null;$('atSet').innerHTML='';$('atDemo').hidden=true;$('atAdd').disabled=true;$('atInfo').textContent=''}
+function resetState(){S.frames=[[]];S.fi=0;S.anims=[];S.terrains=[];S.tiles=[];S.sel=-1;S.nextId=1;S.cols=4;S.play=false;S.onion=false;S.scene={w:12,h:6,cells:[]};S.mirror={h:false,v:false};S.tool='pen';S.active='M';vars=[];atLast=null;$('atSet').innerHTML='';$('atPick').hidden=true;$('atDemo').hidden=true;$('atAdd').disabled=true;$('atInfo').textContent=''}
 $('bExample').onclick=()=>{push();resetState();defaults();uiSync();fitZoom();all();renderVars();restartTimer();showGuide(true);terrBrush();toast('Proyecto de ejemplo cargado. Ctrl+Z vuelve a lo que tenías.')};
 $('bNew').onclick=()=>{push();resetState();S.sets=[{name:T('Bosque Oscuro'),pal:FOREST.map(f=>({...f}))}];S.si=0;S.w=S.h=16;S.grid=Array(256).fill('.');S.name='mi_tile';$('txt').value=S.text='';$('parseMsg').innerHTML='<span class="muted">Proyecto en blanco de 16×16. Pinta en el lienzo o escribe un mapa de letras aquí.</span>';uiSync();fitZoom();all();renderVars();restartTimer();toast('Proyecto nuevo. Ctrl+Z vuelve a lo que tenías.')};
 

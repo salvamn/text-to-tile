@@ -8,6 +8,8 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Agregado
 
+- Bandeja: **Candado** para marcar los tiles que te sirven y **Borrar sin candado** para quitar el resto de una vez. Un tile con candado no se borra por error.
+- Terreno: eliges qué piezas añadir (clic para quitarlas). Si a un set le falta una pieza, el pincel usa la más parecida.
 - Escena: casilla **Números** que muestra en cada celda el número del tile en la bandeja (amarillo: capa de frente).
 - **Pantalla de carga** en la app de escritorio: un tile se escribe con letras y se convierte en píxeles mientras la app carga, sin el destello blanco del inicio.
 - **Manual en PDF para principiantes** (español e inglés) en `docs/manual/`: tutorial paso a paso, capturas, recuadros que explican cada palabra técnica y glosario. Viene dentro del instalador y se abre con el botón **Manual (PDF)**.

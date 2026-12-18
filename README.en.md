@@ -49,8 +49,8 @@ The app is in **Spanish and English**: switch languages from the selector in the
 - **Linked text and canvas:** hovering a pixel highlights its letter in the text, and moving the cursor in the text marks its pixel.
 - **Tablet:** paint with your finger or pen; two fingers zoom and move around the canvas. Buttons get bigger on touch screens.
 - **Tiled preview** in 3×3 and 1×3 to check that the edges fit.
-- **Tileset tray:** build the tile sheet with no margins, in as many columns as you want.
-- **Terrain set:** from a single grass-topped ground tile, the 16 pieces to build levels are created (3×3 block, pillar, platform and single block).
+- **Tileset tray:** build the tile sheet with no margins, in as many columns as you want. With **Lock** you mark the ones you need and **Delete unlocked** removes the rest.
+- **Terrain set:** from a single grass-topped ground tile, the 16 pieces to build levels are created (3×3 block, pillar, platform and single block). You choose which pieces to add with one click; if one is missing, the brush uses the closest one.
 - **Scene view with terrain brush:** paint the level like squares on a grid and each cell picks its own piece: grass where there is air, edges, corners and interior. You can also place single tiles from the tray.
 - **Scene with layers, stamps and levels:** a front layer to decorate on top of the background (exported as a second layer in the `.tmx`), **Make stamp** to save an area and repeat it, and **Generate level** to build a random platform level with your terrain set.
 - **Animation:** several frames per tile, onion skin and animated tiles.
