@@ -123,6 +123,11 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
       <button data-t="line" title="Línea (L): arrastra de un punto a otro">╱ Línea</button>
       <button data-t="rect" title="Rectángulo (R): arrastra de esquina a esquina">▭ Rect.</button>
       <button id="bRectFill" title="Rectángulo relleno o solo borde">■ Relleno: no</button>
+      <button data-t="sel" title="Seleccionar (S): arrastra para elegir una zona y cópiala, córtala o bórrala">⬚ Selec.</button>
+    </div>
+    <div id="selBar" hidden>
+      <div class="row"><button id="bSelCopy" title="Copiar (Ctrl+C)">Copiar</button><button id="bSelCut" title="Cortar (Ctrl+X)">Cortar</button><button id="bSelPaste" title="Pegar (Ctrl+V): clic donde va la esquina">Pegar</button><button id="bSelDel" title="Borrar (Supr)">Borrar</button></div>
+      <p class="muted" id="selInfo" style="margin:6px 0 0;font-size:12px"></p>
     </div>
     <div class="row" style="margin-top:8px">
       <span class="muted" style="font-size:13px">Espejo</span>
@@ -136,6 +141,17 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
     </div>
     <div class="row" style="margin-top:8px"><button id="bClear">Limpiar lienzo</button></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">Clic izquierdo pinta con el color activo, clic derecho borra (pone «.»).</p>
+  </div>
+  <div class="box" id="boxGen">
+    <h2>Generar y revisar</h2>
+    <div class="row"><select id="recSel" aria-label="Receta" title="Receta: el tipo de tile a crear">
+      <option value="groundtop">Suelo con pasto</option><option value="grass">Pasto</option><option value="dirt">Tierra</option><option value="stone">Piedra</option><option value="brick">Ladrillo</option><option value="water">Agua</option><option value="sand">Arena</option><option value="wood">Madera</option><option value="snow">Nieve</option><option value="lava">Lava</option>
+    </select><select id="recBio" aria-label="Colores" title="Colores del bioma">
+      <option value="recipe">Colores de la receta</option><option value="snow">Nieve</option><option value="desert">Desierto</option><option value="cave">Cueva de cristal</option><option value="volcano">Volcán</option><option value="swamp">Pantano</option>
+    </select></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="bRec" title="Crea el tile en el lienzo, del tamaño actual, con colores de tu paleta o nuevos">✦ Crear tile</button><button id="bRecSeed" title="Otra versión de la misma receta">🎲 Otra</button><button id="bBiome" title="Añade a la bandeja un set completo del bioma elegido: suelo, tierra, piedra, ladrillo, agua o lava y más">🌲 Pack de bioma</button></div>
+    <div class="row" style="margin-top:8px"><button id="bShade" title="Agrega luz arriba a la izquierda y sombra abajo a la derecha donde el dibujo toca lo transparente">☀ Sombrear</button><button id="bOutline" title="Dibuja un contorno oscuro alrededor del dibujo">◻ Contorno</button><button id="bCheck" title="Busca problemas comunes: bordes que no encajan, píxeles sueltos, colores casi iguales">🔍 Revisar</button></div>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Las recetas se repiten sin cortes. Todo se puede deshacer con Ctrl+Z.</p>
   </div>
   <div class="box" id="boxPal">
     <h2>Paletas (mismo dibujo, otros colores)</h2>
@@ -168,6 +184,13 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
 #status{font:12px var(--mono);color:var(--mute);margin:6px 2px 14px;min-height:18px}
 .txtHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
 #txt{width:100%;min-height:260px;resize:vertical;font:13px/1.5 var(--mono);white-space:pre;overflow:auto;tab-size:4}
+.txtWrap{position:relative}
+#txtHl{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden;white-space:pre;font:13px/1.5 var(--mono);tab-size:4;color:transparent;padding:6px 8px;border:1px solid transparent;border-radius:6px;box-sizing:border-box}
+#txtHl .row{background:#4cc2ff14}
+#txtHl mark{background:#4cc2ff59;color:transparent;border-radius:2px;box-shadow:0 0 0 1px #4cc2ff}
+#selBar{margin-top:8px;padding:8px;border:1px dashed var(--line);border-radius:8px}
+#selBar button.on{border-color:var(--acc);background:var(--acc2);color:#fff}
+@media (pointer:coarse){button,select,input[type=number]{min-height:40px}#tools button{padding:9px 2px}}
 #parseMsg{font-size:13px;margin-top:6px;min-height:20px}
 #parseMsg .w{color:#ffb3c1}#parseMsg .g{color:var(--ok)}
 label.ck{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);cursor:pointer}
@@ -254,7 +277,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
         <label class="ck"><input type="checkbox" id="ckSp" checked> Separar con espacios</label>
       </div>
     </div>
-    <textarea id="txt" spellcheck="false" aria-label="Mapa de texto"></textarea>
+    <div class="txtWrap"><textarea id="txt" spellcheck="false" aria-label="Mapa de texto"></textarea><div id="txtHl" aria-hidden="true"></div></div>
     <div id="parseMsg"></div>
     <div class="row" id="repRow" style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)">
       <strong style="font-size:13px">Cambiar</strong>
@@ -326,13 +349,17 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
       <span class="muted" style="font-size:12px">celdas</span>
       <button id="bScSize">Aplicar</button>
       <select id="scMode" aria-label="Pincel de la escena"></select>
+      <select id="scLayer" aria-label="Capa" title="Capa donde se pintan los tiles: el frente queda encima del fondo (árboles, rocas, decoración)"><option value="base">Capa: fondo</option><option value="deco">Capa: frente</option></select>
+      <button id="bScSel" title="Arrastra sobre la escena para guardar una zona como sello y repetirla">▣ Crear sello</button>
+      <button id="bScDelStamp" hidden>Borrar sello</button>
+      <button id="bScGen" title="Arma un nivel de plataformas al azar con tu set de terreno o con los tiles de la bandeja">🎲 Generar nivel</button>
       <button id="bScFloor" title="Llena la fila de abajo con el pincel elegido">Llenar suelo</button>
       <button id="bScClear">Vaciar escena</button>
       <label class="ck"><input type="checkbox" id="ckScGrid" checked> Cuadrícula</label>
       <button id="eScene">Escena PNG</button>
     </div>
     <div id="scWrap"><canvas id="sc" class="checker"></canvas></div>
-    <p class="muted" style="margin:8px 0 0;font-size:12px">Haz clic en un tile de la bandeja (derecha) y luego clic o arrastra aquí para colocarlo; clic derecho para quitarlo. Esta escena se exporta como mapa <code>.tmx</code> en el paquete para Flame/Tiled.</p>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Haz clic en un tile de la bandeja (derecha) y luego clic o arrastra aquí para colocarlo; clic derecho para quitarlo. Con «Capa: frente» pones decoración encima del fondo. Esta escena se exporta como mapa <code>.tmx</code> en el paquete para Flame/Tiled.</p>
   </div>
 </div>
 </section>
@@ -340,6 +367,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
 <style>
 #prevBox canvas{display:block;margin:8px auto 0;image-rendering:pixelated;max-width:100%}
 #tray{display:grid;gap:4px;margin-top:10px}
+#bScSel.on{border-color:var(--acc);background:var(--acc2);color:#fff}
 #tray .tc{position:relative;padding:0;border-radius:4px;border:2px solid transparent;aspect-ratio:var(--ar,1);min-height:0;overflow:hidden}
 #tray .tc.on{border-color:var(--acc)}
 #tray .tc canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
@@ -431,13 +459,20 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
     </div>
     <label class="ck" style="margin-top:8px"><input type="checkbox" id="ckAllPal" checked> Incluir el tileset en todas las paletas</label>
     <p class="muted" style="margin:6px 0 14px;font-size:12px">El .zip trae el tileset PNG, el <code>.tsx</code>, el mapa <code>.tmx</code> de la escena y un LEEME con dónde va cada archivo.</p>
+    <h2>Para Godot 4 y LDtk</h2>
+    <div class="exp">
+      <button class="pri" id="eGodot" style="grid-column:1/-1" title="Tileset PNG + TileSet .tres de Godot 4 + instrucciones para LDtk">Paquete Godot 4 / LDtk (.zip)</button>
+    </div>
+    <p class="muted" style="margin:6px 0 14px;font-size:12px">Trae el tileset PNG, un <code>TileSet</code> listo para un nodo <code>TileMapLayer</code> de Godot 4 y los pasos para usar el PNG en LDtk.</p>
     <h2>Proyecto</h2>
     <div class="exp">
       <button id="eJson">Guardar .json</button>
       <button id="bOpen">Abrir .json</button>
       <button id="eCopyJson" style="grid-column:1/-1">Copiar proyecto como JSON</button>
+      <button id="bImport" style="grid-column:1/-1" title="Convierte una imagen en letras: como tile o cortada en tiles para la bandeja. También puedes arrastrarla a la ventana.">🖼 Importar imagen PNG</button>
     </div>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    <input type="file" id="imgIn" accept="image/png,image/gif,image/webp,image/bmp,image/jpeg" hidden>
     <p class="muted" style="margin:8px 0 0;font-size:12px">El tileset sale sin márgenes ni espacios: en Godot o LDtk usa celdas del mismo tamaño que el tile. Tu trabajo también se guarda solo en este navegador.</p>
   </div>
 </div>
@@ -486,12 +521,30 @@ footer.brand .sp{flex:1}
 #pasteTxt{width:100%;min-height:260px;flex:1;resize:vertical;font:13px/1.4 'JetBrains Mono',monospace}
 #pasteErr{color:#ff8a8a;font-size:13px;min-height:18px}
 #paste .bt{display:flex;gap:8px;justify-content:flex-end}
+#chkDlg{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:40}
+#chkDlg.v{display:grid}
+#chkDlg>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;max-width:560px;width:calc(100% - 32px);max-height:90vh;overflow:auto}
+#chkDlg h2{margin:0 0 10px;font-size:20px;color:var(--ink)}
+#chkList{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;color:#c7cad3;font-size:14px;line-height:1.5}
+#boxGen select{flex:1 1 120px;min-width:0}
+#impDlg{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:40}
+#impDlg.v{display:grid}
+#impDlg>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;max-width:640px;width:calc(100% - 32px);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#impDlg h2{margin:0;font-size:20px;color:var(--ink)}
+#impDlg .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px 14px}
+#impDlg label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+#impDlg [hidden]{display:none!important}
+#impCv{image-rendering:pixelated;max-width:100%;align-self:center;border-radius:6px}
+#impDlg .bt{display:flex;gap:8px;justify-content:flex-end}
+#upd{position:fixed;right:16px;bottom:44px;z-index:45;background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0008;max-width:360px;display:flex;flex-direction:column;gap:8px}
+#upd[hidden]{display:none}
 </style>
 <footer class="brand">
   <span>Text to Tile <span id="appVer">v0.2.0</span></span>
   <span class="sp"></span>
   <span>Hecho por</span><img src="img/cleridor-simbolo-claro.png" alt="Logo de Cleridor"><a href="https://cleridor.cl" target="_blank" rel="noopener">Cleridor · cleridor.cl</a>
 </footer>
+<div id="upd" role="status" hidden><b>✨ Text to Tile</b><span id="updTxt"></span><div class="row"><button class="pri" id="bUpdGo">Instalar y reiniciar</button><button id="bUpdLater">Más tarde</button></div></div>
 <div id="about" role="dialog" aria-modal="true" aria-labelledby="aboutT"><div>
   <div class="top"><img src="img/icono.png" alt=""><div><h2 id="aboutT">Text to Tile</h2><span class="muted">Versión <span id="aboutVer">0.2.0</span></span></div></div>
   <p>Crea tiles y tilesets de pixel art escribiendo letras y eligiendo colores, sin necesidad de saber dibujar.</p>
@@ -500,9 +553,30 @@ footer.brand .sp{flex:1}
   <p><b>Componentes de terceros:</b></p>
   <ul><li>Tauri (MIT / Apache-2.0)</li><li>Fuentes Figtree y JetBrains Mono (SIL Open Font License 1.1)</li><li>Paletas PICO-8, Sweetie 16 y Endesga 32 (colores publicados en lospec.com)</li></ul>
   <p class="muted" style="font-size:12px">© 2026 Cleridor. «Text to Tile», «Cleridor» y sus logos son marcas de Cleridor.</p>
-  <button class="pri" id="bAboutX">Cerrar</button>
+  <div class="row"><button class="pri" id="bAboutX">Cerrar</button><button id="bUpd">Buscar actualizaciones</button></div>
 </div></div>
 <div id="toast" role="status"></div>
+<div id="impDlg" role="dialog" aria-modal="true" aria-labelledby="impT"><div>
+  <h2 id="impT">Importar imagen</h2>
+  <div class="grid">
+    <label class="f">Cómo<select id="impMode"><option value="tile">Como un tile en el lienzo</option><option value="tray">Cortar en tiles para la bandeja</option></select></label>
+    <label class="f">Colores<select id="impPal"><option value="own">Usar los colores de la imagen</option><option value="mine">Ajustar a mi paleta</option></select></label>
+    <label class="f" id="impMaxL">Máximo de colores<input id="impMax" type="number" min="2" max="32" value="16"></label>
+  </div>
+  <div class="grid" id="impSlice">
+    <label class="f">Ancho del tile<input id="impW" type="number" min="1" max="256" value="16"></label>
+    <label class="f">Alto del tile<input id="impH" type="number" min="1" max="256" value="16"></label>
+    <label class="ck" style="align-self:end"><input type="checkbox" id="impSkip" checked> Saltar tiles repetidos</label>
+  </div>
+  <p class="muted" id="impInfo"></p>
+  <canvas id="impCv" class="checker"></canvas>
+  <div class="bt"><button id="bImpX">Cancelar</button><button class="pri" id="bImpGo">Importar</button></div>
+</div></div>
+<div id="chkDlg" role="dialog" aria-modal="true" aria-labelledby="chkT"><div>
+  <h2 id="chkT">Revisión del tile</h2>
+  <ul id="chkList"></ul>
+  <button class="pri" id="bChkX">Entendido</button>
+</div></div>
 <div id="aiDlg" role="dialog" aria-modal="true" aria-labelledby="aiT"><div>
   <h2 id="aiT">Pedir un tile a una IA</h2>
   <p>Describe lo que quieres y copia el pedido en ChatGPT, Claude, Gemini u otra IA. El pedido ya lleva tu tamaño, tu paleta y el formato que Text to Tile entiende. Luego pega la respuesta con <b>📋 Pegar JSON</b>.</p>
@@ -541,6 +615,8 @@ footer.brand .sp{flex:1}
 <div id="help"><div><h2>Atajos de teclado</h2><ul>
 <li><kbd>B</kbd> lápiz · <kbd>E</kbd> borrador · <kbd>G</kbd> relleno · <kbd>I</kbd> cuentagotas</li>
 <li><kbd>L</kbd> línea · <kbd>R</kbd> rectángulo · <kbd>M</kbd> / <kbd>N</kbd> espejo horizontal / vertical</li>
+<li><kbd>S</kbd> seleccionar · <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> copiar, cortar y pegar la zona · <kbd>Supr</kbd> borrarla</li>
+<li>En tablet: dos dedos para hacer zoom y moverte por el lienzo</li>
 <li><kbd>1</kbd>–<kbd>9</kbd> elige color de la paleta · <kbd>0</kbd> transparente</li>
 <li><kbd>[</kbd> / <kbd>]</kbd> paleta anterior / siguiente · <kbd>,</kbd> / <kbd>.</kbd> cuadro anterior / siguiente</li>
 <li><kbd>Ctrl</kbd>+<kbd>Z</kbd> deshacer · <kbd>Ctrl</kbd>+<kbd>Y</kbd> rehacer</li>

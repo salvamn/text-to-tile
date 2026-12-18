@@ -40,6 +40,7 @@ const S={sync:true,w:16,h:16,frames:[[]],fi:0,fps:6,play:false,onion:false,anims
 Object.defineProperty(S,'grid',{get(){return S.frames[S.fi]},set(v){S.frames[S.fi]=v}});
 Object.defineProperty(S,'pal',{get(){return S.sets[S.si].pal},set(v){S.sets[S.si].pal=v}});
 let undo=[],redo=[],hover=null;
+let sel=null,selDrag=null,clip=null,txtCur=null; // selección del lienzo, portapapeles interno y cursor del texto
 
 /* ---------- utilidades ---------- */
 const palMap=(pal=S.pal)=>{const m=new Map();pal.forEach(p=>m.set(p.s,p));return m};
@@ -97,6 +98,9 @@ function draw(){
   cx.strokeStyle='#4cc2ff66';cx.strokeRect(PAD-.5,PAD-.5,S.w*z+1,S.h*z+1);
   // hover
   if(S.mirror.h||S.mirror.v){cx.save();cx.strokeStyle='#ff9f43';cx.lineWidth=2;cx.setLineDash([6,4]);if(S.mirror.h){cx.beginPath();cx.moveTo(PAD+S.w*z/2,PAD-4);cx.lineTo(PAD+S.w*z/2,PAD+S.h*z+4);cx.stroke()}if(S.mirror.v){cx.beginPath();cx.moveTo(PAD-4,PAD+S.h*z/2);cx.lineTo(PAD+S.w*z+4,PAD+S.h*z/2);cx.stroke()}cx.restore()}
+  if(S.tool==='paste'&&clip&&hover){const pm=palMap();cx.globalAlpha=.7;for(let y=0;y<clip.h;y++)for(let x=0;x<clip.w;x++){const s=clip.cells[y*clip.w+x],X=hover.x+x,Y=hover.y+y;if(s==='.'||X>=S.w||Y>=S.h)continue;const p=pm.get(s);cx.fillStyle=p?p.hex:'#ff5c7a';cx.fillRect(PAD+X*z,PAD+Y*z,z,z)}cx.globalAlpha=1;cx.save();cx.setLineDash([4,3]);cx.strokeStyle='#4cc2ff';cx.lineWidth=2;cx.strokeRect(PAD+hover.x*z+1,PAD+hover.y*z+1,Math.min(clip.w,S.w-hover.x)*z-2,Math.min(clip.h,S.h-hover.y)*z-2);cx.restore()}
+  if(sel){cx.save();cx.setLineDash([5,4]);cx.lineDashOffset=-(performance.now()/80|0)%9;cx.strokeStyle='#fff';cx.lineWidth=2;cx.strokeRect(PAD+sel.x0*z+1,PAD+sel.y0*z+1,(sel.x1-sel.x0+1)*z-2,(sel.y1-sel.y0+1)*z-2);cx.strokeStyle='#000';cx.lineDashOffset+=4.5;cx.strokeRect(PAD+sel.x0*z+1,PAD+sel.y0*z+1,(sel.x1-sel.x0+1)*z-2,(sel.y1-sel.y0+1)*z-2);cx.restore()}
+  if(txtCur&&!hover){cx.save();cx.strokeStyle='#ffd166';cx.lineWidth=2;cx.setLineDash([3,2]);cx.strokeRect(PAD+txtCur.x*z+1,PAD+txtCur.y*z+1,z-2,z-2);cx.restore()}
   if(hover){cx.strokeStyle='#fff';cx.lineWidth=2;cx.strokeRect(PAD+hover.x*z+1,PAD+hover.y*z+1,z-2,z-2);cx.lineWidth=1}
   // números
   const step=z>=14?1:z>=8?2:z>=5?4:8;cx.font=`500 ${Math.min(11,Math.max(9,z*.6))}px JetBrains Mono, monospace`;
@@ -107,6 +111,7 @@ function draw(){
 }
 function cellAt(e){const r=cv.getBoundingClientRect(),x=Math.floor((e.clientX-r.left-PAD)/S.zoom),y=Math.floor((e.clientY-r.top-PAD)/S.zoom);return x>=0&&y>=0&&x<S.w&&y<S.h?{x,y}:null}
 function status(){
+  hlText();
   if(!hover){$('status').textContent='Pasa el ratón sobre el lienzo para ver la posición.';return}
   const s=S.grid[hover.y*S.w+hover.x],p=palMap().get(s);
   $('status').textContent=`Columna ${hover.x}, Fila ${hover.y} · «${s}» ${s==='.'?'Transparente':p?(p.name||p.hex):'(no está en la paleta)'}`;
@@ -123,22 +128,45 @@ function flood1(x,y,s){const t=S.grid[y*S.w+x];if(t===s)return;const st=[[x,y]];
 function flood(x,y,s){const mx=S.w-1-x,my=S.h-1-y;flood1(x,y,s);if(S.mirror.h)flood1(mx,y,s);if(S.mirror.v)flood1(x,my,s);if(S.mirror.h&&S.mirror.v)flood1(mx,my,s)}
 function cellClamp(e){const r=cv.getBoundingClientRect();return{x:Math.max(0,Math.min(S.w-1,Math.floor((e.clientX-r.left-PAD)/S.zoom))),y:Math.max(0,Math.min(S.h-1,Math.floor((e.clientY-r.top-PAD)/S.zoom)))}}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
+// --- selección, copiar y pegar dentro del lienzo
+const normSel=(a,b)=>({x0:Math.min(a.x,b.x),y0:Math.min(a.y,b.y),x1:Math.max(a.x,b.x),y1:Math.max(a.y,b.y)});
+function selBar(){const b=$('selBar');if(!b)return;b.hidden=!(S.tool==='sel'||S.tool==='paste');$('bSelCopy').disabled=$('bSelCut').disabled=$('bSelDel').disabled=!sel;$('bSelPaste').disabled=!clip;$('bSelPaste').classList.toggle('on',S.tool==='paste');
+  $('selInfo').textContent=S.tool==='paste'?T('Haz clic donde va la esquina de arriba a la izquierda · Esc para terminar'):sel?T('Selección de ⟨⟩×⟨⟩').replace('⟨⟩',sel.x1-sel.x0+1).replace('⟨⟩',sel.y1-sel.y0+1):T('Arrastra sobre el lienzo para seleccionar')}
+function selCopy(cut){
+  if(!sel)return;const w=sel.x1-sel.x0+1,h=sel.y1-sel.y0+1,cells=[];for(let y=sel.y0;y<=sel.y1;y++)for(let x=sel.x0;x<=sel.x1;x++)cells.push(S.grid[y*S.w+x]);
+  clip={w,h,cells};try{navigator.clipboard?.writeText?.(toRows(cells,w,h).map(r=>chars(r).join(' ')).join('\n')).catch(()=>{})}catch(e){}
+  if(cut){push();for(let y=sel.y0;y<=sel.y1;y++)for(let x=sel.x0;x<=sel.x1;x++)S.grid[y*S.w+x]='.';changed()}
+  toast((cut?T('Recortado: ⟨⟩×⟨⟩'):T('Copiado: ⟨⟩×⟨⟩')).replace('⟨⟩',w).replace('⟨⟩',h)+' · '+T('Ctrl+V para pegar'));selBar();
+}
+function selDelete(){if(!sel)return;push();for(let y=sel.y0;y<=sel.y1;y++)for(let x=sel.x0;x<=sel.x1;x++)S.grid[y*S.w+x]='.';changed()}
+function startPaste(){if(!clip)return toast(T('Primero copia una zona con la herramienta Seleccionar'));setTool('paste');sel=null;selBar();draw()}
+function pasteAt(c){push();for(let y=0;y<clip.h;y++)for(let x=0;x<clip.w;x++){const s=clip.cells[y*clip.w+x];if(s!=='.')rawPx(c.x+x,c.y+y,s)}changed();sel=normSel(c,{x:Math.min(S.w-1,c.x+clip.w-1),y:Math.min(S.h-1,c.y+clip.h-1)});}
+// --- tablet: con dos dedos se hace zoom (pellizco) y se desplaza; el trazo del primer dedo se cancela
+const touches=new Map();let pinch=null;
 cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(touches.size===2){if(painting){S.grid=painting.before||S.grid;painting=null;undo.pop();changed(true)}selDrag=null;const[a,b]=[...touches.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:S.zoom,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};e.preventDefault();return}
+    if(touches.size>2)return}
   const c=cellAt(e);if(!c)return;e.preventDefault();
+  if(S.tool==='sel'&&e.button!==2){selDrag=c;sel=normSel(c,c);cv.setPointerCapture(e.pointerId);selBar();draw();return}
+  if(S.tool==='paste'&&e.button!==2){pasteAt(c);return}
   const erase=e.button===2||S.tool==='eraser',sym=erase?'.':S.active;
   if(S.tool==='pick'&&e.button!==2){setActive(S.grid[c.y*S.w+c.x]);setTool(S.active==='.'?'eraser':'pen');return}
   if(S.tool==='fill'&&e.button!==2){push();flood(c.x,c.y,S.active);changed();return}
   push();cv.setPointerCapture(e.pointerId);
   if(S.tool==='line'||S.tool==='rect'){painting={shape:S.tool,start:c,base:[...S.grid],sym};setPx(c.x,c.y,sym);changed(true);return}
-  painting={last:c,sym};setPx(c.x,c.y,sym);changed(true);
+  painting={last:c,sym,before:[...S.grid]};setPx(c.x,c.y,sym);changed(true);
 });
 cv.addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch'&&touches.has(e.pointerId)){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch&&touches.size===2){const[a,b]=[...touches.values()],d=Math.hypot(a.x-b.x,a.y-b.y),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,w=$('wrap');setZoom(Math.round(pinch.z*d/Math.max(1,pinch.d)));w.scrollLeft-=mx-pinch.mx;w.scrollTop-=my-pinch.my;pinch.mx=mx;pinch.my=my;return}}
   const c=cellAt(e);
+  if(selDrag){const p=cellClamp(e);sel=normSel(selDrag,p);selBar();draw();return}
   if(painting?.shape){const p=cellClamp(e);S.grid=[...painting.base];if(painting.shape==='line')line(painting.start,p,painting.sym);else rect(painting.start,p,painting.sym,S.rectFill);painting.end=p;changed(true)}
   else if(painting&&c){line(painting.last,c,painting.sym);painting.last=c;changed(true)}
   if((c?.x)!==(hover?.x)||(c?.y)!==(hover?.y)){hover=c;draw();status()}
 });
-const endPaint=()=>{if(painting){painting=null;changed()}};
+const endPaint=e=>{if(e&&e.pointerType==='touch'){touches.delete(e.pointerId);if(touches.size<2)pinch=null}if(selDrag){selDrag=null;selBar();return}if(painting){painting=null;changed()}};
 cv.addEventListener('pointerup',endPaint);cv.addEventListener('pointercancel',endPaint);
 cv.addEventListener('pointerleave',()=>{if(!painting){hover=null;draw();status()}});
 cv.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setZoom(S.zoom+(e.deltaY<0?2:-2))},{passive:false});
@@ -168,7 +196,7 @@ function renderPal(){
 function countSyms(){const m=new Map();for(const s of S.grid)m.set(s,(m.get(s)||0)+1);return m}
 function renderPalCounts(){const c=countSyms();document.querySelectorAll('#pal [data-ct]').forEach(e=>e.textContent=(c.get(e.dataset.ct)||0)+' px');const t=document.querySelector('#pal .n2');if(t)t.textContent=`Reservado · ${c.get('.')||0} px`}
 function setActive(s){S.active=s;const ks=$('knownSym');if(ks)ks.textContent=s;document.querySelectorAll('#pal .pi').forEach(e=>e.classList.toggle('on',(e.dataset.s??S.pal[e.dataset.i]?.s)===s));persist()}
-function setTool(t){S.tool=t;document.querySelectorAll('#tools button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+function setTool(t){if(S.tool==='sel'&&t!=='sel'&&t!=='paste')sel=null;S.tool=t;document.querySelectorAll('#tools button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(t==='paste'&&b.dataset.t==='sel')));if(typeof selBar==='function'){selBar();if(typeof draw==='function'&&S.frames[0])draw()}}
 function syncToggles(){$('bMirH').classList.toggle('on',S.mirror.h);$('bMirV').classList.toggle('on',S.mirror.v);$('bRectFill').classList.toggle('on',S.rectFill);$('bRectFill').textContent='■ Relleno: '+(S.rectFill?'sí':'no')}
 $('bMirH').onclick=()=>{S.mirror.h=!S.mirror.h;syncToggles();draw();persist()};
 $('bMirV').onclick=()=>{S.mirror.v=!S.mirror.v;syncToggles();draw();persist()};
@@ -298,8 +326,39 @@ function genText(){
   return toRows(S.grid,S.w,S.h).map((row,i)=>(pre?`${T('Fila')} ${String(i).padStart(n,' ')}: `:'')+chars(row).join(sp?' ':'')).join('\n');
 }
 $('bParse').onclick=applyText;
+$('bSelCopy').onclick=()=>selCopy(false);$('bSelCut').onclick=()=>selCopy(true);$('bSelPaste').onclick=()=>S.tool==='paste'?setTool('sel'):startPaste();$('bSelDel').onclick=selDelete;
 $('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();applyText()}});
 $('txt').addEventListener('input',()=>{S.text=$('txt').value;persist();lastTyped=Date.now();if(!S.sync)return;clearTimeout(typeT);typeT=setTimeout(()=>applyText(true),450)});
+// --- texto y lienzo enlazados: la letra bajo el ratón se resalta en el texto, y el cursor del texto marca su píxel
+// Para cada fila del mapa: en qué línea del texto está y en qué posición va cada letra.
+function textRows(v){
+  const rows=[];v.split('\n').forEach((line,li)=>{
+    if(!line.trim()||/^\s*(\/\/|```)/.test(line))return;
+    const tk=line.trim().split(/\s+/);if(tk.length>2&&tk.every((x,i)=>x===String(i)))return;
+    const m=line.match(/^\s*(?:(?:fila|filas|row|línea|linea|line|f|r)\s*)?#?\s*\d+\s*[:|]\s*/i);let i=m?m[0].length:0;const pos=[];
+    for(const ch of line.slice(i)){if(!/[\s"'`,]/.test(ch))pos.push(i);i+=ch.length}
+    if(pos.length)rows.push({li,pos});
+  });return rows;
+}
+const escH=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function hlText(){
+  const ta=$('txt'),hl=$('txtHl');if(!ta||!hl)return;
+  const r=hover&&textRows(ta.value)[hover.y],p=r&&r.pos[hover.x];
+  if(p==null){if(hl.innerHTML)hl.innerHTML='';return}
+  const lines=ta.value.split('\n'),L=lines[r.li],ch=String.fromCodePoint(L.codePointAt(p)),end=p+ch.length;
+  hl.innerHTML=escH(lines.slice(0,r.li).join('\n'))+(r.li?'\n':'')+'<span class="row">'+escH(L.slice(0,p))+'<mark>'+escH(ch)+'</mark>'+escH(L.slice(end))+'</span>';
+  hl.style.width=ta.offsetWidth+'px';hl.style.height=ta.offsetHeight+'px';hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;
+}
+function caretCell(){
+  const ta=$('txt'),off=ta.selectionStart,before=ta.value.slice(0,off),li=before.split('\n').length-1,col=off-before.lastIndexOf('\n')-1;
+  const rows=textRows(ta.value),y=rows.findIndex(r=>r.li===li);if(y<0||y>=S.h)return null;
+  const pos=rows[y].pos;let x=-1;for(let i=0;i<pos.length;i++){if(pos[i]<=col)x=i;else break}if(x<0)x=0;
+  if(col>0&&!pos.includes(col)&&pos.includes(col-1))x=pos.indexOf(col-1); // justo después de la letra
+  return x<S.w?{x,y}:null;
+}
+['click','keyup','select','focus'].forEach(ev=>$('txt').addEventListener(ev,()=>{const c=caretCell();if((c?.x)!==(txtCur?.x)||(c?.y)!==(txtCur?.y)){txtCur=c;draw()}}));
+$('txt').addEventListener('blur',()=>{if(txtCur){txtCur=null;draw()}});
+$('txt').addEventListener('scroll',()=>{const hl=$('txtHl');hl.scrollTop=$('txt').scrollTop;hl.scrollLeft=$('txt').scrollLeft});
 // sincronización lienzo -> texto (conserva los comentarios // de arriba)
 let lastTyped=0,typeT,burst=false,burstT,syncT;
 function syncText(){
@@ -446,43 +505,87 @@ $('inName').oninput=e=>{S.name=e.target.value;persist()};
 /* ---------- escena ---------- */
 const scv=$('sc');let scPaint=null;
 const tileSz=()=>S.tiles.length?[S.tiles[0].w,S.tiles[0].h]:[S.w,S.h];
-function sceneFix(){const s=S.scene;s.w=Math.max(1,Math.min(200,s.w|0||12));s.h=Math.max(1,Math.min(200,s.h|0||6));if(s.cells.length!==s.w*s.h){s.cells=Array.from({length:s.w*s.h},(_,i)=>s.cells[i]||0)}if(!s.terr||s.terr.length!==s.w*s.h)s.terr=Array.from({length:s.w*s.h},(_,i)=>s.terr?.[i]??-1)}
+function sceneFix(){const s=S.scene;s.w=Math.max(1,Math.min(200,s.w|0||12));s.h=Math.max(1,Math.min(200,s.h|0||6));if(s.cells.length!==s.w*s.h){s.cells=Array.from({length:s.w*s.h},(_,i)=>s.cells[i]||0)}if(!s.terr||s.terr.length!==s.w*s.h)s.terr=Array.from({length:s.w*s.h},(_,i)=>s.terr?.[i]??-1);if(!s.deco||s.deco.length!==s.w*s.h)s.deco=Array.from({length:s.w*s.h},(_,i)=>s.deco?.[i]||0);if(!Array.isArray(s.stamps))s.stamps=[]}
 function sceneCanvas(k,grid){
   sceneFix();const s=S.scene,[tw,th]=tileSz(),c=document.createElement('canvas');c.width=s.w*tw*k;c.height=s.h*th*k;
   const x=c.getContext('2d');x.imageSmoothingEnabled=false;const cache=new Map();S.tiles.forEach(t=>cache.set(t.id,tileCanvas(t.grid,t.w,t.h)));
   const now=performance.now(),am=new Map();S.anims.forEach(a=>{const f=Math.floor(now/a.ms);a.ids.forEach((id,j)=>am.set(id,a.ids[(j+f)%a.ids.length]))});
-  s.cells.forEach((id,i)=>{const t=cache.get(am.get(id)??id);if(t)x.drawImage(t,(i%s.w)*tw*k,Math.floor(i/s.w)*th*k,tw*k,th*k)});
+  [s.cells,s.deco].forEach(L=>L.forEach((id,i)=>{const t=cache.get(am.get(id)??id);if(t)x.drawImage(t,(i%s.w)*tw*k,Math.floor(i/s.w)*th*k,tw*k,th*k)}));
   if(grid){x.strokeStyle='#ffffff22';x.lineWidth=1;for(let i=1;i<s.w;i++){x.beginPath();x.moveTo(i*tw*k+.5,0);x.lineTo(i*tw*k+.5,c.height);x.stroke()}for(let j=1;j<s.h;j++){x.beginPath();x.moveTo(0,j*th*k+.5);x.lineTo(c.width,j*th*k+.5);x.stroke()}}
   return c;
 }
 function renderScene(){
   sceneFix();const s=S.scene,[tw,th]=tileSz(),avail=Math.max(200,$('scWrap').clientWidth-20),k=Math.max(1,Math.min(6,Math.floor(avail/(s.w*tw)),Math.floor(availH(220)/(s.h*th))));
-  const src=sceneCanvas(k,S.sceneGrid);scv.width=src.width;scv.height=src.height;scv.getContext('2d').drawImage(src,0,0);
+  const src=sceneCanvas(k,S.sceneGrid);scv.width=src.width;scv.height=src.height;const cx=scv.getContext('2d');cx.drawImage(src,0,0);
+  if(scSel){const x0=Math.min(scSel.a%s.w,scSel.b%s.w),y0=Math.min(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w)),x1=Math.max(scSel.a%s.w,scSel.b%s.w),y1=Math.max(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w));cx.fillStyle='#4fc3f733';cx.strokeStyle='#4fc3f7';cx.lineWidth=2;cx.fillRect(x0*tw*k,y0*th*k,(x1-x0+1)*tw*k,(y1-y0+1)*th*k);cx.strokeRect(x0*tw*k+1,y0*th*k+1,(x1-x0+1)*tw*k-2,(y1-y0+1)*th*k-2)}
+  $('scLayer').value=S.scLayer||'base';$('bScSel').classList.toggle('on',S.scTool==='sel');
   $('inScW').value=s.w;$('inScH').value=s.h;$('ckScGrid').checked=S.sceneGrid;
-  const md=$('scMode'),cur=md.value;md.hidden=!S.terrains.length;md.innerHTML='<option value="tile">Pincel: tile elegido de la bandeja</option>'+S.terrains.map((tr,i)=>`<option value="t${i}">${esc(tr.kind==='set'?'Pincel de terreno: '+tr.name:'Pincel: '+tr.name+' (autotile '+tr.kind+')')}</option>`).join('');md.value=[...md.options].some(o=>o.value===cur)?cur:'tile';
-  const t=S.tiles[S.sel],b=$('scBrush');b.innerHTML='';if(md.value!=='tile'){b.textContent='Pintando terreno: los bordes se ajustan solos';return}
+  const md=$('scMode'),cur=md.value;md.hidden=!S.terrains.length&&!s.stamps.length;md.innerHTML='<option value="tile">Pincel: tile elegido de la bandeja</option>'+S.terrains.map((tr,i)=>`<option value="t${i}">${esc(tr.kind==='set'?'Pincel de terreno: '+tr.name:'Pincel: '+tr.name+' (autotile '+tr.kind+')')}</option>`).join('')+s.stamps.map((st,i)=>`<option value="s${i}">${esc('Sello: '+st.name+' ('+st.w+'×'+st.h+')')}</option>`).join('');md.value=[...md.options].some(o=>o.value===cur)?cur:'tile';
+  const t=S.tiles[S.sel],b=$('scBrush');b.innerHTML='';$('bScDelStamp').hidden=!/^s\d+$/.test(md.value);
+  if(S.scTool==='sel'){b.textContent=T('Arrastra sobre la escena para elegir la zona del sello');return}
+  if(/^s\d+$/.test(md.value)){b.textContent=T('Sello: haz clic donde va la esquina de arriba a la izquierda');return}
+  if(md.value!=='tile'){b.textContent='Pintando terreno: los bordes se ajustan solos';return}
   if(t){b.append('Colocando: tile '+S.sel+(t.name?' ('+t.name+')':'')+' ');b.append(tileCanvas(t.grid,t.w,t.h))}else b.textContent='Guarda un tile en la bandeja para colocarlo aquí';
 }
 function scCell(e){const r=scv.getBoundingClientRect(),s=S.scene,x=Math.floor((e.clientX-r.left)/r.width*s.w),y=Math.floor((e.clientY-r.top)/r.height*s.h);return x>=0&&y>=0&&x<s.w&&y<s.h?y*s.w+x:-1}
 scv.addEventListener('contextmenu',e=>e.preventDefault());
-function scPut(i,v){const s=S.scene;if(v&&v.terr!=null){s.terr[i]=v.terr;applyTerrains()}else{s.terr[i]=-1;s.cells[i]=v;if(s.terr.some(x=>x>=0))applyTerrains()}}
-const scBrushVal=right=>{const m=AUTOTILE?$('scMode').value:'tile';if(right)return 0;if(/^t\d+$/.test(m))return{terr:+m.slice(1)};return S.tiles[S.sel]?.id};
+function scPut(i,v){const s=S.scene;if(v&&v.terr!=null){s.terr[i]=v.terr;applyTerrains()}else if(S.scLayer==='deco'){s.deco[i]=v}else{s.terr[i]=-1;s.cells[i]=v;if(s.terr.some(x=>x>=0))applyTerrains()}}
+// Pega un sello con su esquina de arriba a la izquierda en la celda i (solo las celdas con algo).
+function scStamp(i,st){const s=S.scene,x0=i%s.w,y0=Math.floor(i/s.w);let n=0;for(let y=0;y<st.h;y++)for(let x=0;x<st.w;x++){const X=x0+x,Y=y0+y;if(X>=s.w||Y>=s.h)continue;const j=Y*s.w+X,c=st.cells[y*st.w+x],d=st.deco[y*st.w+x];if(c){s.terr[j]=-1;s.cells[j]=c;n++}if(d){s.deco[j]=d;n++}}if(s.terr.some(x=>x>=0))applyTerrains();return n}
+let scSel=null;
+const scBrushVal=right=>{const m=AUTOTILE?$('scMode').value:'tile';if(right)return 0;if(/^t\d+$/.test(m))return{terr:+m.slice(1)};if(/^s\d+$/.test(m))return{stamp:+m.slice(1)};return S.tiles[S.sel]?.id};
 let scLast=-1;
-scv.addEventListener('pointerdown',e=>{const i=scCell(e);if(i<0)return;e.preventDefault();const v=scBrushVal(e.button===2);if(v==null)return toast('Primero elige un tile en la bandeja');push();scPaint=v;scLast=i;scPut(i,v);scv.setPointerCapture(e.pointerId);renderScene()});
+scv.addEventListener('pointerdown',e=>{const i=scCell(e);if(i<0)return;e.preventDefault();
+  if(S.scTool==='sel'&&e.button!==2){scSel={a:i,b:i};scv.setPointerCapture(e.pointerId);renderScene();return}
+  const v=scBrushVal(e.button===2);
+  if(v&&v.stamp!=null){const st=S.scene.stamps[v.stamp];if(!st)return;push();scStamp(i,st);renderScene();persist();return}if(v==null)return toast('Primero elige un tile en la bandeja');push();scPaint=v;scLast=i;scPut(i,v);scv.setPointerCapture(e.pointerId);renderScene()});
 // al arrastrar rápido se rellenan también las celdas intermedias
 scv.addEventListener('pointermove',e=>{
+  if(scSel&&S.scTool==='sel'){const i=scCell(e);if(i>=0&&i!==scSel.b){scSel.b=i;renderScene()}return}
   if(scPaint==null)return;const i=scCell(e);if(i<0||i===scLast)return;const s=S.scene;
   let x0=scLast%s.w,y0=Math.floor(scLast/s.w);const x1=i%s.w,y1=Math.floor(i/s.w),dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let er=dx+dy,ch=false;
-  for(;;){const j=y0*s.w+x0,same=scPaint.terr!=null?s.terr[j]===scPaint.terr:(s.terr[j]<0&&s.cells[j]===scPaint);if(!same){scPut(j,scPaint);ch=true}if(x0===x1&&y0===y1)break;const e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}
+  for(;;){const j=y0*s.w+x0,same=scPaint.terr!=null?s.terr[j]===scPaint.terr:S.scLayer==='deco'?s.deco[j]===scPaint:(s.terr[j]<0&&s.cells[j]===scPaint);if(!same){scPut(j,scPaint);ch=true}if(x0===x1&&y0===y1)break;const e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}
   scLast=i;if(ch)renderScene();
 });
-const scEnd=()=>{if(scPaint!=null){scPaint=null;persist()}};scv.addEventListener('pointerup',scEnd);scv.addEventListener('pointercancel',scEnd);
+const scEnd=()=>{
+  if(scSel&&S.scTool==='sel'){const s=S.scene,x0=Math.min(scSel.a%s.w,scSel.b%s.w),y0=Math.min(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w)),x1=Math.max(scSel.a%s.w,scSel.b%s.w),y1=Math.max(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w)),w=x1-x0+1,h=y1-y0+1;
+    const cells=[],deco=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){cells.push(s.cells[y*s.w+x]||0);deco.push(s.deco[y*s.w+x]||0)}
+    scSel=null;S.scTool='paint';
+    if(!cells.some(Boolean)&&!deco.some(Boolean)){renderScene();return toast(T('Esa zona está vacía: elige una zona con tiles.'))}
+    push();const name=T('Sello')+' '+(s.stamps.length+1);s.stamps.push({name,w,h,cells,deco});renderScene();$('scMode').value='s'+(s.stamps.length-1);renderScene();persist();
+    return toast(T('«⟨⟩» guardado (⟨⟩×⟨⟩): haz clic en la escena para pegarlo').replace('⟨⟩',name).replace('⟨⟩',w).replace('⟨⟩',h))}
+  if(scPaint!=null){scPaint=null;persist()}};scv.addEventListener('pointerup',scEnd);scv.addEventListener('pointercancel',scEnd);
 $('bScSize').onclick=()=>{const w=Math.max(1,Math.min(200,+$('inScW').value|0)),h=Math.max(1,Math.min(200,+$('inScH').value|0)),s=S.scene;if(w===s.w&&h===s.h)return;push();
   // se mantiene pegado abajo a la izquierda, para que el suelo no se pierda
-  sceneFix();const c=[],r=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const oy=y-(h-s.h),ok=x<s.w&&oy>=0&&oy<s.h;c.push(ok?s.cells[oy*s.w+x]:0);r.push(ok?s.terr[oy*s.w+x]:-1)}s.w=w;s.h=h;s.cells=c;s.terr=r;applyTerrains();renderScene();persist()};
+  sceneFix();const c=[],r=[],d=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const oy=y-(h-s.h),ok=x<s.w&&oy>=0&&oy<s.h;c.push(ok?s.cells[oy*s.w+x]:0);r.push(ok?s.terr[oy*s.w+x]:-1);d.push(ok?s.deco[oy*s.w+x]:0)}s.w=w;s.h=h;s.cells=c;s.terr=r;s.deco=d;applyTerrains();renderScene();persist()};
 $('bScFloor').onclick=()=>{const v=scBrushVal(false);if(v==null)return toast('Primero elige un tile en la bandeja');push();sceneFix();const s=S.scene;for(let x=0;x<s.w;x++)scPut((s.h-1)*s.w+x,v);renderScene();persist()};
-$('bScClear').onclick=()=>{push();S.scene.cells=S.scene.cells.map(()=>0);S.scene.terr=S.scene.cells.map(()=>-1);renderScene();persist();toast('Escena vacía. Ctrl+Z para deshacer.')};
+$('bScClear').onclick=()=>{push();S.scene.cells=S.scene.cells.map(()=>0);S.scene.terr=S.scene.cells.map(()=>-1);S.scene.deco=S.scene.cells.map(()=>0);renderScene();persist();toast('Escena vacía. Ctrl+Z para deshacer.')};
 $('ckScGrid').onchange=e=>{S.sceneGrid=e.target.checked;renderScene();persist()};
+$('scLayer').onchange=e=>{S.scLayer=e.target.value;renderScene()};
+$('bScSel').onclick=()=>{S.scTool=S.scTool==='sel'?'paint':'sel';scSel=null;renderScene()};
+$('bScDelStamp').onclick=()=>{const m=$('scMode').value;if(!/^s\d+$/.test(m))return;push();S.scene.stamps.splice(+m.slice(1),1);$('scMode').value='tile';renderScene();persist();toast(T('Sello borrado'))};
+// Nivel de plataformas al azar: suelo con lomas y hoyos, y plataformas flotantes.
+$('bScGen').onclick=()=>{
+  sceneFix();const s=S.scene,W=s.w,H=s.h,ti=S.terrains.findIndex(tr=>tr.kind==='set');
+  if(ti<0&&!S.tiles.length)return toast(T('Primero crea un set en la pestaña Terreno o guarda tiles en la bandeja.'));
+  push();const R=rng((Date.now()^(Math.random()*1e9))>>>0),solid=new Uint8Array(W*H),top=new Int16Array(W).fill(H);
+  let h=Math.max(1,Math.round(H*.3)),gap=0;const hmax=Math.max(1,Math.floor(H*.55));
+  for(let x=0;x<W;x++){
+    if(gap>0){gap--;continue}
+    if(x>2&&x<W-3&&R()<.1){gap=R()<.5?1:2;continue}
+    if(x>0&&R()<.3)h=Math.max(1,Math.min(hmax,h+(R()<.5?-1:1)));
+    for(let y=H-h;y<H;y++)solid[y*W+x]=1;top[x]=H-h;
+  }
+  for(let p=0;p<Math.max(1,Math.floor(W/7));p++){
+    const len=2+Math.floor(R()*3),x0=Math.floor(R()*Math.max(1,W-len)),y=Math.min(...Array.from({length:len},(_,k)=>top[x0+k]??H))-3-Math.floor(R()*2);
+    if(y<1)continue;for(let k=0;k<len&&x0+k<W;k++)solid[y*W+x0+k]=1;
+  }
+  s.deco=s.deco.map(()=>0);
+  if(ti>=0){s.cells=s.cells.map(()=>0);s.terr=Array.from(solid,v=>v?ti:-1);applyTerrains()}
+  else{const tp=S.tiles[S.sel>=0?S.sel:0],fl=S.tiles.find(t=>t!==tp)||tp;s.terr=s.terr.map(()=>-1);s.cells=Array.from(solid,(v,i)=>!v?0:(i<W||!solid[i-W])?tp.id:fl.id)}
+  renderScene();persist();
+  toast(ti>=0?T('Nivel generado con el terreno «⟨⟩» · 🎲 otra vez para otro').replace('⟨⟩',S.terrains[ti].name):T('Nivel generado con los tiles de la bandeja · crea un set en Terreno para que encajen los bordes'));
+};
 $('eScene').onclick=async()=>{if(!S.tiles.length)return toast('La bandeja está vacía');const k=sc();save(`${fname()}_escena_x${k}.png`,await blobOf(sceneCanvas(k,false)))};
 new ResizeObserver(()=>renderScene()).observe($('scWrap'));
 
@@ -599,15 +702,20 @@ function tsxXml(){const i=tsInfo();return`<?xml version="1.0" encoding="UTF-8"?>
 `}
 function tmxXml(){
   sceneFix();const i=tsInfo(),s=S.scene,idx=new Map(S.tiles.map((t,j)=>[t.id,j+1]));
-  const rows=[];for(let y=0;y<s.h;y++)rows.push(s.cells.slice(y*s.w,y*s.w+s.w).map(id=>idx.get(id)||0).join(','));
+  const csv=L=>{const r=[];for(let y=0;y<s.h;y++)r.push(L.slice(y*s.w,y*s.w+s.w).map(id=>idx.get(id)||0).join(','));return r.join(',\n')},rows=[csv(s.cells)],hasDeco=s.deco.some(id=>idx.has(id));
   return`<?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="${s.w}" height="${s.h}" tilewidth="${i.tw}" tileheight="${i.th}" infinite="0" nextlayerid="2" nextobjectid="1">
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="${s.w}" height="${s.h}" tilewidth="${i.tw}" tileheight="${i.th}" infinite="0" nextlayerid="${hasDeco?3:2}" nextobjectid="1">
  ${tilesetTag(i,'firstgid="1" ')}
  <layer id="1" name="Suelo" width="${s.w}" height="${s.h}">
   <data encoding="csv">
 ${rows.join(',\n')}
 </data>
- </layer>
+ </layer>${hasDeco?`
+ <layer id="2" name="Frente" width="${s.w}" height="${s.h}">
+  <data encoding="csv">
+${csv(s.deco)}
+</data>
+ </layer>`:''}
 </map>
 `}
 function dartCode(){const i=tsInfo(),n=fname();return`// pubspec.yaml (sección flutter):
@@ -662,6 +770,103 @@ $('eFlame').onclick=async()=>{
   const i=tsInfo(),n=fname(),files=[{name:i.img,data:await pngBytes(sheet())},{name:n+'.tmx',data:tmxXml()},{name:n+'.tsx',data:tsxXml()},{name:'ejemplo_flame.dart',data:dartCode().split('\n').map(l=>T(l)).join('\n')},{name:T('LEEME.txt'),data:leeme()}];
   if($('ckAllPal').checked&&S.sets.length>1)for(const st of S.sets)files.push({name:`${T('paletas')}/${n}_tileset_${slug(st.name)}.png`,data:await pngBytes(sheet(st.pal))});
   save(`${n}_flame_tiled.zip`,zip(files));
+};
+/* ---------- Godot 4 y LDtk ---------- */
+// TileSet de Godot 4 (.tres de texto) con una fuente de atlas: cada tile de la bandeja es una celda.
+function godotTres(){
+  const i=tsInfo(),png=i.img,L=[`[gd_resource type="TileSet" load_steps=3 format=3]`,'',`[ext_resource type="Texture2D" path="res://tiles/${png}" id="1_tileset"]`,'',
+    `[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tt"]`,`texture = ExtResource("1_tileset")`,`texture_region_size = Vector2i(${i.tw}, ${i.th})`];
+  for(let k=0;k<i.n;k++)L.push(`${k%i.cols}:${Math.floor(k/i.cols)}/0 = 0`);
+  L.push('','[resource]',`tile_size = Vector2i(${i.tw}, ${i.th})`,`sources/0 = SubResource("TileSetAtlasSource_tt")`,'');
+  return L.join('\n');
+}
+function leemeGodot(){const i=tsInfo(),n=fname();return(window.I18N?.lang==='en'?[
+  `Text to Tile · ${n} for Godot 4 and LDtk`,'',
+  'GODOT 4','1. Copy the "tiles" folder into the root of your Godot project (res://tiles/).',
+  `2. Add a TileMapLayer node and, in its Tile Set property, load res://tiles/${n}_tileset.tres.`,
+  `3. Paint in the TileMap panel. Each tile measures ${i.tw}×${i.th} px; there are ${i.n} tiles in ${i.cols} columns.`,'',
+  'LDTK','1. In Project settings → Tilesets, press + and choose tiles/'+i.img+'.',
+  `2. Set the tile size to ${i.tw} and spacing and padding to 0.`,'3. Create a "Tiles" layer that uses that tileset and paint.','',
+  'Made with Text to Tile · Cleridor · cleridor.cl']:[
+  `Text to Tile · ${n} para Godot 4 y LDtk`,'',
+  'GODOT 4','1. Copia la carpeta «tiles» en la raíz de tu proyecto de Godot (res://tiles/).',
+  `2. Agrega un nodo TileMapLayer y, en su propiedad Tile Set, carga res://tiles/${n}_tileset.tres.`,
+  `3. Pinta en el panel TileMap. Cada tile mide ${i.tw}×${i.th} px; son ${i.n} tiles en ${i.cols} columnas.`,'',
+  'LDTK','1. En Project settings → Tilesets, pulsa + y elige tiles/'+i.img+'.',
+  `2. Pon el tamaño de tile en ${i.tw} y spacing y padding en 0.`,'3. Crea una capa de tipo «Tiles» que use ese tileset y pinta.','',
+  'Hecho con Text to Tile · Cleridor · cleridor.cl']).join('\r\n')}
+$('eGodot').onclick=async()=>{
+  if(!S.tiles.length)return toast('La bandeja está vacía: guarda al menos un tile');
+  const i=tsInfo(),n=fname();
+  save(`${n}_godot_ldtk.zip`,zip([{name:'tiles/'+i.img,data:await pngBytes(sheet())},{name:`tiles/${n}_tileset.tres`,data:godotTres()},{name:T('LEEME.txt'),data:leemeGodot()}]));
+};
+
+/* ---------- importar una imagen PNG ---------- */
+let impImg=null;
+function openImport(file){
+  if(!file)return;const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{impImg={im,name:file.name.replace(/\.[^.]+$/,'')};URL.revokeObjectURL(url);$('impW').value=S.w;$('impH').value=S.h;$('impDlg').classList.add('v');impPreview()};
+  im.onerror=()=>toast(T('No pude leer esa imagen.'));im.src=url;
+}
+function impPixels(){const c=document.createElement('canvas');c.width=impImg.im.naturalWidth;c.height=impImg.im.naturalHeight;const x=c.getContext('2d');x.drawImage(impImg.im,0,0);return{w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data}}
+const hex2=(r,g,b)=>'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+// Reduce los colores con corte por la mediana hasta "max" colores.
+function medianCut(cols,max){
+  let boxes=[cols];
+  while(boxes.length<max){
+    let bi=-1,best=0,ax=0;boxes.forEach((b,i)=>{if(b.length<2)return;for(let a=0;a<3;a++){let mn=255,mx=0;b.forEach(c=>{mn=Math.min(mn,c.rgb[a]);mx=Math.max(mx,c.rgb[a])});if(mx-mn>best){best=mx-mn;bi=i;ax=a}}});
+    if(bi<0)break;const b=boxes[bi].slice().sort((p,q)=>p.rgb[ax]-q.rgb[ax]);let tot=b.reduce((s,c)=>s+c.n,0),acc=0,cut=1;for(let k=0;k<b.length;k++){acc+=b[k].n;if(acc>=tot/2){cut=Math.max(1,Math.min(b.length-1,k+1));break}}
+    boxes.splice(bi,1,b.slice(0,cut),b.slice(cut));
+  }
+  return boxes.map(b=>{const tot=b.reduce((s,c)=>s+c.n,0);return hex2(...[0,1,2].map(a=>Math.round(b.reduce((s,c)=>s+c.rgb[a]*c.n,0)/tot)))});
+}
+// Convierte la imagen en letras: con tu paleta (color más cercano) o con sus propios colores.
+function impConvert(){
+  const P=impPixels(),own=$('impPal').value==='own',max=Math.max(2,Math.min(32,$('impMax').value|0||16)),out=new Array(P.w*P.h).fill('.');
+  const cnt=new Map();for(let k=0;k<P.w*P.h;k++){if(P.d[k*4+3]<128)continue;const h=hex2(P.d[k*4],P.d[k*4+1],P.d[k*4+2]);cnt.set(h,(cnt.get(h)||0)+1)}
+  let targets;
+  if(own){const cols=[...cnt].map(([h,n])=>({h,n,rgb:rgb(h)}));targets=(cols.length<=max?cols.map(c=>c.h):medianCut(cols,max)).map(h=>({h,s:null}))}
+  else targets=S.pal.map(p=>({h:normHex(p.hex),s:p.s}));
+  if(!targets.length)return null;
+  const memo=new Map(),near=h=>{if(memo.has(h))return memo.get(h);let b=targets[0],bd=1e18;for(const tg of targets){const d=dist(h,tg.h);if(d<bd){bd=d;b=tg}}memo.set(h,b);return b};
+  for(let k=0;k<P.w*P.h;k++){if(P.d[k*4+3]<128)continue;out[k]=near(hex2(P.d[k*4],P.d[k*4+1],P.d[k*4+2]))}
+  return{w:P.w,h:P.h,px:out,n:own?targets.length:new Set(out.filter(v=>v!=='.').map(v=>v.h)).size};
+}
+function impPreview(){
+  if(!impImg)return;const w=impImg.im.naturalWidth,h=impImg.im.naturalHeight,mode=$('impMode').value,tw=Math.max(1,$('impW').value|0),th=Math.max(1,$('impH').value|0);
+  $('impSlice').hidden=mode!=='tray';$('impMaxL').hidden=$('impPal').value!=='own';
+  let msg=T('Imagen de ⟨⟩×⟨⟩ px').replace('⟨⟩',w).replace('⟨⟩',h)+' · ';
+  if(mode==='tile')msg+=(w>MAXD||h>MAXD)?T('demasiado grande para un tile (máximo ⟨⟩×⟨⟩): usa «Cortar en tiles»').replace('⟨⟩',MAXD).replace('⟨⟩',MAXD):T('quedará como un tile de ⟨⟩×⟨⟩').replace('⟨⟩',w).replace('⟨⟩',h);
+  else msg+=T('⟨⟩ × ⟨⟩ tiles de ⟨⟩×⟨⟩').replace('⟨⟩',Math.floor(w/tw)).replace('⟨⟩',Math.floor(h/th)).replace('⟨⟩',tw).replace('⟨⟩',th)+(w%tw||h%th?' · '+T('los bordes que sobran se ignoran'):'');
+  $('impInfo').textContent=msg;
+  const c=$('impCv'),k=Math.max(1,Math.min(8,Math.floor(320/Math.max(w,h))));c.width=w*k;c.height=h*k;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);x.drawImage(impImg.im,0,0,w*k,h*k);
+  if(mode==='tray'){x.strokeStyle='#4fc3f7aa';x.lineWidth=1;for(let X=tw;X<w;X+=tw){x.beginPath();x.moveTo(X*k+.5,0);x.lineTo(X*k+.5,h*k);x.stroke()}for(let Y=th;Y<h;Y+=th){x.beginPath();x.moveTo(0,Y*k+.5);x.lineTo(w*k,Y*k+.5);x.stroke()}}
+}
+['impMode','impPal','impMax','impW','impH','impSkip'].forEach(id=>$(id).addEventListener('input',impPreview));
+const closeImp=()=>{$('impDlg').classList.remove('v');impImg=null};
+$('bImpX').onclick=closeImp;$('impDlg').addEventListener('click',e=>{if(e.target.id==='impDlg')closeImp()});
+$('bImport').onclick=()=>$('imgIn').click();
+$('imgIn').onchange=e=>{const f=e.target.files[0];e.target.value='';openImport(f)};
+$('bImpGo').onclick=()=>{
+  if(!impImg)return;const mode=$('impMode').value,P0=impImg.im;
+  if(mode==='tile'&&(P0.naturalWidth>MAXD||P0.naturalHeight>MAXD))return toast(T('Imagen demasiado grande para un tile: usa «Cortar en tiles»'));
+  const r=impConvert();if(!r)return toast(T('Tu paleta está vacía: elige «Usar los colores de la imagen».'));
+  push();const sym=new Map();
+  // colores de la imagen: exactos (se reusa una letra solo si el color es idéntico)
+  const exact=h=>{const same=S.pal.find(p=>normHex(p.hex)===h);if(same)return same.s;const s=freeSym();if(!s)return ensureColor(h,'');S.pal.push({s,hex:h,name:''});syncSyms();return s};
+  const symOf=tg=>{if(tg.s)return tg.s;if(!sym.has(tg.h))sym.set(tg.h,exact(tg.h));return sym.get(tg.h)};
+  const grid=r.px.map(v=>v==='.'?'.':symOf(v));
+  if(mode==='tile'){S.w=r.w;S.h=r.h;S.frames=[grid];S.fi=0;setTab('tile');all();closeImp();return toast(T('Imagen importada como tile de ⟨⟩×⟨⟩ con ⟨⟩ colores').replace('⟨⟩',r.w).replace('⟨⟩',r.h).replace('⟨⟩',r.n))}
+  const tw=Math.max(1,$('impW').value|0),th=Math.max(1,$('impH').value|0),cols=Math.floor(r.w/tw),rows=Math.floor(r.h/th);
+  if(!cols||!rows){undo.pop();return toast(T('La imagen es más chica que un tile.'))}
+  if(S.tiles.length&&(S.tiles[0].w!==tw||S.tiles[0].h!==th)){undo.pop();return toast(T('La bandeja usa tiles de ⟨⟩×⟨⟩ y lo pegado mide ⟨⟩×⟨⟩.').replace('⟨⟩',S.tiles[0].w).replace('⟨⟩',S.tiles[0].h).replace('⟨⟩',tw).replace('⟨⟩',th))}
+  const seen=new Set(S.tiles.map(t=>t.grid.join(''))),skip=$('impSkip').checked;let n=0,empty=0,dup=0;
+  for(let ry=0;ry<rows;ry++)for(let cx=0;cx<cols;cx++){const g=[];for(let y=0;y<th;y++)for(let x=0;x<tw;x++)g.push(grid[(ry*th+y)*r.w+cx*tw+x]);
+    if(g.every(c=>c==='.')){empty++;continue}const key=g.join('');if(skip&&seen.has(key)){dup++;continue}seen.add(key);
+    S.tiles.push({id:S.nextId++,w:tw,h:th,grid:g,name:impImg.name+' '+(ry*cols+cx)});n++}
+  if(S.w!==tw||S.h!==th){S.w=tw;S.h=th;S.frames=[S.tiles[S.tiles.length-1]?.grid.slice()||Array(tw*th).fill('.')];S.fi=0}
+  S.sel=S.tiles.length-1;setRTab('tray');all();closeImp();
+  toast(T('⟨⟩ tiles importados a la bandeja').replace('⟨⟩',n)+(empty?' · '+T('⟨⟩ vacíos').replace('⟨⟩',empty):'')+(dup?' · '+T('⟨⟩ repetidos').replace('⟨⟩',dup):''));
 };
 $('eCopyTmx').onclick=()=>S.tiles.length?copy(tmxXml(),'Mapa .tmx'):toast('La bandeja está vacía');
 $('eCopyDart').onclick=()=>copy(dartCode(),'Código Dart');
@@ -730,7 +935,7 @@ $('bVarFr').onclick=()=>{const ok=varsOk();if(!ok.length)return;push();S.frames.
 
 /* ---------- proyecto ---------- */
 const palOut=pal=>pal.map(p=>({symbol:p.s,hex:p.hex,name:p.name||''}));
-function serialize(){sceneFix();const idx=new Map(S.tiles.map((t,j)=>[t.id,j+1]));return{app:'text-to-tile',version:2,tileW:S.w,tileH:S.h,palette:palOut(S.pal),palettes:S.sets.map(st=>({name:st.name,colors:palOut(st.pal)})),activePalette:S.si,transparent:'.',map:toRows(S.grid,S.w,S.h),frames:S.frames.map(g=>toRows(g,S.w,S.h)),fps:S.fps,animations:S.anims.map(a=>({tiles:a.ids.map(id=>S.tiles.findIndex(t=>t.id===id)).filter(i=>i>=0),ms:a.ms})),text:$('txt').value,tileset:{columns:S.cols,tiles:S.tiles.map(t=>({name:t.name||'',w:t.w,h:t.h,map:toRows(t.grid,t.w,t.h)}))},scene:{w:S.scene.w,h:S.scene.h,cells:S.scene.cells.map(id=>idx.get(id)||0),terrain:S.scene.terr},terrains:S.terrains.map(tr=>({name:tr.name,kind:tr.kind,color:tr.color,tiles:Object.fromEntries(Object.entries(tr.map).map(([k,id])=>[k,(idx.get(id)||0)-1]).filter(([,v])=>v>=0))})),ui:{active:S.active,tool:S.tool,zoom:S.zoom,showGrid:S.showGrid,showSym:S.showSym,preview:S.pm,seam:S.seam,name:S.name,sceneGrid:S.sceneGrid,mirror:S.mirror,rectFill:S.rectFill,known:S.known,onion:S.onion,sync:S.sync,tab:S.tab,rtab:S.rtab,autoZoom:S.autoZoom!==false}}}
+function serialize(){sceneFix();const idx=new Map(S.tiles.map((t,j)=>[t.id,j+1]));return{app:'text-to-tile',version:2,tileW:S.w,tileH:S.h,palette:palOut(S.pal),palettes:S.sets.map(st=>({name:st.name,colors:palOut(st.pal)})),activePalette:S.si,transparent:'.',map:toRows(S.grid,S.w,S.h),frames:S.frames.map(g=>toRows(g,S.w,S.h)),fps:S.fps,animations:S.anims.map(a=>({tiles:a.ids.map(id=>S.tiles.findIndex(t=>t.id===id)).filter(i=>i>=0),ms:a.ms})),text:$('txt').value,tileset:{columns:S.cols,tiles:S.tiles.map(t=>({name:t.name||'',w:t.w,h:t.h,map:toRows(t.grid,t.w,t.h)}))},scene:{w:S.scene.w,h:S.scene.h,cells:S.scene.cells.map(id=>idx.get(id)||0),terrain:S.scene.terr,deco:S.scene.deco.map(id=>idx.get(id)||0),stamps:S.scene.stamps.map(st=>({name:st.name,w:st.w,h:st.h,cells:st.cells.map(id=>idx.get(id)||0),deco:st.deco.map(id=>idx.get(id)||0)}))},terrains:S.terrains.map(tr=>({name:tr.name,kind:tr.kind,color:tr.color,tiles:Object.fromEntries(Object.entries(tr.map).map(([k,id])=>[k,(idx.get(id)||0)-1]).filter(([,v])=>v>=0))})),ui:{active:S.active,tool:S.tool,zoom:S.zoom,showGrid:S.showGrid,showSym:S.showSym,preview:S.pm,seam:S.seam,name:S.name,sceneGrid:S.sceneGrid,mirror:S.mirror,rectFill:S.rectFill,known:S.known,onion:S.onion,sync:S.sync,tab:S.tab,rtab:S.rtab,autoZoom:S.autoZoom!==false}}}
 function palIn(arr){const seen=new Set();return(arr||[]).map(p=>({s:chars(String(p.symbol??p.s??''))[0],hex:normHex(p.hex)||'#FF00FF',name:p.name||''})).filter(p=>p.s&&p.s!=='.'&&!seen.has(p.s)&&seen.add(p.s))}
 function load(o){
   if(!o||!Array.isArray(o.map))throw new Error('formato');
@@ -740,8 +945,8 @@ function load(o){
   S.nextId=1;S.cols=o.tileset?.columns|0||4;S.tiles=(o.tileset?.tiles||[]).map(t=>({id:S.nextId++,name:t.name||'',w:t.w|0||S.w,h:t.h|0||S.h,grid:fromRows(t.map||[],t.w|0||S.w,t.h|0||S.h)}));S.sel=S.tiles.length?0:-1;
   S.anims=(o.animations||[]).map(a=>({ids:(a.tiles||[]).map(v=>S.tiles[v|0]?.id).filter(Boolean),ms:Math.max(16,a.ms|0||166)})).filter(a=>a.ids.length>1);
   S.terrains=(o.terrains||[]).map(tr=>({name:String(tr.name||'Terreno'),kind:tr.kind==='set'?'set':tr.kind==='16'?'16':'47',color:normHex(tr.color)||'#5B8C3E',map:Object.fromEntries(Object.entries(tr.tiles||{}).map(([k,v])=>[k,S.tiles[v|0]?.id]).filter(([,id])=>id))}));
-  const sc0=o.scene||{};S.scene={w:sc0.w|0||12,h:sc0.h|0||6,cells:(sc0.cells||[]).map(v=>S.tiles[(v|0)-1]?.id||0),terr:Array.isArray(sc0.terrain)?sc0.terrain.map(v=>v|0):undefined};sceneFix();S.sceneGrid=o.ui?.sceneGrid!==false;
-  const u=o.ui||{};S.active=u.active??S.pal[0]?.s??'.';S.tool=u.tool||'pen';S.zoom=u.zoom||24;S.showGrid=u.showGrid!==false;S.showSym=u.showSym!==false;S.pm=u.preview==='1x3'?'1x3':'3x3';S.seam=!!u.seam;S.name=u.name||S.name;S.mirror={h:!!u.mirror?.h,v:!!u.mirror?.v};S.rectFill=!!u.rectFill;S.known=KNOWN[u.known]?u.known:'pico8';S.onion=!!u.onion;S.sync=u.sync!==false;S.tab=u.tab||'tile';S.rtab=u.rtab||'tray';S.autoZoom=u.autoZoom!==false;
+  const sc0=o.scene||{};const tid=v=>S.tiles[(v|0)-1]?.id||0;S.scene={w:sc0.w|0||12,h:sc0.h|0||6,cells:(sc0.cells||[]).map(tid),terr:Array.isArray(sc0.terrain)?sc0.terrain.map(v=>v|0):undefined,deco:Array.isArray(sc0.deco)?sc0.deco.map(tid):undefined,stamps:(sc0.stamps||[]).map(st=>({name:String(st.name||''),w:st.w|0||1,h:st.h|0||1,cells:(st.cells||[]).map(tid),deco:(st.deco||[]).map(tid)}))};sceneFix();S.sceneGrid=o.ui?.sceneGrid!==false;
+  const u=o.ui||{};S.active=u.active??S.pal[0]?.s??'.';S.tool=u.tool==='paste'?'sel':(u.tool||'pen');S.zoom=u.zoom||24;S.showGrid=u.showGrid!==false;S.showSym=u.showSym!==false;S.pm=u.preview==='1x3'?'1x3':'3x3';S.seam=!!u.seam;S.name=u.name||S.name;S.mirror={h:!!u.mirror?.h,v:!!u.mirror?.v};S.rectFill=!!u.rectFill;S.known=KNOWN[u.known]?u.known:'pico8';S.onion=!!u.onion;S.sync=u.sync!==false;S.tab=u.tab||'tile';S.rtab=u.rtab||'tray';S.autoZoom=u.autoZoom!==false;
   $('txt').value=S.text=typeof o.text==='string'?o.text:'';
 }
 $('eJson').onclick=()=>save(`${fname()}.json`,new Blob([JSON.stringify(serialize(),null,2)],{type:'application/json'}));
@@ -756,6 +961,167 @@ $('bOpen').onclick=async()=>{
   }catch(e){toast('No se pudo abrir: '+e)}
 };
 $('fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;openProject(await f.text(),f.name)};
+/* ---------- generar y revisar: recetas, packs de biomas, sombreado y revisor ---------- */
+// Colores de cada material, de oscuro a claro. Cada bioma cambia los que necesita.
+const MAT={
+  grass:['#2E4F27','#5B8C3E','#7FAE4A','#A3C95B'],dirt:['#1E1816','#3A2E28','#5A4636','#7A5C44'],
+  stone:['#3A3836','#5A5652','#7A746E','#A39D94'],mortar:['#1E1C1B','#2C2926','#3A3632','#4A4540'],
+  brick:['#5A2418','#8A3A24','#B5553A','#D9805A'],water:['#1B3A5C','#25588A','#3C80B8','#8CC6E8'],
+  sand:['#8A6E45','#B8955E','#D8B878','#F0DCA0'],wood:['#3B2516','#5E3B22','#86562F','#AE7A46'],
+  snow:['#8FA9C4','#CFE0F0','#E6F0FA','#FFFFFF'],lava:['#5A1408','#B8300C','#F07018','#FFD040'],
+  flower:['#E85A8C','#F4D35E','#F4D35E','#FFFFFF']
+};
+const BIOMES={
+  recipe:{name:'Colores de la receta',m:{}},
+  forest:{name:'Bosque',m:{}},
+  snow:{name:'Nieve',m:{grass:['#5E7A8C','#8FA9C4','#CFE0F0','#F4F8FF'],dirt:['#22252E','#4B4F5C','#6B6F7C','#8A8F99'],stone:['#2E3440','#4C566A','#6F7C91','#A3B1C6'],water:['#2A4A6A','#4A7AA0','#8CB8D8','#DDF0FF'],wood:['#2A2420','#4A3E36','#6E5E52','#8E7E70'],brick:['#3A3F4A','#5A6070','#7E8696','#A8B0BE'],flower:['#9FD8F0','#FFFFFF','#FFFFFF','#FFFFFF']}},
+  desert:{name:'Desierto',m:{grass:['#6E6A2A','#9A8F3C','#C2B15A','#E0D08A'],dirt:['#5A3420','#8A5530','#B87A44','#D9A066'],stone:['#6E4A30','#9C6B45','#C79362','#E8C08A'],water:['#1E6E78','#2E9AA0','#5CC4C0','#B0EAE0'],brick:['#7A4A2A','#A86A3E','#CF915A','#EBBA84'],flower:['#E8504A','#F4D35E','#FFFFFF','#FFFFFF']}},
+  cave:{name:'Cueva de cristal',m:{grass:['#1F5D66','#3FB5B0','#6ADCD0','#8FF0E4'],dirt:['#15111F','#2F2840','#433A58','#5D5670'],stone:['#2A2438','#433A58','#5D5670','#7E7694'],water:['#102A3A','#1E4A60','#3A7A90','#7AC4D0'],brick:['#2A2438','#3E3550','#57506E','#756E8C'],wood:['#2A2030','#40324A','#5A4A64','#76647E'],flower:['#C08CFF','#8FF0E4','#FFFFFF','#FFFFFF']}},
+  volcano:{name:'Volcán',m:{grass:['#2A2626','#3E3838','#5A5050','#7A6E6A'],dirt:['#140E0C','#2A1E1A','#40302A','#5A443A'],stone:['#1A1818','#2E2A2A','#464040','#625A58'],brick:['#2A1410','#4A2218','#6E3420','#94502E'],water:['#5A1408','#B8300C','#F07018','#FFD040'],flower:['#F07018','#FFD040','#FFFFFF','#FFFFFF']}},
+  swamp:{name:'Pantano',m:{grass:['#2A3A1E','#3E5228','#5C6E34','#7E8A48'],dirt:['#1A1610','#2E2618','#463A24','#5E4E32'],water:['#1E2E22','#2E4632','#466048','#6E8A60'],stone:['#2A2E28','#40463C','#5A6054','#787E70'],wood:['#2A2014','#40301E','#5A442A','#76603E'],flower:['#C8D86A','#F4F0B0','#FFFFFF','#FFFFFF']}}
+};
+const RECIPES={grass:'Pasto',groundtop:'Suelo con pasto',dirt:'Tierra',stone:'Piedra',brick:'Ladrillo',water:'Agua',sand:'Arena',wood:'Madera',snow:'Nieve',lava:'Lava'};
+const ramp=(bio,k)=>(BIOMES[bio]?.m[k])||MAT[k];
+function rng(seed){let s=(seed>>>0)||1;return()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296}
+// Ruido suave que se repite: el tile encaja consigo mismo en las 4 direcciones.
+function pnoise(W,H,cell,seed){
+  const gx=Math.max(1,Math.round(W/cell)),gy=Math.max(1,Math.round(H/cell)),r=rng(seed),lat=Array.from({length:gx*gy},r),out=new Float32Array(W*H);
+  const sm=t=>t*t*(3-2*t);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const fx=x/W*gx,fy=y/H*gy,x0=Math.floor(fx),y0=Math.floor(fy),tx=sm(fx-x0),ty=sm(fy-y0);
+    const g=(i,j)=>lat[((j%gy+gy)%gy)*gx+((i%gx+gx)%gx)];
+    const a=g(x0,y0)+(g(x0+1,y0)-g(x0,y0))*tx,b=g(x0,y0+1)+(g(x0+1,y0+1)-g(x0,y0+1))*tx;out[y*W+x]=a+(b-a)*ty}
+  return out;
+}
+function fbm(W,H,seed,base=4){const a=pnoise(W,H,Math.max(2,W/base),seed),b=pnoise(W,H,Math.max(2,W/base/2),seed+7),c=pnoise(W,H,Math.max(2,W/base/4),seed+13),o=new Float32Array(W*H);for(let i=0;i<o.length;i++)o[i]=a[i]*.55+b[i]*.3+c[i]*.15;return o}
+const lv=(v,th)=>{let i=0;while(i<th.length&&v>th[i])i++;return i};
+const wrapD=(a,b,n)=>{const d=Math.abs(a-b);return Math.min(d,n-d)};
+// Celdas de Voronoi que se repiten (piedras, costras de lava).
+function voronoi(W,H,n,seed){
+  const r=rng(seed),pts=Array.from({length:n},()=>[r()*W,r()*H]),cell=new Int16Array(W*H),edge=new Float32Array(W*H),dx=new Float32Array(W*H),dy=new Float32Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let b1=1e9,b2=1e9,bi=0;pts.forEach((p,i)=>{const d=Math.hypot(wrapD(x+.5,p[0],W),wrapD(y+.5,p[1],H));if(d<b1){b2=b1;b1=d;bi=i}else if(d<b2)b2=d});
+    const k=y*W+x;cell[k]=bi;edge[k]=b2-b1;let ddx=x+.5-pts[bi][0],ddy=y+.5-pts[bi][1];if(Math.abs(ddx)>W/2)ddx-=Math.sign(ddx)*W;if(Math.abs(ddy)>H/2)ddy-=Math.sign(ddy)*H;dx[k]=ddx;dy[k]=ddy}
+  return{cell,edge,dx,dy};
+}
+// Cada receta devuelve un color hex por píxel (o null para transparente).
+function recipe(kind,W,H,bio,seed){
+  const R=rng(seed*7+3),out=new Array(W*H).fill(null),at=(x,y)=>((y%H+H)%H)*W+((x%W+W)%W);
+  const G=ramp(bio,'grass'),D=ramp(bio,'dirt'),St=ramp(bio,'stone'),Mo=ramp(bio,'mortar'),Br=ramp(bio,'brick'),Wa=ramp(bio,'water'),Sa=ramp(bio,'sand'),Wo=ramp(bio,'wood'),Sn=ramp(bio,'snow'),La=ramp(bio,'lava'),Fl=ramp(bio,'flower');
+  if(kind==='grass'){const n=fbm(W,H,seed);for(let i=0;i<W*H;i++)out[i]=G[1+lv(n[i],[.42,.6])];
+    for(let x=0;x<W;x++)if(R()<.45){const y0=Math.floor(R()*H),len=2+Math.floor(R()*2);for(let k=0;k<len;k++)out[at(x,y0-k)]=G[k===len-1?3:2];out[at(x,y0+1)]=G[0]}
+    if(W>=12&&bio!=='volcano'){const nf=Math.max(1,Math.round(W*H/180));for(let f=0;f<nf;f++){const x=Math.floor(R()*W),y=Math.floor(R()*H);out[at(x,y)]=Fl[1];[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>out[at(x+a,y+b)]=Fl[0])}}}
+  else if(kind==='dirt'||kind==='groundtop'){const n=fbm(W,H,seed);for(let i=0;i<W*H;i++)out[i]=D[lv(n[i],[.36,.52,.68])];
+    const np=Math.max(1,Math.round(W*H/70));for(let p=0;p<np;p++){const x=Math.floor(R()*W),y=Math.floor(R()*H);out[at(x,y)]=St[3];out[at(x+1,y)]=St[2];out[at(x,y+1)]=D[0];out[at(x+1,y+1)]=D[0]}
+    if(kind==='groundtop'){const g=Math.max(2,Math.round(H*.28)),wv=pnoise(W,1,Math.max(2,W/4),seed+5);
+      for(let x=0;x<W;x++){const gh=g+Math.round((wv[x]-.5)*Math.max(2,H*.16));
+        for(let y=0;y<H;y++){if(y<gh-1)out[at(x,y)]=G[y===0?3:(y===1?2:1)];else if(y===gh-1)out[at(x,y)]=G[0];else if(y===gh)out[at(x,y)]=D[0]}
+        if(R()<.55)out[at(x,0)]=null;else if(R()<.4)out[at(x,0)]=G[3]}}}
+  else if(kind==='stone'||kind==='lava'){const v=voronoi(W,H,Math.max(3,Math.round(W*H/40)),seed),n=fbm(W,H,seed+2,2);
+    for(let i=0;i<W*H;i++){const e=v.edge[i];
+      if(kind==='stone'){if(e<1.15){out[i]=Mo[1];continue}const s=-(v.dx[i]+v.dy[i])/Math.max(2,W/5)+(n[i]-.5)*.8+(v.cell[i]%3-1)*.25;out[i]=St[Math.max(0,Math.min(3,1+lv(s,[-.5,.35,1.1])))]}
+      else{if(e<1.0)out[i]=La[3];else if(e<1.8)out[i]=La[2];else out[i]=n[i]>.55?D[1]:D[0]}}}
+  else if(kind==='brick'){const bh=Math.max(3,Math.round(H/4)),rows=Math.max(1,Math.round(H/bh)),bw=Math.max(4,Math.round(W/2)),cols=Math.max(1,Math.round(W/bw));
+    const tone=Array.from({length:rows*cols*2},()=>R());
+    for(let y=0;y<H;y++){const r=Math.floor(y*rows/H),y0=Math.floor(r*H/rows),y1=Math.floor((r+1)*H/rows)-1,off=(r%2)?Math.floor(W/cols/2):0;
+      for(let x=0;x<W;x++){const xx=(x+off)%W,c=Math.floor(xx*cols/W),x0=Math.floor(c*W/cols),i=at(x,y);
+        if(y===y1||xx===x0){out[i]=Mo[1];continue}
+        const t=tone[r*cols+c];let k=t<.3?1:2;if(y===y0)k=Math.min(3,k+1);else if(y===y1-1)k=Math.max(0,k-1);if(R()<.06)k=Math.max(0,k-1);out[i]=Br[k]}}}
+  else if(kind==='water'){const n=fbm(W,H,seed,2);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=Math.sin(2*Math.PI*(x/W*2+y/H*1))*.35+Math.sin(2*Math.PI*(y/H*3))*.25+(n[at(x,y)]-.5);out[at(x,y)]=Wa[Math.max(0,Math.min(2,1+lv(v,[-.25,.35])-1))]}
+    const nh=Math.max(1,Math.round(W*H/50));for(let h=0;h<nh;h++){const x=Math.floor(R()*W),y=Math.floor(R()*H),len=2+Math.floor(R()*3);for(let k=0;k<len;k++)out[at(x+k,y)]=Wa[3];out[at(x+1,y+1)]=Wa[0]}}
+  else if(kind==='sand'){const n=fbm(W,H,seed,3);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const rip=Math.sin(2*Math.PI*(y/H*3+x/W));let k=1+lv(n[at(x,y)],[.42,.62]);if(rip>.85)k=Math.max(0,k-1);out[at(x,y)]=Sa[Math.min(3,k)]}
+    for(let s=0;s<Math.round(W*H/60);s++)out[at(Math.floor(R()*W),Math.floor(R()*H))]=Sa[3]}
+  else if(kind==='wood'){const ph=Math.max(4,Math.round(H/2)),rows=Math.max(1,Math.round(H/ph)),g=pnoise(W,H,Math.max(2,W/2),seed);
+    for(let y=0;y<H;y++){const r=Math.floor(y*rows/H),y0=Math.floor(r*H/rows),y1=Math.floor((r+1)*H/rows)-1,cut=(r%2)?Math.floor(W/2):0;
+      for(let x=0;x<W;x++){const i=at(x,y);if(y===y1){out[i]=Wo[0];continue}if(x===cut){out[i]=Wo[0];continue}
+        const grain=Math.sin((y-y0)*1.9+g[i]*6);let k=grain>.6?1:2;if(y===y0)k=3;out[i]=Wo[k]}
+      if(y===Math.floor((Math.floor(y*rows/H)*H/rows+Math.floor((Math.floor(y*rows/H)+1)*H/rows))/2)){out[at(cut+1,y)]=Mo[0];out[at(cut-2,y)]=Mo[0]}}}
+  else if(kind==='snow'){const n=fbm(W,H,seed,3);for(let i=0;i<W*H;i++)out[i]=Sn[1+lv(n[i],[.38,.62])];for(let s=0;s<Math.round(W*H/40);s++)out[at(Math.floor(R()*W),Math.floor(R()*H))]=Sn[3];for(let s=0;s<Math.round(W*H/90);s++){const x=Math.floor(R()*W),y=Math.floor(R()*H);out[at(x,y)]=Sn[0];out[at(x+1,y)]=Sn[0]}}
+  return out;
+}
+// Devuelve la letra de un color: reusa uno igual o muy parecido de la paleta, o lo agrega.
+function ensureColor(hex,name){
+  hex=normHex(hex);const same=S.pal.find(p=>normHex(p.hex)===hex);if(same)return same.s;
+  const near=S.pal.filter(p=>dist(p.hex,hex)<300).sort((a,b)=>dist(a.hex,hex)-dist(b.hex,hex))[0];if(near)return near.s;
+  const s=freeSym();if(!s)return S.pal.slice().sort((a,b)=>dist(a.hex,hex)-dist(b.hex,hex))[0]?.s||'.';
+  S.pal.push({s,hex,name:name||''});syncSyms();return s;
+}
+const MATNAME={grass:'Pasto',dirt:'Tierra',stone:'Piedra',mortar:'Junta',brick:'Ladrillo',water:'Agua',sand:'Arena',wood:'Madera',snow:'Nieve',lava:'Lava',flower:'Flor'};
+const TONE=['sombra','base','medio','luz'];
+function hexName(hex,bio){for(const k of Object.keys(MAT)){const r=ramp(bio,k),i=r.indexOf(hex);if(i>=0)return T(MATNAME[k])+' '+T(TONE[i])}return ''}
+function recipeGrid(kind,bio,seed,W=S.w,H=S.h){const px=recipe(kind,W,H,bio,seed);return px.map(h=>h?ensureColor(h,hexName(h,bio)):'.')}
+let recSeed=1;
+$('bRec').onclick=()=>{push();S.grid=recipeGrid($('recSel').value,$('recBio').value,recSeed);all();toast(T('Tile «⟨⟩» creado · 🎲 para otra versión').replace('⟨⟩',T(RECIPES[$('recSel').value])))};
+$('bRecSeed').onclick=()=>{recSeed=(recSeed*48271)%2147483647||1;$('bRec').click()};
+$('bBiome').onclick=()=>{
+  const bio=$('recBio').value==='recipe'?'forest':$('recBio').value,W=S.w,H=S.h;
+  if(S.tiles.length&&(S.tiles[0].w!==W||S.tiles[0].h!==H))return toast(T('La bandeja usa tiles de ⟨⟩×⟨⟩; el actual mide ⟨⟩×⟨⟩.').replace('⟨⟩',S.tiles[0].w).replace('⟨⟩',S.tiles[0].h).replace('⟨⟩',W).replace('⟨⟩',H));
+  push();const kinds=['groundtop','dirt','stone','brick',bio==='volcano'?'lava':'water',bio==='desert'?'sand':bio==='snow'?'snow':'wood','grass'];
+  kinds.forEach((k,j)=>S.tiles.push({id:S.nextId++,w:W,h:H,grid:recipeGrid(k,bio,recSeed+j),name:T(RECIPES[k])}));
+  S.grid=S.tiles[S.tiles.length-kinds.length].grid.slice();S.sel=S.tiles.length-kinds.length;setRTab('tray');all();
+  toast(T('Pack «⟨⟩»: ⟨⟩ tiles añadidos a la bandeja').replace('⟨⟩',T(BIOMES[bio].name)).replace('⟨⟩',kinds.length));
+};
+// --- sombreado: luz arriba a la izquierda, sombra abajo a la derecha
+function hsl(hex){let[r,g,b]=rgb(hex).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60}return[h,s,l]}
+function hslHex(h,s,l){const f=n=>{const k=(n+h/30)%12,a=s*Math.min(l,1-l);return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1))))};return'#'+[f(0),f(8),f(4)].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase()}
+const hueD=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d)};
+// Tono vecino de la paleta, más claro (dir=1) o más oscuro (dir=-1); si no hay, lo crea.
+function shadeOf(sym,dir){
+  const p=S.pal.find(q=>q.s===sym);if(!p)return sym;const[h,s,l]=hsl(p.hex);
+  const c=S.pal.filter(q=>q.s!==sym).map(q=>{const[h2,s2,l2]=hsl(q.hex);return{q,dl:(l2-l)*dir,dh:(s<.12||s2<.12)?0:hueD(h,h2)}}).filter(o=>o.dl>.04&&o.dl<.32&&o.dh<40).sort((a,b)=>(a.dh/40+Math.abs(a.dl-.12)*3)-(b.dh/40+Math.abs(b.dl-.12)*3))[0];
+  if(c)return c.q.s;
+  const nl=Math.max(.04,Math.min(.96,l+dir*.13));return ensureColor(hslHex(dir>0?(h+(h>60&&h<240?-6:6)+360)%360:h,Math.min(1,s*(dir>0?.95:1.08)),nl),(p.name||sym)+' '+(dir>0?T('luz'):T('sombra')));
+}
+$('bShade').onclick=()=>{
+  const W=S.w,H=S.h,g=S.grid,op=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&g[y*W+x]!=='.';push();const out=g.slice();let n=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=g[y*W+x];if(c==='.')continue;
+    const lit=!op(x,y-1)&&y>0||!op(x-1,y)&&x>0,dark=!op(x,y+1)&&y<H-1||!op(x+1,y)&&x<W-1;
+    if(lit&&!dark){out[y*W+x]=shadeOf(c,1);n++}else if(dark&&!lit){out[y*W+x]=shadeOf(c,-1);n++}}
+  if(!n){undo.pop();return toast(T('No hay bordes que sombrear: el sombreado actúa donde el dibujo toca lo transparente.'))}
+  S.grid=out;all();toast(T('Sombreado: ⟨⟩ píxeles con luz o sombra').replace('⟨⟩',n));
+};
+$('bOutline').onclick=()=>{
+  const W=S.w,H=S.h,g=S.grid,dark=S.pal.slice().sort((a,b)=>lum(a.hex)-lum(b.hex))[0];if(!dark)return;
+  push();const out=g.slice();let n=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(g[y*W+x]!=='.')continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const xx=x+a,yy=y+b;return xx>=0&&yy>=0&&xx<W&&yy<H&&g[yy*W+xx]!=='.'&&g[yy*W+xx]!==dark.s})){out[y*W+x]=dark.s;n++}}
+  if(!n){undo.pop();return toast(T('No hay espacio transparente alrededor del dibujo para el contorno.'))}
+  S.grid=out;all();toast(T('Contorno con «⟨⟩»: ⟨⟩ píxeles').replace('⟨⟩',dark.s).replace('⟨⟩',n));
+};
+// --- revisor
+function checkTile(){
+  const W=S.w,H=S.h,g=S.grid,pal=new Map(S.pal.map(p=>[p.s,p])),F=[];
+  const used=[...new Set(g.filter(c=>c!=='.'))];
+  if(!used.length)return[{k:'warn',t:T('El tile está vacío.')}];
+  const unk=used.filter(c=>!pal.has(c));if(unk.length)F.push({k:'err',t:T('Letras sin color en la paleta: ⟨⟩. Añádelas en la columna izquierda.').replace('⟨⟩',unk.join(' '))});
+  const opaque=g.filter(c=>c!=='.').length;
+  const diffs=(a,b)=>{let d=0;for(let i=0;i<a.length;i++){const x=pal.get(a[i]),y=pal.get(b[i]);if(a[i]===b[i])continue;if(!x||!y||dist(x.hex,y.hex)>2500)d++}return d};
+  if(opaque===W*H){
+    const L=[],R=[],Tp=[],B=[];for(let y=0;y<H;y++){L.push(g[y*W]);R.push(g[y*W+W-1])}for(let x=0;x<W;x++){Tp.push(g[x]);B.push(g[(H-1)*W+x])}
+    const dh=diffs(L,R),dv=diffs(Tp,B);
+    if(dh>H*.6)F.push({k:'warn',t:T('Los bordes izquierdo y derecho son muy distintos (⟨⟩ de ⟨⟩ píxeles): al repetirlo en horizontal se notará el corte. Prueba «½ Centro».').replace('⟨⟩',dh).replace('⟨⟩',H)});
+    if(dv>W*.6)F.push({k:'warn',t:T('Los bordes de arriba y abajo son muy distintos (⟨⟩ de ⟨⟩ píxeles): al repetirlo en vertical se notará el corte.').replace('⟨⟩',dv).replace('⟨⟩',W)});
+  }
+  let iso=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=g[y*W+x];if(c==='.')continue;let same=0,nb=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;nb++;if(g[yy*W+xx]===c)same++}if(nb>=5&&!same)iso++}
+  if(iso>Math.max(2,W*H/40))F.push({k:'warn',t:T('Hay ⟨⟩ píxeles sueltos (sin vecinos del mismo color): el tile puede verse con ruido.').replace('⟨⟩',iso),fix:'iso'});
+  const up=used.map(c=>pal.get(c)).filter(Boolean);
+  for(let i=0;i<up.length;i++)for(let j=i+1;j<up.length;j++)if(dist(up[i].hex,up[j].hex)<180)F.push({k:'info',t:T('«⟨⟩» y «⟨⟩» casi no se distinguen (⟨⟩ y ⟨⟩). Podrías usar solo uno.').replace('⟨⟩',up[i].s).replace('⟨⟩',up[j].s).replace('⟨⟩',up[i].hex).replace('⟨⟩',up[j].hex)});
+  if(up.length>1){const ls=up.map(p=>lum(p.hex)),rg=Math.max(...ls)-Math.min(...ls);if(rg<45)F.push({k:'info',t:T('Poco contraste: los colores usados tienen un brillo muy parecido. Prueba «☀ Sombrear».')})}
+  if(used.length>Math.max(8,Math.round(Math.sqrt(W*H)/1.4)))F.push({k:'info',t:T('Usa ⟨⟩ colores: en pixel art suele verse mejor con menos.').replace('⟨⟩',used.length)});
+  if(!F.length)F.push({k:'ok',t:T('Todo bien: no encontré problemas.')});
+  return F;
+}
+function fixIsolated(){const W=S.w,H=S.h,g=S.grid,out=g.slice();let n=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=g[y*W+x];if(c==='.')continue;const cnt=new Map();let same=0,nb=0;
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const xx=x+a,yy=y+b;if(xx<0||yy<0||xx>=W||yy>=H)continue;nb++;const d=g[yy*W+xx];if(d===c)same++;else if(d!=='.')cnt.set(d,(cnt.get(d)||0)+1)}
+    if(nb>=5&&!same&&cnt.size){out[y*W+x]=[...cnt].sort((a,b)=>b[1]-a[1])[0][0];n++}}
+  return{out,n}}
+function showCheck(){
+  const F=checkTile(),ul=$('chkList');ul.innerHTML='';const ic={err:'⛔',warn:'⚠️',info:'💡',ok:'✅'};
+  F.forEach(f=>{const li=document.createElement('li');li.textContent=ic[f.k]+' '+f.t;if(f.fix==='iso'){const b=document.createElement('button');b.textContent=T('Limpiar sueltos');b.style.marginLeft='8px';b.onclick=()=>{const r=fixIsolated();push();S.grid=r.out;all();toast(T('⟨⟩ píxeles sueltos limpiados').replace('⟨⟩',r.n));showCheck()};li.append(b)}ul.append(li)});
+  $('chkDlg').classList.add('v');
+}
+$('bCheck').onclick=showCheck;$('bChkX').onclick=()=>$('chkDlg').classList.remove('v');
+$('chkDlg').addEventListener('click',e=>{if(e.target.id==='chkDlg')$('chkDlg').classList.remove('v')});
+
 /* ---------- pegar un proyecto JSON o un mapa de texto ---------- */
 // Quita los bloques ``` que suelen agregar las IA y el texto que rodea al JSON.
 function cleanPaste(s){
@@ -927,7 +1293,7 @@ $('bAIX').onclick=closeAI;$('aiDlg').addEventListener('click',e=>{if(e.target.id
 $('bAICopy').onclick=()=>copy($('aiOut').value,T('Pedido para la IA'));
 $('bAIPaste').onclick=()=>{closeAI();openPaste()};
 document.addEventListener('dragover',e=>e.preventDefault());
-document.addEventListener('drop',async e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(/\.json$/i.test(f.name)){try{push();load(JSON.parse(await f.text()));uiSync();all();toast('Proyecto cargado')}catch(err){toast('Ese JSON no es un proyecto válido')}}else if(/\.(txt|md)$/i.test(f.name)){$('txt').value=await f.text();applyText()}});
+document.addEventListener('drop',async e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(/\.json$/i.test(f.name)){try{push();load(JSON.parse(await f.text()));uiSync();all();toast('Proyecto cargado')}catch(err){toast('Ese JSON no es un proyecto válido')}}else if(/\.(txt|md)$/i.test(f.name)){$('txt').value=await f.text();applyText()}else if(/\.(png|gif|webp|bmp|jpe?g)$/i.test(f.name)){openImport(f)}});
 
 /* ---------- menú contextual ----------
    El clic derecho no abre el menú del navegador (Recargar, Inspeccionar…), salvo en los
@@ -940,15 +1306,24 @@ document.addEventListener('contextmenu',e=>{
 
 /* ---------- teclado ---------- */
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){$('help').classList.remove('v');$('about').classList.remove('v');closePaste();closeAI()}
+  if(e.key==='Escape'){$('help').classList.remove('v');$('about').classList.remove('v');closePaste();closeAI();$('chkDlg').classList.remove('v');closeImp()}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='o'){e.preventDefault();$('bOpen').click();return}
   if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='v'){e.preventDefault();openPaste();return}
   const tg=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg))return;
   const k=e.key.toLowerCase();
+  if(e.key==='Escape'&&S.tool==='paste'){setTool('sel');return}
+  if(e.key==='Escape'&&sel){sel=null;selBar();draw();return}
+  if(S.tool==='sel'||S.tool==='paste'){
+    if((e.ctrlKey||e.metaKey)&&k==='c'&&sel){e.preventDefault();selCopy(false);return}
+    if((e.ctrlKey||e.metaKey)&&k==='x'&&sel){e.preventDefault();selCopy(true);return}
+    if((e.ctrlKey||e.metaKey)&&k==='v'&&!e.shiftKey&&clip){e.preventDefault();startPaste();return}
+    if((e.ctrlKey||e.metaKey)&&k==='a'){e.preventDefault();sel={x0:0,y0:0,x1:S.w-1,y1:S.h-1};selBar();draw();return}
+    if((e.key==='Delete'||e.key==='Backspace')&&sel){e.preventDefault();selDelete();return}
+  }
   if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
   if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();doRedo();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
-  if(k==='b')setTool('pen');else if(k==='e')setTool('eraser');else if(k==='g')setTool('fill');else if(k==='i')setTool('pick');else if(k==='l')setTool('line');else if(k==='r')setTool('rect');else if(k==='m')$('bMirH').click();else if(k==='n')$('bMirV').click();
+  if(k==='s')setTool('sel');else if(k==='b')setTool('pen');else if(k==='e')setTool('eraser');else if(k==='g')setTool('fill');else if(k==='i')setTool('pick');else if(k==='l')setTool('line');else if(k==='r')setTool('rect');else if(k==='m')$('bMirH').click();else if(k==='n')$('bMirV').click();
   else if(k==='+'||k==='=')setZoom(S.zoom+2);else if(k==='-')setZoom(S.zoom-2);
   else if(k==='0'){setActive('.');setTool('eraser')}
   else if(k===','&&S.frames.length>1)useFrame(S.fi-1);else if(k==='.'&&S.frames.length>1)useFrame(S.fi+1);
@@ -986,6 +1361,34 @@ $('bNew').onclick=()=>{push();resetState();S.sets=[{name:T('Bosque Oscuro'),pal:
 
 /* ---------- acerca de, versión y enlaces ---------- */
 const APP_VERSION='0.2.0';
+
+/* ---------- actualizaciones automáticas (solo en la app instalada) ---------- */
+// Busca latest.json del último release. Solo funciona si la versión instalada
+// trae la clave pública del actualizador (ver README → Actualizaciones automáticas).
+async function checkUpdates(manual){
+  if(!TAURI?.updater){if(manual)toast(T('Las actualizaciones automáticas solo funcionan en la app instalada.'));return}
+  let on=false;try{on=await TAURI.core.invoke('updates_enabled')}catch(e){}
+  if(!on){if(manual)toast(T('Esta versión todavía no trae las actualizaciones automáticas activadas.'));return}
+  try{try{localStorage.setItem('text-to-tile-upd',String(Date.now()))}catch(e){}
+    const u=await TAURI.updater.check();
+    if(!u){if(manual)toast(T('Ya tienes la última versión (⟨⟩).').replace('⟨⟩',APP_VERSION));return}
+    showUpdate(u);
+  }catch(e){if(manual)toast(T('No pude buscar actualizaciones:')+' '+String(e?.message||e))}
+}
+function showUpdate(u){
+  const b=$('upd');$('updTxt').textContent=T('Hay una versión nueva: ⟨⟩ (tienes la ⟨⟩).').replace('⟨⟩',u.version).replace('⟨⟩',APP_VERSION);b.hidden=false;
+  $('bUpdLater').onclick=()=>{b.hidden=true};
+  $('bUpdGo').onclick=async()=>{
+    $('bUpdGo').disabled=$('bUpdLater').disabled=true;let total=0,got=0;persist();
+    try{await u.downloadAndInstall(ev=>{if(ev.event==='Started')total=ev.data.contentLength||0;else if(ev.event==='Progress'){got+=ev.data.chunkLength;$('updTxt').textContent=T('Descargando… ⟨⟩%').replace('⟨⟩',total?Math.round(got*100/total):'…')}else if(ev.event==='Finished')$('updTxt').textContent=T('Instalando…')});
+      await TAURI.process.relaunch();
+    }catch(e){$('updTxt').textContent=T('No se pudo actualizar:')+' '+String(e?.message||e);$('bUpdGo').disabled=$('bUpdLater').disabled=false}
+  };
+}
+$('bUpd').onclick=()=>checkUpdates(true);
+$('bUpd').hidden=!TAURI;
+// una vez al día, al abrir la app
+setTimeout(()=>{let last=0;try{last=+localStorage.getItem('text-to-tile-upd')||0}catch(e){}if(Date.now()-last>864e5)checkUpdates(false)},4000);
 function setVer(v){$('appVer').textContent='v'+v;$('aboutVer').textContent=v}
 setVer(APP_VERSION);
 $('atName').value=T($('atName').value);TAURI?.app?.getVersion?.().then(setVer).catch(()=>{});

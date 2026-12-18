@@ -45,14 +45,23 @@ The app is in **Spanish and English**: switch languages from the selector in the
 - **Live text and canvas:** what you type gets painted and what you paint gets written.
 - **Palettes with letters:** several palettes for the same drawing (forest, snow, cave…) and known palettes such as PICO-8, Sweetie 16 and Endesga 32.
 - **Drawing tools:** pencil, eraser, fill, eyedropper, line, rectangle, mirror, wrap-around shift and flip.
+- **Select, copy and paste** canvas areas (also between tiles), with <kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd>/<kbd>V</kbd> and <kbd>Del</kbd>.
+- **Linked text and canvas:** hovering a pixel highlights its letter in the text, and moving the cursor in the text marks its pixel.
+- **Tablet:** paint with your finger or pen; two fingers zoom and move around the canvas. Buttons get bigger on touch screens.
 - **Tiled preview** in 3×3 and 1×3 to check that the edges fit.
 - **Tileset tray:** build the tile sheet with no margins, in as many columns as you want.
 - **Terrain set:** from a single grass-topped ground tile, the 16 pieces to build levels are created (3×3 block, pillar, platform and single block).
 - **Scene view with terrain brush:** paint the level like squares on a grid and each cell picks its own piece: grass where there is air, edges, corners and interior. You can also place single tiles from the tray.
+- **Scene with layers, stamps and levels:** a front layer to decorate on top of the background (exported as a second layer in the `.tmx`), **▣ Make stamp** to save an area and repeat it, and **🎲 Generate level** to build a random platform level with your terrain set.
 - **Animation:** several frames per tile, onion skin and animated tiles.
 - **Random variants** so a long floor doesn't look repetitive.
+- **Recipes:** one click creates grass-topped ground, grass, dirt, stone, brick, water, sand, wood, snow or lava tiles that tile without seams, in the colors of 6 biomes (forest, snow, desert, crystal cave, volcano and swamp).
+- **Biome pack:** fills the tray with a full set of the biome (ground, dirt, stone, brick, water or lava, sand or wood and grass).
+- **☀ Shade and ◻ Outline:** add light at the top left, shadow at the bottom right and a dark border, with shades from your palette or new ones that match.
+- **🔍 Check:** warns if the edges do not match, about stray pixels, nearly identical colors, low contrast or letters with no color, and cleans up stray pixels with one click.
 - **Find and replace letters** in the current frame, in the animation or in the whole tray.
-- **Export:** actual-size or scaled PNG with no blur, tileset PNG and a **Flame / Tiled** package (`.tmx` + `.tsx` + PNG). The whole project is saved as `.json`.
+- **Export:** actual-size or scaled PNG with no blur, tileset PNG a **Flame / Tiled** package (`.tmx` + `.tsx` + PNG) and a **Godot 4 / LDtk** package (`TileSet` `.tres` + PNG). The whole project is saved as `.json`.
+- **Import PNG image:** turns a drawing into letters, as one tile or cut into tiles for the tray (skipping empty and repeated ones), with its exact colors or matched to your palette. You can also drag the image onto the window.
 - **Sample project** with 6 forest ground pieces and a getting started guide.
 
 ![Scene view with forest ground pieces](docs/img/screenshot-scene.png)
@@ -60,6 +69,10 @@ The app is in **Spanish and English**: switch languages from the selector in the
 ## Download
 
 **Windows:** direct download of the latest version's installer → **[Text-to-Tile-setup.exe](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)**
+
+**Without installing anything:** use the web version at **[salvamn.github.io/text-to-tile](https://salvamn.github.io/text-to-tile/)**. Your work is saved in that browser and files are downloaded to your Downloads folder.
+
+The installed app checks for new versions once a day and lets you know; you can also check in **About → Check for updates**.
 
 For other platforms or older versions, go to **[Releases](https://github.com/salvamn/text-to-tile/releases)**:
 
@@ -87,7 +100,9 @@ Text to Tile works offline. Your work is saved automatically on your computer; u
 
 | Engine | What to export |
 |---|---|
-| Godot, LDtk, Tiled | **Tileset PNG**, with cells the same size as your tile (for example 16×16). The number of each tile in the tray is its index. |
+| Godot 4 | **Godot 4 / LDtk package (.zip)**: copy the `tiles` folder into your project and load the `.tres` in a `TileMapLayer` node. |
+| LDtk | **Godot 4 / LDtk package (.zip)** or **Tileset PNG**: the README has the steps to add it as a tileset. |
+| Tiled and others | **Tileset PNG**, with cells the same size as your tile (for example 16×16). The number of each tile in the tray is its index. |
 | Flutter + Flame | **Flame/Tiled package (.zip)**: the PNG goes in `assets/images/`; the `.tmx` and `.tsx` in `assets/tiles/`. |
 
 ```dart
@@ -101,6 +116,7 @@ world.add(map);
 |---|---|
 | <kbd>B</kbd> <kbd>E</kbd> <kbd>G</kbd> <kbd>I</kbd> | Pencil, eraser, fill, eyedropper |
 | <kbd>L</kbd> <kbd>R</kbd> | Line, rectangle |
+| <kbd>S</kbd> | Select; then <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>A</kbd> and <kbd>Del</kbd> |
 | <kbd>M</kbd> <kbd>N</kbd> | Horizontal mirror, vertical mirror |
 | <kbd>1</kbd>–<kbd>9</kbd> / <kbd>0</kbd> | Pick color / transparent |
 | <kbd>[</kbd> <kbd>]</kbd> | Previous / next palette |
@@ -313,7 +329,7 @@ text-to-tile/
 ├─ assets/app-icon.png   Original icon (1024×1024)
 ├─ docs/img/             Screenshots and README images
 ├─ scripts/              generar-setup.ps1: builds the Windows setup on your PC
-└─ .github/workflows/    Installer builds on GitHub Actions
+└─ .github/workflows/    Installers, web version and releases (all manual)
 ```
 
 ### Releasing a version
@@ -324,6 +340,36 @@ text-to-tile/
 4. GitHub Actions builds the Windows, macOS and Linux installers and creates a **draft release** tagged `v<version>`. Review it and publish it from the Releases tab.
 
 Workflows **only run manually**. To try a Windows installer without publishing anything, use **Actions → “Compilar” → “Run workflow”** and pick the branch; the installer is left as an artifact of that run.
+
+### Web version (GitHub Pages)
+
+`.github/workflows/web.yml` publishes the `src/` folder to GitHub Pages. It is free on a public repository and **only runs by hand**.
+
+1. Once: **Settings → Pages → Source: GitHub Actions**.
+2. Every time you want to update the web: **Actions → “Publicar web” → Run workflow**.
+3. It lives at https://salvamn.github.io/text-to-tile/.
+
+### Automatic updates
+
+The app uses the Tauri updater: it looks for `latest.json` in the latest release, downloads the new installer, checks its signature and restarts. Turning it on needs a signing key, **only once**:
+
+1. Generate the key on your PC (it asks for a password; keep it):
+
+   ```powershell
+   npm run tauri signer generate -- -w "$HOME\.tauri\text-to-tile.key"
+   ```
+
+2. Copy the content of `text-to-tile.key.pub` into `src-tauri/tauri.conf.json`, in `plugins.updater.pubkey`.
+3. Save the private key and its password as repository secrets (**Settings → Secrets and variables → Actions**), or with GitHub CLI:
+
+   ```powershell
+   Get-Content "$HOME\.tauri\text-to-tile.key" -Raw | gh secret set TAURI_SIGNING_PRIVATE_KEY
+   gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+   ```
+
+4. From then on, “Publicar versión” signs the installers and uploads `latest.json`.
+
+**Do not lose the private key:** without it, installed copies can no longer update themselves. Only versions that already include the public key update, so the first version with the key has to be installed by hand. While `pubkey` is empty, the app does not check for updates and “Publicar versión” works as before. The `generar-setup.ps1` script signs nothing.
 
 ## Contributing
 

@@ -45,14 +45,23 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 - **Texto y lienzo en vivo:** lo que escribes se pinta y lo que pintas se escribe.
 - **Paletas con letras:** varias paletas para el mismo dibujo (bosque, nieve, cueva…) y paletas conocidas como PICO-8, Sweetie 16 y Endesga 32.
 - **Herramientas de dibujo:** lápiz, borrador, relleno, cuentagotas, línea, rectángulo, espejo, desplazar con vuelta y voltear.
+- **Seleccionar, copiar y pegar** zonas del lienzo (también entre tiles), con <kbd>S</kbd>, <kbd>Ctrl</kbd>+<kbd>C</kbd>/<kbd>X</kbd>/<kbd>V</kbd> y <kbd>Supr</kbd>.
+- **Texto y lienzo enlazados:** al pasar el ratón por un píxel se resalta su letra en el texto, y al mover el cursor en el texto se marca su píxel.
+- **Tablet:** pinta con el dedo o el lápiz; con dos dedos haces zoom y te mueves por el lienzo. Los botones se agrandan en pantallas táctiles.
 - **Vista previa en mosaico** 3×3 y 1×3 para comprobar que los bordes encajan.
 - **Bandeja de tileset:** arma la hoja de tiles sin márgenes, en las columnas que quieras.
 - **Set de terreno:** a partir de un solo tile de suelo con pasto se crean las 16 piezas para armar niveles (bloque 3×3, pilar, plataforma y bloque suelto).
 - **Vista de escena con pincel de terreno:** pintas el nivel como si fueran cuadritos y cada celda elige su pieza sola: pasto donde hay aire, bordes, esquinas e interior. También puedes colocar tiles sueltos de la bandeja.
+- **Escena con capas, sellos y niveles:** una capa de frente para decorar encima del fondo (se exporta como segunda capa en el `.tmx`), **▣ Crear sello** para guardar una zona y repetirla, y **🎲 Generar nivel** para armar un nivel de plataformas al azar con tu set de terreno.
 - **Animación:** varios cuadros por tile, papel cebolla y tiles animados.
 - **Variantes al azar** para que un suelo largo no se vea repetido.
+- **Recetas:** crea con un clic tiles de suelo con pasto, pasto, tierra, piedra, ladrillo, agua, arena, madera, nieve o lava, que se repiten sin cortes, con los colores de 6 biomas (bosque, nieve, desierto, cueva de cristal, volcán y pantano).
+- **Pack de bioma:** llena la bandeja con un set completo del bioma (suelo, tierra, piedra, ladrillo, agua o lava, arena o madera y pasto).
+- **☀ Sombrear y ◻ Contorno:** agregan luz arriba a la izquierda, sombra abajo a la derecha y un borde oscuro, con tonos de tu paleta o creados para combinar.
+- **🔍 Revisar:** avisa si los bordes no encajan, si hay píxeles sueltos, colores casi iguales, poco contraste o letras sin color, y limpia los píxeles sueltos con un clic.
 - **Buscar y reemplazar letras** en el cuadro, en la animación o en toda la bandeja.
-- **Exportación:** PNG a tamaño real o escalado sin desenfoque, tileset PNG y un paquete para **Flame / Tiled** (`.tmx` + `.tsx` + PNG). El proyecto completo se guarda en `.json`.
+- **Exportación:** PNG a tamaño real o escalado sin desenfoque, tileset PNG un paquete para **Flame / Tiled** (`.tmx` + `.tsx` + PNG) y un paquete para **Godot 4 / LDtk** (`TileSet` `.tres` + PNG). El proyecto completo se guarda en `.json`.
+- **Importar imagen PNG:** convierte un dibujo en letras, como un tile o cortado en tiles para la bandeja (salta los vacíos y repetidos), con sus colores exactos o ajustado a tu paleta. También puedes arrastrar la imagen a la ventana.
 - **Proyecto de ejemplo** con 6 piezas de suelo de bosque y una guía de primeros pasos.
 
 ![Vista de escena con piezas de suelo de bosque](docs/img/captura-escena.png)
@@ -60,6 +69,10 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 ## Descargar
 
 **Windows:** descarga directa del instalador de la última versión → **[Text-to-Tile-setup.exe](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)**
+
+**Sin instalar nada:** usa la versión web en **[salvamn.github.io/text-to-tile](https://salvamn.github.io/text-to-tile/)**. Tu trabajo se guarda en ese navegador y los archivos se descargan en tu carpeta de Descargas.
+
+La app instalada busca versiones nuevas una vez al día y te avisa; también puedes buscarlas en **Acerca de → Buscar actualizaciones**.
 
 Para otras plataformas o versiones anteriores, entra a **[Releases](https://github.com/salvamn/text-to-tile/releases)**:
 
@@ -87,7 +100,9 @@ Text to Tile funciona sin conexión a internet. Tu trabajo se guarda solo en el 
 
 | Motor | Qué exportar |
 |---|---|
-| Godot, LDtk, Tiled | **Tileset PNG**, con celdas del mismo tamaño que tu tile (por ejemplo 16×16). El número de cada tile en la bandeja es su índice. |
+| Godot 4 | **Paquete Godot 4 / LDtk (.zip)**: copia la carpeta `tiles` a tu proyecto y carga el `.tres` en un nodo `TileMapLayer`. |
+| LDtk | **Paquete Godot 4 / LDtk (.zip)** o **Tileset PNG**: el LEEME trae los pasos para agregarlo como tileset. |
+| Tiled y otros | **Tileset PNG**, con celdas del mismo tamaño que tu tile (por ejemplo 16×16). El número de cada tile en la bandeja es su índice. |
 | Flutter + Flame | **Paquete Flame/Tiled (.zip)**: el PNG va en `assets/images/`; el `.tmx` y el `.tsx`, en `assets/tiles/`. |
 
 ```dart
@@ -101,6 +116,7 @@ world.add(mapa);
 |---|---|
 | <kbd>B</kbd> <kbd>E</kbd> <kbd>G</kbd> <kbd>I</kbd> | Lápiz, borrador, relleno, cuentagotas |
 | <kbd>L</kbd> <kbd>R</kbd> | Línea, rectángulo |
+| <kbd>S</kbd> | Seleccionar; luego <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>A</kbd> y <kbd>Supr</kbd> |
 | <kbd>M</kbd> <kbd>N</kbd> | Espejo horizontal, espejo vertical |
 | <kbd>1</kbd>–<kbd>9</kbd> / <kbd>0</kbd> | Elegir color / transparente |
 | <kbd>[</kbd> <kbd>]</kbd> | Paleta anterior / siguiente |
@@ -313,7 +329,7 @@ text-to-tile/
 ├─ assets/app-icon.png   Ícono original (1024×1024)
 ├─ docs/img/             Capturas e imágenes del README
 ├─ scripts/              generar-setup.ps1: crea el setup de Windows en tu PC
-└─ .github/workflows/    Compilación de instaladores en GitHub Actions
+└─ .github/workflows/    Instaladores, versión web y releases (todo manual)
 ```
 
 ### Publicar una versión
@@ -324,6 +340,36 @@ text-to-tile/
 4. GitHub Actions compila los instaladores de Windows, macOS y Linux y crea un **borrador de release** con la etiqueta `v<versión>`. Revísalo y publícalo desde la pestaña Releases.
 
 Los workflows **solo se ejecutan a mano**. Para probar un instalador de Windows sin publicar nada, usa **Actions → «Compilar» → «Run workflow»** y elige la rama; el instalador queda como artefacto en esa ejecución.
+
+### Versión web (GitHub Pages)
+
+`.github/workflows/web.yml` publica la carpeta `src/` en GitHub Pages. Es gratis en un repositorio público y **solo se ejecuta a mano**.
+
+1. Una sola vez: **Settings → Pages → Source: GitHub Actions**.
+2. Cada vez que quieras actualizar la web: **Actions → «Publicar web» → Run workflow**.
+3. Queda en https://salvamn.github.io/text-to-tile/.
+
+### Actualizaciones automáticas
+
+La app usa el actualizador de Tauri: busca `latest.json` en el último release, descarga el instalador nuevo, revisa su firma y se reinicia. Para activarlo hace falta una clave de firma, **una sola vez**:
+
+1. Genera la clave en tu PC (te pedirá una contraseña; guárdala):
+
+   ```powershell
+   npm run tauri signer generate -- -w "$HOME\.tauri\text-to-tile.key"
+   ```
+
+2. Copia el contenido de `text-to-tile.key.pub` en `src-tauri/tauri.conf.json`, en `plugins.updater.pubkey`.
+3. Guarda la clave privada y su contraseña como secretos del repositorio (**Settings → Secrets and variables → Actions**), o con GitHub CLI:
+
+   ```powershell
+   Get-Content "$HOME\.tauri\text-to-tile.key" -Raw | gh secret set TAURI_SIGNING_PRIVATE_KEY
+   gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+   ```
+
+4. Desde entonces, «Publicar versión» firma los instaladores y sube `latest.json`.
+
+**No pierdas la clave privada:** sin ella, las copias instaladas ya no podrán actualizarse solas. Solo se actualizan las versiones que ya traen la clave pública, así que la primera versión con la clave hay que instalarla a mano. Mientras `pubkey` esté vacío, la app no busca actualizaciones y «Publicar versión» funciona igual que antes. El script `generar-setup.ps1` no firma nada.
 
 ## Contribuir
 
