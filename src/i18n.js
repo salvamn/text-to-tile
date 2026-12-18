@@ -260,6 +260,19 @@
     'El tile está vacío.': 'The tile is empty.', 'Todo bien: no encontré problemas.': 'All good: no problems found.',
     'Poco contraste: los colores usados tienen un brillo muy parecido. Prueba «☀ Sombrear».': 'Low contrast: the colors used have very similar brightness. Try “☀ Shade”.',
 
+    // Escena: capas, sellos y niveles
+    'Capa': 'Layer', 'Capa donde se pintan los tiles: el frente queda encima del fondo (árboles, rocas, decoración)': 'Layer where tiles are painted: the front goes on top of the background (trees, rocks, decoration)',
+    'Capa: fondo': 'Layer: background', 'Capa: frente': 'Layer: front',
+    '▣ Crear sello': '▣ Make stamp', 'Arrastra sobre la escena para guardar una zona como sello y repetirla': 'Drag over the scene to save an area as a stamp and repeat it',
+    'Borrar sello': 'Delete stamp', 'Sello borrado': 'Stamp deleted', 'Sello': 'Stamp',
+    '🎲 Generar nivel': '🎲 Generate level', 'Arma un nivel de plataformas al azar con tu set de terreno o con los tiles de la bandeja': 'Builds a random platform level with your terrain set or the tray tiles',
+    'Con «Capa: frente» pones decoración encima del fondo.': 'With “Layer: front” you place decoration on top of the background.',
+    'Arrastra sobre la escena para elegir la zona del sello': 'Drag over the scene to choose the stamp area',
+    'Sello: haz clic donde va la esquina de arriba a la izquierda': 'Stamp: click where the top left corner goes',
+    'Esa zona está vacía: elige una zona con tiles.': 'That area is empty: choose an area with tiles.',
+    'Primero crea un set en la pestaña Terreno o guarda tiles en la bandeja.': 'First create a set in the Terrain tab or save tiles to the tray.',
+    'Nivel generado con los tiles de la bandeja · crea un set en Terreno para que encajen los bordes': 'Level generated with the tray tiles · create a set in Terrain so the edges match',
+
     // Atajos
     'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',
     'cuentagotas': 'eyedropper', 'línea ·': 'line ·', 'rectángulo ·': 'rectangle ·', 'espejo horizontal / vertical': 'horizontal / vertical mirror',
@@ -335,6 +348,9 @@
   // --------------------------------------------- textos con números o nombres
   // «⟨⟩» marca lo que cambia; en inglés se escribe $1, $2… en el mismo orden.
   const PATTERNS = [
+    ['«⟨⟩» guardado (⟨⟩×⟨⟩): haz clic en la escena para pegarlo', '“$1” saved ($2×$3): click on the scene to paste it'],
+    ['Nivel generado con el terreno «⟨⟩» · 🎲 otra vez para otro', 'Level generated with the “$1” terrain · 🎲 again for another'],
+    ['Sello: ⟨⟩ (⟨⟩×⟨⟩)', 'Stamp: $1 ($2×$3)'], ['Sello ⟨⟩', 'Stamp $1'],
     ['Tile «⟨⟩» creado · 🎲 para otra versión', 'Tile “$1” created · 🎲 for another version'],
     ['Pack «⟨⟩»: ⟨⟩ tiles añadidos a la bandeja', '“$1” pack: $2 tiles added to the tray'],
     ['Sombreado: ⟨⟩ píxeles con luz o sombra', 'Shading: $1 pixels with light or shadow'],

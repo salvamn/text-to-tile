@@ -49,6 +49,7 @@ The app is in **Spanish and English**: switch languages from the selector in the
 - **Tileset tray:** build the tile sheet with no margins, in as many columns as you want.
 - **Terrain set:** from a single grass-topped ground tile, the 16 pieces to build levels are created (3×3 block, pillar, platform and single block).
 - **Scene view with terrain brush:** paint the level like squares on a grid and each cell picks its own piece: grass where there is air, edges, corners and interior. You can also place single tiles from the tray.
+- **Scene with layers, stamps and levels:** a front layer to decorate on top of the background (exported as a second layer in the `.tmx`), **▣ Make stamp** to save an area and repeat it, and **🎲 Generate level** to build a random platform level with your terrain set.
 - **Animation:** several frames per tile, onion skin and animated tiles.
 - **Random variants** so a long floor doesn't look repetitive.
 - **Recipes:** one click creates grass-topped ground, grass, dirt, stone, brick, water, sand, wood, snow or lava tiles that tile without seams, in the colors of 6 biomes (forest, snow, desert, crystal cave, volcano and swamp).

@@ -49,6 +49,7 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 - **Bandeja de tileset:** arma la hoja de tiles sin márgenes, en las columnas que quieras.
 - **Set de terreno:** a partir de un solo tile de suelo con pasto se crean las 16 piezas para armar niveles (bloque 3×3, pilar, plataforma y bloque suelto).
 - **Vista de escena con pincel de terreno:** pintas el nivel como si fueran cuadritos y cada celda elige su pieza sola: pasto donde hay aire, bordes, esquinas e interior. También puedes colocar tiles sueltos de la bandeja.
+- **Escena con capas, sellos y niveles:** una capa de frente para decorar encima del fondo (se exporta como segunda capa en el `.tmx`), **▣ Crear sello** para guardar una zona y repetirla, y **🎲 Generar nivel** para armar un nivel de plataformas al azar con tu set de terreno.
 - **Animación:** varios cuadros por tile, papel cebolla y tiles animados.
 - **Variantes al azar** para que un suelo largo no se vea repetido.
 - **Recetas:** crea con un clic tiles de suelo con pasto, pasto, tierra, piedra, ladrillo, agua, arena, madera, nieve o lava, que se repiten sin cortes, con los colores de 6 biomas (bosque, nieve, desierto, cueva de cristal, volcán y pantano).

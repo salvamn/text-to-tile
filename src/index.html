@@ -337,13 +337,17 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
       <span class="muted" style="font-size:12px">celdas</span>
       <button id="bScSize">Aplicar</button>
       <select id="scMode" aria-label="Pincel de la escena"></select>
+      <select id="scLayer" aria-label="Capa" title="Capa donde se pintan los tiles: el frente queda encima del fondo (árboles, rocas, decoración)"><option value="base">Capa: fondo</option><option value="deco">Capa: frente</option></select>
+      <button id="bScSel" title="Arrastra sobre la escena para guardar una zona como sello y repetirla">▣ Crear sello</button>
+      <button id="bScDelStamp" hidden>Borrar sello</button>
+      <button id="bScGen" title="Arma un nivel de plataformas al azar con tu set de terreno o con los tiles de la bandeja">🎲 Generar nivel</button>
       <button id="bScFloor" title="Llena la fila de abajo con el pincel elegido">Llenar suelo</button>
       <button id="bScClear">Vaciar escena</button>
       <label class="ck"><input type="checkbox" id="ckScGrid" checked> Cuadrícula</label>
       <button id="eScene">Escena PNG</button>
     </div>
     <div id="scWrap"><canvas id="sc" class="checker"></canvas></div>
-    <p class="muted" style="margin:8px 0 0;font-size:12px">Haz clic en un tile de la bandeja (derecha) y luego clic o arrastra aquí para colocarlo; clic derecho para quitarlo. Esta escena se exporta como mapa <code>.tmx</code> en el paquete para Flame/Tiled.</p>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Haz clic en un tile de la bandeja (derecha) y luego clic o arrastra aquí para colocarlo; clic derecho para quitarlo. Con «Capa: frente» pones decoración encima del fondo. Esta escena se exporta como mapa <code>.tmx</code> en el paquete para Flame/Tiled.</p>
   </div>
 </div>
 </section>
@@ -351,6 +355,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
 <style>
 #prevBox canvas{display:block;margin:8px auto 0;image-rendering:pixelated;max-width:100%}
 #tray{display:grid;gap:4px;margin-top:10px}
+#bScSel.on{border-color:var(--acc);background:var(--acc2);color:#fff}
 #tray .tc{position:relative;padding:0;border-radius:4px;border:2px solid transparent;aspect-ratio:var(--ar,1);min-height:0;overflow:hidden}
 #tray .tc.on{border-color:var(--acc)}
 #tray .tc canvas{width:100%;height:100%;display:block;image-rendering:pixelated}

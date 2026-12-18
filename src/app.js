@@ -446,43 +446,87 @@ $('inName').oninput=e=>{S.name=e.target.value;persist()};
 /* ---------- escena ---------- */
 const scv=$('sc');let scPaint=null;
 const tileSz=()=>S.tiles.length?[S.tiles[0].w,S.tiles[0].h]:[S.w,S.h];
-function sceneFix(){const s=S.scene;s.w=Math.max(1,Math.min(200,s.w|0||12));s.h=Math.max(1,Math.min(200,s.h|0||6));if(s.cells.length!==s.w*s.h){s.cells=Array.from({length:s.w*s.h},(_,i)=>s.cells[i]||0)}if(!s.terr||s.terr.length!==s.w*s.h)s.terr=Array.from({length:s.w*s.h},(_,i)=>s.terr?.[i]??-1)}
+function sceneFix(){const s=S.scene;s.w=Math.max(1,Math.min(200,s.w|0||12));s.h=Math.max(1,Math.min(200,s.h|0||6));if(s.cells.length!==s.w*s.h){s.cells=Array.from({length:s.w*s.h},(_,i)=>s.cells[i]||0)}if(!s.terr||s.terr.length!==s.w*s.h)s.terr=Array.from({length:s.w*s.h},(_,i)=>s.terr?.[i]??-1);if(!s.deco||s.deco.length!==s.w*s.h)s.deco=Array.from({length:s.w*s.h},(_,i)=>s.deco?.[i]||0);if(!Array.isArray(s.stamps))s.stamps=[]}
 function sceneCanvas(k,grid){
   sceneFix();const s=S.scene,[tw,th]=tileSz(),c=document.createElement('canvas');c.width=s.w*tw*k;c.height=s.h*th*k;
   const x=c.getContext('2d');x.imageSmoothingEnabled=false;const cache=new Map();S.tiles.forEach(t=>cache.set(t.id,tileCanvas(t.grid,t.w,t.h)));
   const now=performance.now(),am=new Map();S.anims.forEach(a=>{const f=Math.floor(now/a.ms);a.ids.forEach((id,j)=>am.set(id,a.ids[(j+f)%a.ids.length]))});
-  s.cells.forEach((id,i)=>{const t=cache.get(am.get(id)??id);if(t)x.drawImage(t,(i%s.w)*tw*k,Math.floor(i/s.w)*th*k,tw*k,th*k)});
+  [s.cells,s.deco].forEach(L=>L.forEach((id,i)=>{const t=cache.get(am.get(id)??id);if(t)x.drawImage(t,(i%s.w)*tw*k,Math.floor(i/s.w)*th*k,tw*k,th*k)}));
   if(grid){x.strokeStyle='#ffffff22';x.lineWidth=1;for(let i=1;i<s.w;i++){x.beginPath();x.moveTo(i*tw*k+.5,0);x.lineTo(i*tw*k+.5,c.height);x.stroke()}for(let j=1;j<s.h;j++){x.beginPath();x.moveTo(0,j*th*k+.5);x.lineTo(c.width,j*th*k+.5);x.stroke()}}
   return c;
 }
 function renderScene(){
   sceneFix();const s=S.scene,[tw,th]=tileSz(),avail=Math.max(200,$('scWrap').clientWidth-20),k=Math.max(1,Math.min(6,Math.floor(avail/(s.w*tw)),Math.floor(availH(220)/(s.h*th))));
-  const src=sceneCanvas(k,S.sceneGrid);scv.width=src.width;scv.height=src.height;scv.getContext('2d').drawImage(src,0,0);
+  const src=sceneCanvas(k,S.sceneGrid);scv.width=src.width;scv.height=src.height;const cx=scv.getContext('2d');cx.drawImage(src,0,0);
+  if(scSel){const x0=Math.min(scSel.a%s.w,scSel.b%s.w),y0=Math.min(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w)),x1=Math.max(scSel.a%s.w,scSel.b%s.w),y1=Math.max(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w));cx.fillStyle='#4fc3f733';cx.strokeStyle='#4fc3f7';cx.lineWidth=2;cx.fillRect(x0*tw*k,y0*th*k,(x1-x0+1)*tw*k,(y1-y0+1)*th*k);cx.strokeRect(x0*tw*k+1,y0*th*k+1,(x1-x0+1)*tw*k-2,(y1-y0+1)*th*k-2)}
+  $('scLayer').value=S.scLayer||'base';$('bScSel').classList.toggle('on',S.scTool==='sel');
   $('inScW').value=s.w;$('inScH').value=s.h;$('ckScGrid').checked=S.sceneGrid;
-  const md=$('scMode'),cur=md.value;md.hidden=!S.terrains.length;md.innerHTML='<option value="tile">Pincel: tile elegido de la bandeja</option>'+S.terrains.map((tr,i)=>`<option value="t${i}">${esc(tr.kind==='set'?'Pincel de terreno: '+tr.name:'Pincel: '+tr.name+' (autotile '+tr.kind+')')}</option>`).join('');md.value=[...md.options].some(o=>o.value===cur)?cur:'tile';
-  const t=S.tiles[S.sel],b=$('scBrush');b.innerHTML='';if(md.value!=='tile'){b.textContent='Pintando terreno: los bordes se ajustan solos';return}
+  const md=$('scMode'),cur=md.value;md.hidden=!S.terrains.length&&!s.stamps.length;md.innerHTML='<option value="tile">Pincel: tile elegido de la bandeja</option>'+S.terrains.map((tr,i)=>`<option value="t${i}">${esc(tr.kind==='set'?'Pincel de terreno: '+tr.name:'Pincel: '+tr.name+' (autotile '+tr.kind+')')}</option>`).join('')+s.stamps.map((st,i)=>`<option value="s${i}">${esc('Sello: '+st.name+' ('+st.w+'×'+st.h+')')}</option>`).join('');md.value=[...md.options].some(o=>o.value===cur)?cur:'tile';
+  const t=S.tiles[S.sel],b=$('scBrush');b.innerHTML='';$('bScDelStamp').hidden=!/^s\d+$/.test(md.value);
+  if(S.scTool==='sel'){b.textContent=T('Arrastra sobre la escena para elegir la zona del sello');return}
+  if(/^s\d+$/.test(md.value)){b.textContent=T('Sello: haz clic donde va la esquina de arriba a la izquierda');return}
+  if(md.value!=='tile'){b.textContent='Pintando terreno: los bordes se ajustan solos';return}
   if(t){b.append('Colocando: tile '+S.sel+(t.name?' ('+t.name+')':'')+' ');b.append(tileCanvas(t.grid,t.w,t.h))}else b.textContent='Guarda un tile en la bandeja para colocarlo aquí';
 }
 function scCell(e){const r=scv.getBoundingClientRect(),s=S.scene,x=Math.floor((e.clientX-r.left)/r.width*s.w),y=Math.floor((e.clientY-r.top)/r.height*s.h);return x>=0&&y>=0&&x<s.w&&y<s.h?y*s.w+x:-1}
 scv.addEventListener('contextmenu',e=>e.preventDefault());
-function scPut(i,v){const s=S.scene;if(v&&v.terr!=null){s.terr[i]=v.terr;applyTerrains()}else{s.terr[i]=-1;s.cells[i]=v;if(s.terr.some(x=>x>=0))applyTerrains()}}
-const scBrushVal=right=>{const m=AUTOTILE?$('scMode').value:'tile';if(right)return 0;if(/^t\d+$/.test(m))return{terr:+m.slice(1)};return S.tiles[S.sel]?.id};
+function scPut(i,v){const s=S.scene;if(v&&v.terr!=null){s.terr[i]=v.terr;applyTerrains()}else if(S.scLayer==='deco'){s.deco[i]=v}else{s.terr[i]=-1;s.cells[i]=v;if(s.terr.some(x=>x>=0))applyTerrains()}}
+// Pega un sello con su esquina de arriba a la izquierda en la celda i (solo las celdas con algo).
+function scStamp(i,st){const s=S.scene,x0=i%s.w,y0=Math.floor(i/s.w);let n=0;for(let y=0;y<st.h;y++)for(let x=0;x<st.w;x++){const X=x0+x,Y=y0+y;if(X>=s.w||Y>=s.h)continue;const j=Y*s.w+X,c=st.cells[y*st.w+x],d=st.deco[y*st.w+x];if(c){s.terr[j]=-1;s.cells[j]=c;n++}if(d){s.deco[j]=d;n++}}if(s.terr.some(x=>x>=0))applyTerrains();return n}
+let scSel=null;
+const scBrushVal=right=>{const m=AUTOTILE?$('scMode').value:'tile';if(right)return 0;if(/^t\d+$/.test(m))return{terr:+m.slice(1)};if(/^s\d+$/.test(m))return{stamp:+m.slice(1)};return S.tiles[S.sel]?.id};
 let scLast=-1;
-scv.addEventListener('pointerdown',e=>{const i=scCell(e);if(i<0)return;e.preventDefault();const v=scBrushVal(e.button===2);if(v==null)return toast('Primero elige un tile en la bandeja');push();scPaint=v;scLast=i;scPut(i,v);scv.setPointerCapture(e.pointerId);renderScene()});
+scv.addEventListener('pointerdown',e=>{const i=scCell(e);if(i<0)return;e.preventDefault();
+  if(S.scTool==='sel'&&e.button!==2){scSel={a:i,b:i};scv.setPointerCapture(e.pointerId);renderScene();return}
+  const v=scBrushVal(e.button===2);
+  if(v&&v.stamp!=null){const st=S.scene.stamps[v.stamp];if(!st)return;push();scStamp(i,st);renderScene();persist();return}if(v==null)return toast('Primero elige un tile en la bandeja');push();scPaint=v;scLast=i;scPut(i,v);scv.setPointerCapture(e.pointerId);renderScene()});
 // al arrastrar rápido se rellenan también las celdas intermedias
 scv.addEventListener('pointermove',e=>{
+  if(scSel&&S.scTool==='sel'){const i=scCell(e);if(i>=0&&i!==scSel.b){scSel.b=i;renderScene()}return}
   if(scPaint==null)return;const i=scCell(e);if(i<0||i===scLast)return;const s=S.scene;
   let x0=scLast%s.w,y0=Math.floor(scLast/s.w);const x1=i%s.w,y1=Math.floor(i/s.w),dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let er=dx+dy,ch=false;
-  for(;;){const j=y0*s.w+x0,same=scPaint.terr!=null?s.terr[j]===scPaint.terr:(s.terr[j]<0&&s.cells[j]===scPaint);if(!same){scPut(j,scPaint);ch=true}if(x0===x1&&y0===y1)break;const e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}
+  for(;;){const j=y0*s.w+x0,same=scPaint.terr!=null?s.terr[j]===scPaint.terr:S.scLayer==='deco'?s.deco[j]===scPaint:(s.terr[j]<0&&s.cells[j]===scPaint);if(!same){scPut(j,scPaint);ch=true}if(x0===x1&&y0===y1)break;const e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}
   scLast=i;if(ch)renderScene();
 });
-const scEnd=()=>{if(scPaint!=null){scPaint=null;persist()}};scv.addEventListener('pointerup',scEnd);scv.addEventListener('pointercancel',scEnd);
+const scEnd=()=>{
+  if(scSel&&S.scTool==='sel'){const s=S.scene,x0=Math.min(scSel.a%s.w,scSel.b%s.w),y0=Math.min(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w)),x1=Math.max(scSel.a%s.w,scSel.b%s.w),y1=Math.max(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w)),w=x1-x0+1,h=y1-y0+1;
+    const cells=[],deco=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){cells.push(s.cells[y*s.w+x]||0);deco.push(s.deco[y*s.w+x]||0)}
+    scSel=null;S.scTool='paint';
+    if(!cells.some(Boolean)&&!deco.some(Boolean)){renderScene();return toast(T('Esa zona está vacía: elige una zona con tiles.'))}
+    push();const name=T('Sello')+' '+(s.stamps.length+1);s.stamps.push({name,w,h,cells,deco});renderScene();$('scMode').value='s'+(s.stamps.length-1);renderScene();persist();
+    return toast(T('«⟨⟩» guardado (⟨⟩×⟨⟩): haz clic en la escena para pegarlo').replace('⟨⟩',name).replace('⟨⟩',w).replace('⟨⟩',h))}
+  if(scPaint!=null){scPaint=null;persist()}};scv.addEventListener('pointerup',scEnd);scv.addEventListener('pointercancel',scEnd);
 $('bScSize').onclick=()=>{const w=Math.max(1,Math.min(200,+$('inScW').value|0)),h=Math.max(1,Math.min(200,+$('inScH').value|0)),s=S.scene;if(w===s.w&&h===s.h)return;push();
   // se mantiene pegado abajo a la izquierda, para que el suelo no se pierda
-  sceneFix();const c=[],r=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const oy=y-(h-s.h),ok=x<s.w&&oy>=0&&oy<s.h;c.push(ok?s.cells[oy*s.w+x]:0);r.push(ok?s.terr[oy*s.w+x]:-1)}s.w=w;s.h=h;s.cells=c;s.terr=r;applyTerrains();renderScene();persist()};
+  sceneFix();const c=[],r=[],d=[];for(let y=0;y<h;y++)for(let x=0;x<w;x++){const oy=y-(h-s.h),ok=x<s.w&&oy>=0&&oy<s.h;c.push(ok?s.cells[oy*s.w+x]:0);r.push(ok?s.terr[oy*s.w+x]:-1);d.push(ok?s.deco[oy*s.w+x]:0)}s.w=w;s.h=h;s.cells=c;s.terr=r;s.deco=d;applyTerrains();renderScene();persist()};
 $('bScFloor').onclick=()=>{const v=scBrushVal(false);if(v==null)return toast('Primero elige un tile en la bandeja');push();sceneFix();const s=S.scene;for(let x=0;x<s.w;x++)scPut((s.h-1)*s.w+x,v);renderScene();persist()};
-$('bScClear').onclick=()=>{push();S.scene.cells=S.scene.cells.map(()=>0);S.scene.terr=S.scene.cells.map(()=>-1);renderScene();persist();toast('Escena vacía. Ctrl+Z para deshacer.')};
+$('bScClear').onclick=()=>{push();S.scene.cells=S.scene.cells.map(()=>0);S.scene.terr=S.scene.cells.map(()=>-1);S.scene.deco=S.scene.cells.map(()=>0);renderScene();persist();toast('Escena vacía. Ctrl+Z para deshacer.')};
 $('ckScGrid').onchange=e=>{S.sceneGrid=e.target.checked;renderScene();persist()};
+$('scLayer').onchange=e=>{S.scLayer=e.target.value;renderScene()};
+$('bScSel').onclick=()=>{S.scTool=S.scTool==='sel'?'paint':'sel';scSel=null;renderScene()};
+$('bScDelStamp').onclick=()=>{const m=$('scMode').value;if(!/^s\d+$/.test(m))return;push();S.scene.stamps.splice(+m.slice(1),1);$('scMode').value='tile';renderScene();persist();toast(T('Sello borrado'))};
+// Nivel de plataformas al azar: suelo con lomas y hoyos, y plataformas flotantes.
+$('bScGen').onclick=()=>{
+  sceneFix();const s=S.scene,W=s.w,H=s.h,ti=S.terrains.findIndex(tr=>tr.kind==='set');
+  if(ti<0&&!S.tiles.length)return toast(T('Primero crea un set en la pestaña Terreno o guarda tiles en la bandeja.'));
+  push();const R=rng((Date.now()^(Math.random()*1e9))>>>0),solid=new Uint8Array(W*H),top=new Int16Array(W).fill(H);
+  let h=Math.max(1,Math.round(H*.3)),gap=0;const hmax=Math.max(1,Math.floor(H*.55));
+  for(let x=0;x<W;x++){
+    if(gap>0){gap--;continue}
+    if(x>2&&x<W-3&&R()<.1){gap=R()<.5?1:2;continue}
+    if(x>0&&R()<.3)h=Math.max(1,Math.min(hmax,h+(R()<.5?-1:1)));
+    for(let y=H-h;y<H;y++)solid[y*W+x]=1;top[x]=H-h;
+  }
+  for(let p=0;p<Math.max(1,Math.floor(W/7));p++){
+    const len=2+Math.floor(R()*3),x0=Math.floor(R()*Math.max(1,W-len)),y=Math.min(...Array.from({length:len},(_,k)=>top[x0+k]??H))-3-Math.floor(R()*2);
+    if(y<1)continue;for(let k=0;k<len&&x0+k<W;k++)solid[y*W+x0+k]=1;
+  }
+  s.deco=s.deco.map(()=>0);
+  if(ti>=0){s.cells=s.cells.map(()=>0);s.terr=Array.from(solid,v=>v?ti:-1);applyTerrains()}
+  else{const tp=S.tiles[S.sel>=0?S.sel:0],fl=S.tiles.find(t=>t!==tp)||tp;s.terr=s.terr.map(()=>-1);s.cells=Array.from(solid,(v,i)=>!v?0:(i<W||!solid[i-W])?tp.id:fl.id)}
+  renderScene();persist();
+  toast(ti>=0?T('Nivel generado con el terreno «⟨⟩» · 🎲 otra vez para otro').replace('⟨⟩',S.terrains[ti].name):T('Nivel generado con los tiles de la bandeja · crea un set en Terreno para que encajen los bordes'));
+};
 $('eScene').onclick=async()=>{if(!S.tiles.length)return toast('La bandeja está vacía');const k=sc();save(`${fname()}_escena_x${k}.png`,await blobOf(sceneCanvas(k,false)))};
 new ResizeObserver(()=>renderScene()).observe($('scWrap'));
 
@@ -599,15 +643,20 @@ function tsxXml(){const i=tsInfo();return`<?xml version="1.0" encoding="UTF-8"?>
 `}
 function tmxXml(){
   sceneFix();const i=tsInfo(),s=S.scene,idx=new Map(S.tiles.map((t,j)=>[t.id,j+1]));
-  const rows=[];for(let y=0;y<s.h;y++)rows.push(s.cells.slice(y*s.w,y*s.w+s.w).map(id=>idx.get(id)||0).join(','));
+  const csv=L=>{const r=[];for(let y=0;y<s.h;y++)r.push(L.slice(y*s.w,y*s.w+s.w).map(id=>idx.get(id)||0).join(','));return r.join(',\n')},rows=[csv(s.cells)],hasDeco=s.deco.some(id=>idx.has(id));
   return`<?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="${s.w}" height="${s.h}" tilewidth="${i.tw}" tileheight="${i.th}" infinite="0" nextlayerid="2" nextobjectid="1">
+<map version="1.10" tiledversion="1.10.2" orientation="orthogonal" renderorder="right-down" width="${s.w}" height="${s.h}" tilewidth="${i.tw}" tileheight="${i.th}" infinite="0" nextlayerid="${hasDeco?3:2}" nextobjectid="1">
  ${tilesetTag(i,'firstgid="1" ')}
  <layer id="1" name="Suelo" width="${s.w}" height="${s.h}">
   <data encoding="csv">
 ${rows.join(',\n')}
 </data>
- </layer>
+ </layer>${hasDeco?`
+ <layer id="2" name="Frente" width="${s.w}" height="${s.h}">
+  <data encoding="csv">
+${csv(s.deco)}
+</data>
+ </layer>`:''}
 </map>
 `}
 function dartCode(){const i=tsInfo(),n=fname();return`// pubspec.yaml (sección flutter):
@@ -730,7 +779,7 @@ $('bVarFr').onclick=()=>{const ok=varsOk();if(!ok.length)return;push();S.frames.
 
 /* ---------- proyecto ---------- */
 const palOut=pal=>pal.map(p=>({symbol:p.s,hex:p.hex,name:p.name||''}));
-function serialize(){sceneFix();const idx=new Map(S.tiles.map((t,j)=>[t.id,j+1]));return{app:'text-to-tile',version:2,tileW:S.w,tileH:S.h,palette:palOut(S.pal),palettes:S.sets.map(st=>({name:st.name,colors:palOut(st.pal)})),activePalette:S.si,transparent:'.',map:toRows(S.grid,S.w,S.h),frames:S.frames.map(g=>toRows(g,S.w,S.h)),fps:S.fps,animations:S.anims.map(a=>({tiles:a.ids.map(id=>S.tiles.findIndex(t=>t.id===id)).filter(i=>i>=0),ms:a.ms})),text:$('txt').value,tileset:{columns:S.cols,tiles:S.tiles.map(t=>({name:t.name||'',w:t.w,h:t.h,map:toRows(t.grid,t.w,t.h)}))},scene:{w:S.scene.w,h:S.scene.h,cells:S.scene.cells.map(id=>idx.get(id)||0),terrain:S.scene.terr},terrains:S.terrains.map(tr=>({name:tr.name,kind:tr.kind,color:tr.color,tiles:Object.fromEntries(Object.entries(tr.map).map(([k,id])=>[k,(idx.get(id)||0)-1]).filter(([,v])=>v>=0))})),ui:{active:S.active,tool:S.tool,zoom:S.zoom,showGrid:S.showGrid,showSym:S.showSym,preview:S.pm,seam:S.seam,name:S.name,sceneGrid:S.sceneGrid,mirror:S.mirror,rectFill:S.rectFill,known:S.known,onion:S.onion,sync:S.sync,tab:S.tab,rtab:S.rtab,autoZoom:S.autoZoom!==false}}}
+function serialize(){sceneFix();const idx=new Map(S.tiles.map((t,j)=>[t.id,j+1]));return{app:'text-to-tile',version:2,tileW:S.w,tileH:S.h,palette:palOut(S.pal),palettes:S.sets.map(st=>({name:st.name,colors:palOut(st.pal)})),activePalette:S.si,transparent:'.',map:toRows(S.grid,S.w,S.h),frames:S.frames.map(g=>toRows(g,S.w,S.h)),fps:S.fps,animations:S.anims.map(a=>({tiles:a.ids.map(id=>S.tiles.findIndex(t=>t.id===id)).filter(i=>i>=0),ms:a.ms})),text:$('txt').value,tileset:{columns:S.cols,tiles:S.tiles.map(t=>({name:t.name||'',w:t.w,h:t.h,map:toRows(t.grid,t.w,t.h)}))},scene:{w:S.scene.w,h:S.scene.h,cells:S.scene.cells.map(id=>idx.get(id)||0),terrain:S.scene.terr,deco:S.scene.deco.map(id=>idx.get(id)||0),stamps:S.scene.stamps.map(st=>({name:st.name,w:st.w,h:st.h,cells:st.cells.map(id=>idx.get(id)||0),deco:st.deco.map(id=>idx.get(id)||0)}))},terrains:S.terrains.map(tr=>({name:tr.name,kind:tr.kind,color:tr.color,tiles:Object.fromEntries(Object.entries(tr.map).map(([k,id])=>[k,(idx.get(id)||0)-1]).filter(([,v])=>v>=0))})),ui:{active:S.active,tool:S.tool,zoom:S.zoom,showGrid:S.showGrid,showSym:S.showSym,preview:S.pm,seam:S.seam,name:S.name,sceneGrid:S.sceneGrid,mirror:S.mirror,rectFill:S.rectFill,known:S.known,onion:S.onion,sync:S.sync,tab:S.tab,rtab:S.rtab,autoZoom:S.autoZoom!==false}}}
 function palIn(arr){const seen=new Set();return(arr||[]).map(p=>({s:chars(String(p.symbol??p.s??''))[0],hex:normHex(p.hex)||'#FF00FF',name:p.name||''})).filter(p=>p.s&&p.s!=='.'&&!seen.has(p.s)&&seen.add(p.s))}
 function load(o){
   if(!o||!Array.isArray(o.map))throw new Error('formato');
@@ -740,7 +789,7 @@ function load(o){
   S.nextId=1;S.cols=o.tileset?.columns|0||4;S.tiles=(o.tileset?.tiles||[]).map(t=>({id:S.nextId++,name:t.name||'',w:t.w|0||S.w,h:t.h|0||S.h,grid:fromRows(t.map||[],t.w|0||S.w,t.h|0||S.h)}));S.sel=S.tiles.length?0:-1;
   S.anims=(o.animations||[]).map(a=>({ids:(a.tiles||[]).map(v=>S.tiles[v|0]?.id).filter(Boolean),ms:Math.max(16,a.ms|0||166)})).filter(a=>a.ids.length>1);
   S.terrains=(o.terrains||[]).map(tr=>({name:String(tr.name||'Terreno'),kind:tr.kind==='set'?'set':tr.kind==='16'?'16':'47',color:normHex(tr.color)||'#5B8C3E',map:Object.fromEntries(Object.entries(tr.tiles||{}).map(([k,v])=>[k,S.tiles[v|0]?.id]).filter(([,id])=>id))}));
-  const sc0=o.scene||{};S.scene={w:sc0.w|0||12,h:sc0.h|0||6,cells:(sc0.cells||[]).map(v=>S.tiles[(v|0)-1]?.id||0),terr:Array.isArray(sc0.terrain)?sc0.terrain.map(v=>v|0):undefined};sceneFix();S.sceneGrid=o.ui?.sceneGrid!==false;
+  const sc0=o.scene||{};const tid=v=>S.tiles[(v|0)-1]?.id||0;S.scene={w:sc0.w|0||12,h:sc0.h|0||6,cells:(sc0.cells||[]).map(tid),terr:Array.isArray(sc0.terrain)?sc0.terrain.map(v=>v|0):undefined,deco:Array.isArray(sc0.deco)?sc0.deco.map(tid):undefined,stamps:(sc0.stamps||[]).map(st=>({name:String(st.name||''),w:st.w|0||1,h:st.h|0||1,cells:(st.cells||[]).map(tid),deco:(st.deco||[]).map(tid)}))};sceneFix();S.sceneGrid=o.ui?.sceneGrid!==false;
   const u=o.ui||{};S.active=u.active??S.pal[0]?.s??'.';S.tool=u.tool||'pen';S.zoom=u.zoom||24;S.showGrid=u.showGrid!==false;S.showSym=u.showSym!==false;S.pm=u.preview==='1x3'?'1x3':'3x3';S.seam=!!u.seam;S.name=u.name||S.name;S.mirror={h:!!u.mirror?.h,v:!!u.mirror?.v};S.rectFill=!!u.rectFill;S.known=KNOWN[u.known]?u.known:'pico8';S.onion=!!u.onion;S.sync=u.sync!==false;S.tab=u.tab||'tile';S.rtab=u.rtab||'tray';S.autoZoom=u.autoZoom!==false;
   $('txt').value=S.text=typeof o.text==='string'?o.text:'';
 }
