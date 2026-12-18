@@ -57,7 +57,8 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 - **☀ Sombrear y ◻ Contorno:** agregan luz arriba a la izquierda, sombra abajo a la derecha y un borde oscuro, con tonos de tu paleta o creados para combinar.
 - **🔍 Revisar:** avisa si los bordes no encajan, si hay píxeles sueltos, colores casi iguales, poco contraste o letras sin color, y limpia los píxeles sueltos con un clic.
 - **Buscar y reemplazar letras** en el cuadro, en la animación o en toda la bandeja.
-- **Exportación:** PNG a tamaño real o escalado sin desenfoque, tileset PNG y un paquete para **Flame / Tiled** (`.tmx` + `.tsx` + PNG). El proyecto completo se guarda en `.json`.
+- **Exportación:** PNG a tamaño real o escalado sin desenfoque, tileset PNG un paquete para **Flame / Tiled** (`.tmx` + `.tsx` + PNG) y un paquete para **Godot 4 / LDtk** (`TileSet` `.tres` + PNG). El proyecto completo se guarda en `.json`.
+- **Importar imagen PNG:** convierte un dibujo en letras, como un tile o cortado en tiles para la bandeja (salta los vacíos y repetidos), con sus colores exactos o ajustado a tu paleta. También puedes arrastrar la imagen a la ventana.
 - **Proyecto de ejemplo** con 6 piezas de suelo de bosque y una guía de primeros pasos.
 
 ![Vista de escena con piezas de suelo de bosque](docs/img/captura-escena.png)
@@ -92,7 +93,9 @@ Text to Tile funciona sin conexión a internet. Tu trabajo se guarda solo en el 
 
 | Motor | Qué exportar |
 |---|---|
-| Godot, LDtk, Tiled | **Tileset PNG**, con celdas del mismo tamaño que tu tile (por ejemplo 16×16). El número de cada tile en la bandeja es su índice. |
+| Godot 4 | **Paquete Godot 4 / LDtk (.zip)**: copia la carpeta `tiles` a tu proyecto y carga el `.tres` en un nodo `TileMapLayer`. |
+| LDtk | **Paquete Godot 4 / LDtk (.zip)** o **Tileset PNG**: el LEEME trae los pasos para agregarlo como tileset. |
+| Tiled y otros | **Tileset PNG**, con celdas del mismo tamaño que tu tile (por ejemplo 16×16). El número de cada tile en la bandeja es su índice. |
 | Flutter + Flame | **Paquete Flame/Tiled (.zip)**: el PNG va en `assets/images/`; el `.tmx` y el `.tsx`, en `assets/tiles/`. |
 
 ```dart

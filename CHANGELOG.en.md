@@ -8,6 +8,8 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- **Godot 4 / LDtk package**: tileset PNG + `TileSet` `.tres` for `TileMapLayer` + LDtk steps.
+- **🖼 Import PNG image** as one tile or cut into tiles for the tray, with exact colors or matched to your palette (also by dragging the image).
 - Scene: **front layer** for decoration (second layer in the `.tmx`), **stamps** to save and repeat areas, and **🎲 Generate level** for platform levels with your terrain set or the tray tiles.
 - **Generate and check** panel: seamless tile recipes (grass-topped ground, grass, dirt, stone, brick, water, sand, wood, snow, lava), 6 color biomes, **Biome pack** for the tray, **☀ Shade**, **◻ Outline** and **🔍 Check** with stray-pixel cleanup.
 - **✨ Ask an AI**: builds the request for ChatGPT, Claude or Gemini with your size and palette (one tile, 9-piece terrain set, variants or animation), as JSON or text maps.

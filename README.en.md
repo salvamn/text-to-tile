@@ -57,7 +57,8 @@ The app is in **Spanish and English**: switch languages from the selector in the
 - **☀ Shade and ◻ Outline:** add light at the top left, shadow at the bottom right and a dark border, with shades from your palette or new ones that match.
 - **🔍 Check:** warns if the edges do not match, about stray pixels, nearly identical colors, low contrast or letters with no color, and cleans up stray pixels with one click.
 - **Find and replace letters** in the current frame, in the animation or in the whole tray.
-- **Export:** actual-size or scaled PNG with no blur, tileset PNG and a **Flame / Tiled** package (`.tmx` + `.tsx` + PNG). The whole project is saved as `.json`.
+- **Export:** actual-size or scaled PNG with no blur, tileset PNG a **Flame / Tiled** package (`.tmx` + `.tsx` + PNG) and a **Godot 4 / LDtk** package (`TileSet` `.tres` + PNG). The whole project is saved as `.json`.
+- **Import PNG image:** turns a drawing into letters, as one tile or cut into tiles for the tray (skipping empty and repeated ones), with its exact colors or matched to your palette. You can also drag the image onto the window.
 - **Sample project** with 6 forest ground pieces and a getting started guide.
 
 ![Scene view with forest ground pieces](docs/img/screenshot-scene.png)
@@ -92,7 +93,9 @@ Text to Tile works offline. Your work is saved automatically on your computer; u
 
 | Engine | What to export |
 |---|---|
-| Godot, LDtk, Tiled | **Tileset PNG**, with cells the same size as your tile (for example 16×16). The number of each tile in the tray is its index. |
+| Godot 4 | **Godot 4 / LDtk package (.zip)**: copy the `tiles` folder into your project and load the `.tres` in a `TileMapLayer` node. |
+| LDtk | **Godot 4 / LDtk package (.zip)** or **Tileset PNG**: the README has the steps to add it as a tileset. |
+| Tiled and others | **Tileset PNG**, with cells the same size as your tile (for example 16×16). The number of each tile in the tray is its index. |
 | Flutter + Flame | **Flame/Tiled package (.zip)**: the PNG goes in `assets/images/`; the `.tmx` and `.tsx` in `assets/tiles/`. |
 
 ```dart

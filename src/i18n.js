@@ -273,6 +273,19 @@
     'Primero crea un set en la pestaña Terreno o guarda tiles en la bandeja.': 'First create a set in the Terrain tab or save tiles to the tray.',
     'Nivel generado con los tiles de la bandeja · crea un set en Terreno para que encajen los bordes': 'Level generated with the tray tiles · create a set in Terrain so the edges match',
 
+    // Importar imagen y Godot
+    'Para Godot 4 y LDtk': 'For Godot 4 and LDtk', 'Paquete Godot 4 / LDtk (.zip)': 'Godot 4 / LDtk package (.zip)',
+    'Tileset PNG + TileSet .tres de Godot 4 + instrucciones para LDtk': 'Tileset PNG + Godot 4 TileSet .tres + LDtk instructions',
+    'Trae el tileset PNG, un': 'Includes the tileset PNG, a', 'listo para un nodo': 'ready for a', 'de Godot 4 y los pasos para usar el PNG en LDtk.': 'node in Godot 4 and the steps to use the PNG in LDtk.',
+    '🖼 Importar imagen PNG': '🖼 Import PNG image', 'Convierte una imagen en letras: como tile o cortada en tiles para la bandeja. También puedes arrastrarla a la ventana.': 'Turns an image into letters: as one tile or cut into tiles for the tray. You can also drag it onto the window.',
+    'Importar imagen': 'Import image', 'Cómo': 'How', 'Como un tile en el lienzo': 'As one tile on the canvas', 'Cortar en tiles para la bandeja': 'Cut into tiles for the tray',
+    'Usar los colores de la imagen': 'Use the image colors', 'Ajustar a mi paleta': 'Match my palette', 'Máximo de colores': 'Maximum colors',
+    'Ancho del tile': 'Tile width', 'Alto del tile': 'Tile height', 'Saltar tiles repetidos': 'Skip repeated tiles', 'Importar': 'Import',
+    'No pude leer esa imagen.': 'Could not read that image.', 'los bordes que sobran se ignoran': 'leftover edges are ignored',
+    'Imagen demasiado grande para un tile: usa «Cortar en tiles»': 'Image too big for one tile: use “Cut into tiles”',
+    'Tu paleta está vacía: elige «Usar los colores de la imagen».': 'Your palette is empty: choose “Use the image colors”.',
+    'La imagen es más chica que un tile.': 'The image is smaller than one tile.',
+
     // Atajos
     'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',
     'cuentagotas': 'eyedropper', 'línea ·': 'line ·', 'rectángulo ·': 'rectangle ·', 'espejo horizontal / vertical': 'horizontal / vertical mirror',
@@ -348,6 +361,13 @@
   // --------------------------------------------- textos con números o nombres
   // «⟨⟩» marca lo que cambia; en inglés se escribe $1, $2… en el mismo orden.
   const PATTERNS = [
+    ['Imagen de ⟨⟩×⟨⟩ px · demasiado grande para un tile (máximo ⟨⟩×⟨⟩): usa «Cortar en tiles»', '$1×$2 px image · too big for one tile (maximum $3×$4): use “Cut into tiles”'],
+    ['Imagen de ⟨⟩×⟨⟩ px · quedará como un tile de ⟨⟩×⟨⟩', '$1×$2 px image · it will become a $3×$4 tile'],
+    ['Imagen de ⟨⟩×⟨⟩ px · ⟨⟩ × ⟨⟩ tiles de ⟨⟩×⟨⟩ · los bordes que sobran se ignoran', '$1×$2 px image · $3 × $4 tiles of $5×$6 · leftover edges are ignored'],
+    ['Imagen de ⟨⟩×⟨⟩ px · ⟨⟩ × ⟨⟩ tiles de ⟨⟩×⟨⟩', '$1×$2 px image · $3 × $4 tiles of $5×$6'],
+    ['Imagen importada como tile de ⟨⟩×⟨⟩ con ⟨⟩ colores', 'Image imported as a $1×$2 tile with $3 colors'],
+    ['⟨⟩ tiles importados a la bandeja', '$1 tiles imported to the tray'],
+    ['⟨⟩ vacíos', '$1 empty'], ['⟨⟩ repetidos', '$1 repeated'],
     ['«⟨⟩» guardado (⟨⟩×⟨⟩): haz clic en la escena para pegarlo', '“$1” saved ($2×$3): click on the scene to paste it'],
     ['Nivel generado con el terreno «⟨⟩» · 🎲 otra vez para otro', 'Level generated with the “$1” terrain · 🎲 again for another'],
     ['Sello: ⟨⟩ (⟨⟩×⟨⟩)', 'Stamp: $1 ($2×$3)'], ['Sello ⟨⟩', 'Stamp $1'],

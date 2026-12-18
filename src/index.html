@@ -447,13 +447,20 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
     </div>
     <label class="ck" style="margin-top:8px"><input type="checkbox" id="ckAllPal" checked> Incluir el tileset en todas las paletas</label>
     <p class="muted" style="margin:6px 0 14px;font-size:12px">El .zip trae el tileset PNG, el <code>.tsx</code>, el mapa <code>.tmx</code> de la escena y un LEEME con dónde va cada archivo.</p>
+    <h2>Para Godot 4 y LDtk</h2>
+    <div class="exp">
+      <button class="pri" id="eGodot" style="grid-column:1/-1" title="Tileset PNG + TileSet .tres de Godot 4 + instrucciones para LDtk">Paquete Godot 4 / LDtk (.zip)</button>
+    </div>
+    <p class="muted" style="margin:6px 0 14px;font-size:12px">Trae el tileset PNG, un <code>TileSet</code> listo para un nodo <code>TileMapLayer</code> de Godot 4 y los pasos para usar el PNG en LDtk.</p>
     <h2>Proyecto</h2>
     <div class="exp">
       <button id="eJson">Guardar .json</button>
       <button id="bOpen">Abrir .json</button>
       <button id="eCopyJson" style="grid-column:1/-1">Copiar proyecto como JSON</button>
+      <button id="bImport" style="grid-column:1/-1" title="Convierte una imagen en letras: como tile o cortada en tiles para la bandeja. También puedes arrastrarla a la ventana.">🖼 Importar imagen PNG</button>
     </div>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    <input type="file" id="imgIn" accept="image/png,image/gif,image/webp,image/bmp,image/jpeg" hidden>
     <p class="muted" style="margin:8px 0 0;font-size:12px">El tileset sale sin márgenes ni espacios: en Godot o LDtk usa celdas del mismo tamaño que el tile. Tu trabajo también se guarda solo en este navegador.</p>
   </div>
 </div>
@@ -508,6 +515,15 @@ footer.brand .sp{flex:1}
 #chkDlg h2{margin:0 0 10px;font-size:20px;color:var(--ink)}
 #chkList{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;color:#c7cad3;font-size:14px;line-height:1.5}
 #boxGen select{flex:1 1 120px;min-width:0}
+#impDlg{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:40}
+#impDlg.v{display:grid}
+#impDlg>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;max-width:640px;width:calc(100% - 32px);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#impDlg h2{margin:0;font-size:20px;color:var(--ink)}
+#impDlg .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px 14px}
+#impDlg label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+#impDlg [hidden]{display:none!important}
+#impCv{image-rendering:pixelated;max-width:100%;align-self:center;border-radius:6px}
+#impDlg .bt{display:flex;gap:8px;justify-content:flex-end}
 </style>
 <footer class="brand">
   <span>Text to Tile <span id="appVer">v0.2.0</span></span>
@@ -525,6 +541,22 @@ footer.brand .sp{flex:1}
   <button class="pri" id="bAboutX">Cerrar</button>
 </div></div>
 <div id="toast" role="status"></div>
+<div id="impDlg" role="dialog" aria-modal="true" aria-labelledby="impT"><div>
+  <h2 id="impT">Importar imagen</h2>
+  <div class="grid">
+    <label class="f">Cómo<select id="impMode"><option value="tile">Como un tile en el lienzo</option><option value="tray">Cortar en tiles para la bandeja</option></select></label>
+    <label class="f">Colores<select id="impPal"><option value="own">Usar los colores de la imagen</option><option value="mine">Ajustar a mi paleta</option></select></label>
+    <label class="f" id="impMaxL">Máximo de colores<input id="impMax" type="number" min="2" max="32" value="16"></label>
+  </div>
+  <div class="grid" id="impSlice">
+    <label class="f">Ancho del tile<input id="impW" type="number" min="1" max="256" value="16"></label>
+    <label class="f">Alto del tile<input id="impH" type="number" min="1" max="256" value="16"></label>
+    <label class="ck" style="align-self:end"><input type="checkbox" id="impSkip" checked> Saltar tiles repetidos</label>
+  </div>
+  <p class="muted" id="impInfo"></p>
+  <canvas id="impCv" class="checker"></canvas>
+  <div class="bt"><button id="bImpX">Cancelar</button><button class="pri" id="bImpGo">Importar</button></div>
+</div></div>
 <div id="chkDlg" role="dialog" aria-modal="true" aria-labelledby="chkT"><div>
   <h2 id="chkT">Revisión del tile</h2>
   <ul id="chkList"></ul>

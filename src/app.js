@@ -712,6 +712,103 @@ $('eFlame').onclick=async()=>{
   if($('ckAllPal').checked&&S.sets.length>1)for(const st of S.sets)files.push({name:`${T('paletas')}/${n}_tileset_${slug(st.name)}.png`,data:await pngBytes(sheet(st.pal))});
   save(`${n}_flame_tiled.zip`,zip(files));
 };
+/* ---------- Godot 4 y LDtk ---------- */
+// TileSet de Godot 4 (.tres de texto) con una fuente de atlas: cada tile de la bandeja es una celda.
+function godotTres(){
+  const i=tsInfo(),png=i.img,L=[`[gd_resource type="TileSet" load_steps=3 format=3]`,'',`[ext_resource type="Texture2D" path="res://tiles/${png}" id="1_tileset"]`,'',
+    `[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_tt"]`,`texture = ExtResource("1_tileset")`,`texture_region_size = Vector2i(${i.tw}, ${i.th})`];
+  for(let k=0;k<i.n;k++)L.push(`${k%i.cols}:${Math.floor(k/i.cols)}/0 = 0`);
+  L.push('','[resource]',`tile_size = Vector2i(${i.tw}, ${i.th})`,`sources/0 = SubResource("TileSetAtlasSource_tt")`,'');
+  return L.join('\n');
+}
+function leemeGodot(){const i=tsInfo(),n=fname();return(window.I18N?.lang==='en'?[
+  `Text to Tile · ${n} for Godot 4 and LDtk`,'',
+  'GODOT 4','1. Copy the "tiles" folder into the root of your Godot project (res://tiles/).',
+  `2. Add a TileMapLayer node and, in its Tile Set property, load res://tiles/${n}_tileset.tres.`,
+  `3. Paint in the TileMap panel. Each tile measures ${i.tw}×${i.th} px; there are ${i.n} tiles in ${i.cols} columns.`,'',
+  'LDTK','1. In Project settings → Tilesets, press + and choose tiles/'+i.img+'.',
+  `2. Set the tile size to ${i.tw} and spacing and padding to 0.`,'3. Create a "Tiles" layer that uses that tileset and paint.','',
+  'Made with Text to Tile · Cleridor · cleridor.cl']:[
+  `Text to Tile · ${n} para Godot 4 y LDtk`,'',
+  'GODOT 4','1. Copia la carpeta «tiles» en la raíz de tu proyecto de Godot (res://tiles/).',
+  `2. Agrega un nodo TileMapLayer y, en su propiedad Tile Set, carga res://tiles/${n}_tileset.tres.`,
+  `3. Pinta en el panel TileMap. Cada tile mide ${i.tw}×${i.th} px; son ${i.n} tiles en ${i.cols} columnas.`,'',
+  'LDTK','1. En Project settings → Tilesets, pulsa + y elige tiles/'+i.img+'.',
+  `2. Pon el tamaño de tile en ${i.tw} y spacing y padding en 0.`,'3. Crea una capa de tipo «Tiles» que use ese tileset y pinta.','',
+  'Hecho con Text to Tile · Cleridor · cleridor.cl']).join('\r\n')}
+$('eGodot').onclick=async()=>{
+  if(!S.tiles.length)return toast('La bandeja está vacía: guarda al menos un tile');
+  const i=tsInfo(),n=fname();
+  save(`${n}_godot_ldtk.zip`,zip([{name:'tiles/'+i.img,data:await pngBytes(sheet())},{name:`tiles/${n}_tileset.tres`,data:godotTres()},{name:T('LEEME.txt'),data:leemeGodot()}]));
+};
+
+/* ---------- importar una imagen PNG ---------- */
+let impImg=null;
+function openImport(file){
+  if(!file)return;const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{impImg={im,name:file.name.replace(/\.[^.]+$/,'')};URL.revokeObjectURL(url);$('impW').value=S.w;$('impH').value=S.h;$('impDlg').classList.add('v');impPreview()};
+  im.onerror=()=>toast(T('No pude leer esa imagen.'));im.src=url;
+}
+function impPixels(){const c=document.createElement('canvas');c.width=impImg.im.naturalWidth;c.height=impImg.im.naturalHeight;const x=c.getContext('2d');x.drawImage(impImg.im,0,0);return{w:c.width,h:c.height,d:x.getImageData(0,0,c.width,c.height).data}}
+const hex2=(r,g,b)=>'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+// Reduce los colores con corte por la mediana hasta "max" colores.
+function medianCut(cols,max){
+  let boxes=[cols];
+  while(boxes.length<max){
+    let bi=-1,best=0,ax=0;boxes.forEach((b,i)=>{if(b.length<2)return;for(let a=0;a<3;a++){let mn=255,mx=0;b.forEach(c=>{mn=Math.min(mn,c.rgb[a]);mx=Math.max(mx,c.rgb[a])});if(mx-mn>best){best=mx-mn;bi=i;ax=a}}});
+    if(bi<0)break;const b=boxes[bi].slice().sort((p,q)=>p.rgb[ax]-q.rgb[ax]);let tot=b.reduce((s,c)=>s+c.n,0),acc=0,cut=1;for(let k=0;k<b.length;k++){acc+=b[k].n;if(acc>=tot/2){cut=Math.max(1,Math.min(b.length-1,k+1));break}}
+    boxes.splice(bi,1,b.slice(0,cut),b.slice(cut));
+  }
+  return boxes.map(b=>{const tot=b.reduce((s,c)=>s+c.n,0);return hex2(...[0,1,2].map(a=>Math.round(b.reduce((s,c)=>s+c.rgb[a]*c.n,0)/tot)))});
+}
+// Convierte la imagen en letras: con tu paleta (color más cercano) o con sus propios colores.
+function impConvert(){
+  const P=impPixels(),own=$('impPal').value==='own',max=Math.max(2,Math.min(32,$('impMax').value|0||16)),out=new Array(P.w*P.h).fill('.');
+  const cnt=new Map();for(let k=0;k<P.w*P.h;k++){if(P.d[k*4+3]<128)continue;const h=hex2(P.d[k*4],P.d[k*4+1],P.d[k*4+2]);cnt.set(h,(cnt.get(h)||0)+1)}
+  let targets;
+  if(own){const cols=[...cnt].map(([h,n])=>({h,n,rgb:rgb(h)}));targets=(cols.length<=max?cols.map(c=>c.h):medianCut(cols,max)).map(h=>({h,s:null}))}
+  else targets=S.pal.map(p=>({h:normHex(p.hex),s:p.s}));
+  if(!targets.length)return null;
+  const memo=new Map(),near=h=>{if(memo.has(h))return memo.get(h);let b=targets[0],bd=1e18;for(const tg of targets){const d=dist(h,tg.h);if(d<bd){bd=d;b=tg}}memo.set(h,b);return b};
+  for(let k=0;k<P.w*P.h;k++){if(P.d[k*4+3]<128)continue;out[k]=near(hex2(P.d[k*4],P.d[k*4+1],P.d[k*4+2]))}
+  return{w:P.w,h:P.h,px:out,n:own?targets.length:new Set(out.filter(v=>v!=='.').map(v=>v.h)).size};
+}
+function impPreview(){
+  if(!impImg)return;const w=impImg.im.naturalWidth,h=impImg.im.naturalHeight,mode=$('impMode').value,tw=Math.max(1,$('impW').value|0),th=Math.max(1,$('impH').value|0);
+  $('impSlice').hidden=mode!=='tray';$('impMaxL').hidden=$('impPal').value!=='own';
+  let msg=T('Imagen de ⟨⟩×⟨⟩ px').replace('⟨⟩',w).replace('⟨⟩',h)+' · ';
+  if(mode==='tile')msg+=(w>MAXD||h>MAXD)?T('demasiado grande para un tile (máximo ⟨⟩×⟨⟩): usa «Cortar en tiles»').replace('⟨⟩',MAXD).replace('⟨⟩',MAXD):T('quedará como un tile de ⟨⟩×⟨⟩').replace('⟨⟩',w).replace('⟨⟩',h);
+  else msg+=T('⟨⟩ × ⟨⟩ tiles de ⟨⟩×⟨⟩').replace('⟨⟩',Math.floor(w/tw)).replace('⟨⟩',Math.floor(h/th)).replace('⟨⟩',tw).replace('⟨⟩',th)+(w%tw||h%th?' · '+T('los bordes que sobran se ignoran'):'');
+  $('impInfo').textContent=msg;
+  const c=$('impCv'),k=Math.max(1,Math.min(8,Math.floor(320/Math.max(w,h))));c.width=w*k;c.height=h*k;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);x.drawImage(impImg.im,0,0,w*k,h*k);
+  if(mode==='tray'){x.strokeStyle='#4fc3f7aa';x.lineWidth=1;for(let X=tw;X<w;X+=tw){x.beginPath();x.moveTo(X*k+.5,0);x.lineTo(X*k+.5,h*k);x.stroke()}for(let Y=th;Y<h;Y+=th){x.beginPath();x.moveTo(0,Y*k+.5);x.lineTo(w*k,Y*k+.5);x.stroke()}}
+}
+['impMode','impPal','impMax','impW','impH','impSkip'].forEach(id=>$(id).addEventListener('input',impPreview));
+const closeImp=()=>{$('impDlg').classList.remove('v');impImg=null};
+$('bImpX').onclick=closeImp;$('impDlg').addEventListener('click',e=>{if(e.target.id==='impDlg')closeImp()});
+$('bImport').onclick=()=>$('imgIn').click();
+$('imgIn').onchange=e=>{const f=e.target.files[0];e.target.value='';openImport(f)};
+$('bImpGo').onclick=()=>{
+  if(!impImg)return;const mode=$('impMode').value,P0=impImg.im;
+  if(mode==='tile'&&(P0.naturalWidth>MAXD||P0.naturalHeight>MAXD))return toast(T('Imagen demasiado grande para un tile: usa «Cortar en tiles»'));
+  const r=impConvert();if(!r)return toast(T('Tu paleta está vacía: elige «Usar los colores de la imagen».'));
+  push();const sym=new Map();
+  // colores de la imagen: exactos (se reusa una letra solo si el color es idéntico)
+  const exact=h=>{const same=S.pal.find(p=>normHex(p.hex)===h);if(same)return same.s;const s=freeSym();if(!s)return ensureColor(h,'');S.pal.push({s,hex:h,name:''});syncSyms();return s};
+  const symOf=tg=>{if(tg.s)return tg.s;if(!sym.has(tg.h))sym.set(tg.h,exact(tg.h));return sym.get(tg.h)};
+  const grid=r.px.map(v=>v==='.'?'.':symOf(v));
+  if(mode==='tile'){S.w=r.w;S.h=r.h;S.frames=[grid];S.fi=0;setTab('tile');all();closeImp();return toast(T('Imagen importada como tile de ⟨⟩×⟨⟩ con ⟨⟩ colores').replace('⟨⟩',r.w).replace('⟨⟩',r.h).replace('⟨⟩',r.n))}
+  const tw=Math.max(1,$('impW').value|0),th=Math.max(1,$('impH').value|0),cols=Math.floor(r.w/tw),rows=Math.floor(r.h/th);
+  if(!cols||!rows){undo.pop();return toast(T('La imagen es más chica que un tile.'))}
+  if(S.tiles.length&&(S.tiles[0].w!==tw||S.tiles[0].h!==th)){undo.pop();return toast(T('La bandeja usa tiles de ⟨⟩×⟨⟩ y lo pegado mide ⟨⟩×⟨⟩.').replace('⟨⟩',S.tiles[0].w).replace('⟨⟩',S.tiles[0].h).replace('⟨⟩',tw).replace('⟨⟩',th))}
+  const seen=new Set(S.tiles.map(t=>t.grid.join(''))),skip=$('impSkip').checked;let n=0,empty=0,dup=0;
+  for(let ry=0;ry<rows;ry++)for(let cx=0;cx<cols;cx++){const g=[];for(let y=0;y<th;y++)for(let x=0;x<tw;x++)g.push(grid[(ry*th+y)*r.w+cx*tw+x]);
+    if(g.every(c=>c==='.')){empty++;continue}const key=g.join('');if(skip&&seen.has(key)){dup++;continue}seen.add(key);
+    S.tiles.push({id:S.nextId++,w:tw,h:th,grid:g,name:impImg.name+' '+(ry*cols+cx)});n++}
+  if(S.w!==tw||S.h!==th){S.w=tw;S.h=th;S.frames=[S.tiles[S.tiles.length-1]?.grid.slice()||Array(tw*th).fill('.')];S.fi=0}
+  S.sel=S.tiles.length-1;setRTab('tray');all();closeImp();
+  toast(T('⟨⟩ tiles importados a la bandeja').replace('⟨⟩',n)+(empty?' · '+T('⟨⟩ vacíos').replace('⟨⟩',empty):'')+(dup?' · '+T('⟨⟩ repetidos').replace('⟨⟩',dup):''));
+};
 $('eCopyTmx').onclick=()=>S.tiles.length?copy(tmxXml(),'Mapa .tmx'):toast('La bandeja está vacía');
 $('eCopyDart').onclick=()=>copy(dartCode(),'Código Dart');
 
@@ -1137,7 +1234,7 @@ $('bAIX').onclick=closeAI;$('aiDlg').addEventListener('click',e=>{if(e.target.id
 $('bAICopy').onclick=()=>copy($('aiOut').value,T('Pedido para la IA'));
 $('bAIPaste').onclick=()=>{closeAI();openPaste()};
 document.addEventListener('dragover',e=>e.preventDefault());
-document.addEventListener('drop',async e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(/\.json$/i.test(f.name)){try{push();load(JSON.parse(await f.text()));uiSync();all();toast('Proyecto cargado')}catch(err){toast('Ese JSON no es un proyecto válido')}}else if(/\.(txt|md)$/i.test(f.name)){$('txt').value=await f.text();applyText()}});
+document.addEventListener('drop',async e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(/\.json$/i.test(f.name)){try{push();load(JSON.parse(await f.text()));uiSync();all();toast('Proyecto cargado')}catch(err){toast('Ese JSON no es un proyecto válido')}}else if(/\.(txt|md)$/i.test(f.name)){$('txt').value=await f.text();applyText()}else if(/\.(png|gif|webp|bmp|jpe?g)$/i.test(f.name)){openImport(f)}});
 
 /* ---------- menú contextual ----------
    El clic derecho no abre el menú del navegador (Recargar, Inspeccionar…), salvo en los
@@ -1150,7 +1247,7 @@ document.addEventListener('contextmenu',e=>{
 
 /* ---------- teclado ---------- */
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){$('help').classList.remove('v');$('about').classList.remove('v');closePaste();closeAI();$('chkDlg').classList.remove('v')}
+  if(e.key==='Escape'){$('help').classList.remove('v');$('about').classList.remove('v');closePaste();closeAI();$('chkDlg').classList.remove('v');closeImp()}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='o'){e.preventDefault();$('bOpen').click();return}
   if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='v'){e.preventDefault();openPaste();return}
   const tg=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg))return;
