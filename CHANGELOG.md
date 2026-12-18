@@ -8,6 +8,7 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Agregado
 
+- **Pantalla de carga** en la app de escritorio: un tile se escribe con letras y se convierte en píxeles mientras la app carga, sin el destello blanco del inicio.
 - **Manual en PDF para principiantes** (español e inglés) en `docs/manual/`: tutorial paso a paso, capturas, recuadros que explican cada palabra técnica y glosario. Viene dentro del instalador y se abre con el botón **Manual (PDF)**.
 - Barras de desplazamiento delgadas y redondeadas, con los colores de la app.
 - Íconos profesionales de línea ([Lucide](https://lucide.dev)) en toda la interfaz, en vez de emojis y símbolos. En ventanas angostas, los botones menos usados de la cabecera quedan solo con su ícono.

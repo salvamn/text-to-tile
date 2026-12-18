@@ -1439,6 +1439,8 @@ function start(d){
   if(!ok)defaults();
   let g=null;try{g=localStorage.getItem(LSKEY+'-guide')}catch(e){}showGuide(g!=='0');
   uiSync();if(!ok||S.autoZoom!==false)fitZoom();all();if(!ok)terrBrush();
+  // app de escritorio: la interfaz ya está lista, se cierra la pantalla de carga
+  if(TAURI)setTimeout(()=>TAURI.core.invoke('app_ready').catch(()=>{}),30);
 }
 function terrBrush(){if(!AUTOTILE)return;const m=$('scMode');if(m.querySelector('[value=t0]')){m.value='t0';renderScene()}}
 window.claude?.hot?.snapshot?.(()=>({state:serialize()}));
