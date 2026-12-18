@@ -16,7 +16,7 @@ Pensado para quienes hacen juegos y no saben dibujar.
 
 [English](README.en.md) · **Español**
 
-### [⬇ Descargar para Windows (setup.exe)](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)
+### [Descargar para Windows (setup.exe)](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)
 
 <sub>Otras plataformas y versiones: <a href="https://github.com/salvamn/text-to-tile/releases">Releases</a></sub>
 
@@ -52,13 +52,13 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 - **Bandeja de tileset:** arma la hoja de tiles sin márgenes, en las columnas que quieras.
 - **Set de terreno:** a partir de un solo tile de suelo con pasto se crean las 16 piezas para armar niveles (bloque 3×3, pilar, plataforma y bloque suelto).
 - **Vista de escena con pincel de terreno:** pintas el nivel como si fueran cuadritos y cada celda elige su pieza sola: pasto donde hay aire, bordes, esquinas e interior. También puedes colocar tiles sueltos de la bandeja.
-- **Escena con capas, sellos y niveles:** una capa de frente para decorar encima del fondo (se exporta como segunda capa en el `.tmx`), **▣ Crear sello** para guardar una zona y repetirla, y **🎲 Generar nivel** para armar un nivel de plataformas al azar con tu set de terreno.
+- **Escena con capas, sellos y niveles:** una capa de frente para decorar encima del fondo (se exporta como segunda capa en el `.tmx`), **Crear sello** para guardar una zona y repetirla, y **Generar nivel** para armar un nivel de plataformas al azar con tu set de terreno.
 - **Animación:** varios cuadros por tile, papel cebolla y tiles animados.
 - **Variantes al azar** para que un suelo largo no se vea repetido.
 - **Recetas:** crea con un clic tiles de suelo con pasto, pasto, tierra, piedra, ladrillo, agua, arena, madera, nieve o lava, que se repiten sin cortes, con los colores de 6 biomas (bosque, nieve, desierto, cueva de cristal, volcán y pantano).
 - **Pack de bioma:** llena la bandeja con un set completo del bioma (suelo, tierra, piedra, ladrillo, agua o lava, arena o madera y pasto).
-- **☀ Sombrear y ◻ Contorno:** agregan luz arriba a la izquierda, sombra abajo a la derecha y un borde oscuro, con tonos de tu paleta o creados para combinar.
-- **🔍 Revisar:** avisa si los bordes no encajan, si hay píxeles sueltos, colores casi iguales, poco contraste o letras sin color, y limpia los píxeles sueltos con un clic.
+- **Sombrear y Contorno:** agregan luz arriba a la izquierda, sombra abajo a la derecha y un borde oscuro, con tonos de tu paleta o creados para combinar.
+- **Revisar:** avisa si los bordes no encajan, si hay píxeles sueltos, colores casi iguales, poco contraste o letras sin color, y limpia los píxeles sueltos con un clic.
 - **Buscar y reemplazar letras** en el cuadro, en la animación o en toda la bandeja.
 - **Exportación:** PNG a tamaño real o escalado sin desenfoque, tileset PNG un paquete para **Flame / Tiled** (`.tmx` + `.tsx` + PNG) y un paquete para **Godot 4 / LDtk** (`TileSet` `.tres` + PNG). El proyecto completo se guarda en `.json`.
 - **Importar imagen PNG:** convierte un dibujo en letras, como un tile o cortado en tiles para la bandeja (salta los vacíos y repetidos), con sus colores exactos o ajustado a tu paleta. También puedes arrastrar la imagen a la ventana.
@@ -90,7 +90,7 @@ Text to Tile funciona sin conexión a internet. Tu trabajo se guarda solo en el 
 ## Primeros pasos
 
 1. **Elige los colores** en la columna izquierda: cada color tiene una letra.
-2. **Escribe o pega el mapa de letras** en «Mapa de texto». Con «En vivo» activado se pinta al dejar de escribir. Si tienes un proyecto completo en JSON, usa **📂 Abrir** o **📋 Pegar JSON** en la barra de arriba.
+2. **Escribe o pega el mapa de letras** en «Mapa de texto». Con «En vivo» activado se pinta al dejar de escribir. Si tienes un proyecto completo en JSON, usa **Abrir** o **Pegar JSON** en la barra de arriba.
 3. **Retoca a mano** en el lienzo: clic pinta, clic derecho borra, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.
 4. **Revisa la vista previa** 3×3 o 1×3 para ver si el tile encaja sin cortes.
 5. **Guarda el tile en la bandeja**, o crea un **set de terreno** en la pestaña **Terreno** y pinta un nivel en la pestaña **Escena**.
@@ -130,7 +130,7 @@ world.add(mapa);
 
 Si no sabes qué letras poner, puedes pedirle el mapa a un asistente de IA (Claude, ChatGPT, Gemini…).
 
-**La forma fácil: ✨ Pedir a una IA** (barra de arriba). Escribes lo que quieres («suelo de pasto con flores»), eliges si pides un tile, un **set de terreno** de 9 piezas, variantes o una animación, y la app arma el pedido con tu tamaño y tu paleta. Lo copias a la IA y pegas su respuesta con **📋 Ya tengo la respuesta**. Los tiles van directo a la bandeja.
+**La forma fácil: Pedir a una IA** (barra de arriba). Escribes lo que quieres («suelo de pasto con flores»), eliges si pides un tile, un **set de terreno** de 9 piezas, variantes o una animación, y la app arma el pedido con tu tamaño y tu paleta. Lo copias a la IA y pegas su respuesta con **Ya tengo la respuesta**. Los tiles van directo a la bandeja.
 
 Text to Tile entiende la respuesta tal como la entrega la IA, aunque traiga texto alrededor:
 
@@ -185,7 +185,7 @@ Fila  2: L M M M L L M M S M L L M M M L
 …
 ```
 
-**¿Lo quieres aún más rápido?** Pídele el tile como proyecto JSON y pégalo con **📋 Pegar JSON** (arriba en la app) o con <kbd>Ctrl</kbd>+<kbd>V</kbd> sobre la app: sus tiles se **suman a la bandeja** con sus colores, sin borrar lo que ya tienes, así que puedes ir pegando pieza por pieza hasta armar el tileset. Si una letra ya existe con otro color, Text to Tile le da una letra libre para que nada cambie de color. Los tiles pegados tienen que ser del mismo tamaño que los de la bandeja. Para abrirlo como proyecto nuevo, usa **Reemplazar proyecto** en la ventana de pegar. Agrega esto al final de tu pedido:
+**¿Lo quieres aún más rápido?** Pídele el tile como proyecto JSON y pégalo con **Pegar JSON** (arriba en la app) o con <kbd>Ctrl</kbd>+<kbd>V</kbd> sobre la app: sus tiles se **suman a la bandeja** con sus colores, sin borrar lo que ya tienes, así que puedes ir pegando pieza por pieza hasta armar el tileset. Si una letra ya existe con otro color, Text to Tile le da una letra libre para que nada cambie de color. Los tiles pegados tienen que ser del mismo tamaño que los de la bandeja. Para abrirlo como proyecto nuevo, usa **Reemplazar proyecto** en la ventana de pegar. Agrega esto al final de tu pedido:
 
 ```text
 Entrega el resultado como JSON de Text to Tile, en un bloque de código, así:
@@ -317,6 +317,7 @@ text-to-tile/
 ├─ src/                  Interfaz (HTML, CSS y JavaScript sin compilar)
 │  ├─ index.html
 │  ├─ app.js
+│  ├─ icons.js           Íconos de la interfaz (Lucide)
 │  ├─ i18n.js            Traducción al inglés
 │  ├─ fonts/             Figtree y JetBrains Mono (OFL 1.1)
 │  └─ img/               Ícono y logo de Cleridor
@@ -379,7 +380,7 @@ La app usa el actualizador de Tauri: busca `latest.json` en el último release, 
 
 Text to Tile se publica bajo la **[Licencia de Código Disponible de Cleridor](LICENSE)**:
 
-| ✅ Puedes | ❌ No puedes (sin permiso escrito) |
+| Puedes | No puedes (sin permiso escrito) |
 |---|---|
 | Descargar y usar la app gratis, también para juegos comerciales | Redistribuir, vender o publicar la app o versiones modificadas |
 | Usar como quieras los tiles y tilesets que crees: son tuyos | Presentarla como propia o quitar los avisos de autoría |

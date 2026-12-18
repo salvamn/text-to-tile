@@ -8,19 +8,20 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Agregado
 
+- Íconos profesionales de línea ([Lucide](https://lucide.dev)) en toda la interfaz, en vez de emojis y símbolos. En ventanas angostas, los botones menos usados de la cabecera quedan solo con su ícono.
 - **Actualizaciones automáticas** (se activan al configurar la clave de firma): aviso de versión nueva y **Acerca de → Buscar actualizaciones**.
 - Workflow manual **«Publicar web»** para la versión web en GitHub Pages.
 - Herramienta **Seleccionar** con copiar, cortar, pegar y borrar zonas (también entre tiles).
 - Texto y lienzo enlazados: la letra bajo el ratón se resalta en el texto y el cursor del texto marca su píxel.
 - Tablet: zoom y desplazamiento con dos dedos, y botones más grandes en pantallas táctiles.
 - **Paquete Godot 4 / LDtk**: tileset PNG + `TileSet` `.tres` para `TileMapLayer` + pasos para LDtk.
-- **🖼 Importar imagen PNG** como tile o cortada en tiles para la bandeja, con colores exactos o ajustada a tu paleta (también arrastrando la imagen).
-- Escena: **capa de frente** para decorar (segunda capa en el `.tmx`), **sellos** para guardar y repetir zonas, y **🎲 Generar nivel** de plataformas con tu set de terreno o los tiles de la bandeja.
-- Panel **Generar y revisar**: recetas de tiles que se repiten sin cortes (suelo con pasto, pasto, tierra, piedra, ladrillo, agua, arena, madera, nieve, lava), 6 biomas de colores, **Pack de bioma** para la bandeja, **☀ Sombrear**, **◻ Contorno** y **🔍 Revisar** con limpieza de píxeles sueltos.
-- **✨ Pedir a una IA**: arma el pedido para ChatGPT, Claude o Gemini con tu tamaño y tu paleta (un tile, set de terreno de 9 piezas, variantes o animación), en JSON o en mapas de texto.
+- **Importar imagen PNG** como tile o cortada en tiles para la bandeja, con colores exactos o ajustada a tu paleta (también arrastrando la imagen).
+- Escena: **capa de frente** para decorar (segunda capa en el `.tmx`), **sellos** para guardar y repetir zonas, y **Generar nivel** de plataformas con tu set de terreno o los tiles de la bandeja.
+- Panel **Generar y revisar**: recetas de tiles que se repiten sin cortes (suelo con pasto, pasto, tierra, piedra, ladrillo, agua, arena, madera, nieve, lava), 6 biomas de colores, **Pack de bioma** para la bandeja, **Sombrear**, **Contorno** y **Revisar** con limpieza de píxeles sueltos.
+- **Pedir a una IA**: arma el pedido para ChatGPT, Claude o Gemini con tu tamaño y tu paleta (un tile, set de terreno de 9 piezas, variantes o animación), en JSON o en mapas de texto.
 - Pegar texto con varios tiles: cada `// nombre` es un tile nuevo en la bandeja, y las líneas `L = #hex (nombre)` agregan la paleta.
 - El clic derecho ya no abre el menú del navegador (Recargar, Inspeccionar…), salvo en los cuadros de texto, donde sirve para copiar y pegar.
-- Botones **📂 Abrir** y **📋 Pegar JSON** en la barra de arriba. Pegar JSON carga un proyecto (o un mapa de texto) al instante, acepta el bloque ```json de una IA, filas con espacios y deduce el tamaño del tile.
+- Botones **Abrir** y **Pegar JSON** en la barra de arriba. Pegar JSON carga un proyecto (o un mapa de texto) al instante, acepta el bloque ```json de una IA, filas con espacios y deduce el tamaño del tile.
 - Pegar ahora **suma los tiles a la bandeja** sin borrar los anteriores, con sus colores (si una letra choca con otro color, recibe una letra libre). «Reemplazar proyecto» abre lo pegado como proyecto nuevo.
 - <kbd>Ctrl</kbd>+<kbd>V</kbd> fuera de los cuadros de texto suma a la bandeja los tiles del JSON copiado; <kbd>Ctrl</kbd>+<kbd>O</kbd> abre un proyecto.
 - El setup y el desinstalador usan el ícono de Text to Tile, y el instalador muestra el logo de Cleridor en el encabezado y en las pantallas de bienvenida y final (también en el MSI).
