@@ -174,6 +174,8 @@
     'Llena la fila de abajo con el pincel elegido': 'Fill the bottom row with the chosen brush', 'Llenar suelo': 'Fill floor',
     'Vaciar escena': 'Clear scene', 'Escena PNG': 'Scene PNG',
     'Haz clic en un tile de la bandeja (derecha) y luego clic o arrastra aquí para colocarlo; clic derecho para quitarlo. Esta escena se exporta como mapa': 'Click a tile in the tray (right) and then click or drag here to place it; right click removes it. This scene is exported as a',
+    'Haz clic en un tile de la bandeja (derecha) y luego clic o arrastra aquí para colocarlo; clic derecho para quitarlo. Con «Capa: frente» pones decoración encima del fondo. Esta escena se exporta como mapa': 'Click a tile in the tray (right) and then click or drag here to place it; right click removes it. With “Layer: front” you place decoration on top of the background. This scene is exported as a',
+    'y': 'and',
     'en el paquete para Flame/Tiled.': 'map in the Flame/Tiled package.',
     'Pincel: tile elegido de la bandeja': 'Brush: tile chosen in the tray',
     'Guarda un tile en la bandeja para colocarlo aquí': 'Save a tile to the tray to place it here',
