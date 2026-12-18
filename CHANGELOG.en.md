@@ -8,6 +8,7 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- Thin, rounded scrollbars in the app colors.
 - Professional line icons ([Lucide](https://lucide.dev)) across the whole interface instead of emojis and symbols. In narrow windows, the less used header buttons show only their icon.
 - **Automatic updates** (turned on once the signing key is set up): new-version notice and **About → Check for updates**.
 - Manual **“Publicar web”** workflow for the web version on GitHub Pages.

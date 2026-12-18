@@ -14,6 +14,17 @@
 @font-face{font-family:"JetBrains Mono";font-weight:700;font-display:swap;src:url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2")}
 :root{color-scheme:dark;--bg:#101116;--panel:#181a21;--panel2:#1f222b;--line:#2b2f3a;--ink:#e8e9ee;--mute:#8d92a3;--acc:#4cc2ff;--acc2:#1d6f99;--warn:#ff5c7a;--ok:#7fdc8f;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
 *{box-sizing:border-box;min-width:0}
+/* barras de desplazamiento: delgadas, redondeadas y con los colores de la app */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#2f3441;border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#465065;background-clip:padding-box}
+::-webkit-scrollbar-thumb:active{background:var(--acc2);background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+.tabs{overflow-y:hidden}
+.tabs::-webkit-scrollbar{height:6px}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#2f3441 transparent}}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 11px;cursor:pointer;min-height:34px;transition:background .12s,border-color .12s}

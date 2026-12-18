@@ -8,6 +8,7 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Agregado
 
+- Barras de desplazamiento delgadas y redondeadas, con los colores de la app.
 - Íconos profesionales de línea ([Lucide](https://lucide.dev)) en toda la interfaz, en vez de emojis y símbolos. En ventanas angostas, los botones menos usados de la cabecera quedan solo con su ícono.
 - **Actualizaciones automáticas** (se activan al configurar la clave de firma): aviso de versión nueva y **Acerca de → Buscar actualizaciones**.
 - Workflow manual **«Publicar web»** para la versión web en GitHub Pages.
