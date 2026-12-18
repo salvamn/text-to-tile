@@ -4,3 +4,4 @@
 *.icns binary
 *.woff2 binary
 *.ps1 text eol=crlf
+*.pdf binary

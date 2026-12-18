@@ -8,6 +8,7 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- **Beginner PDF manual** (Spanish and English) in `docs/manual/`: step-by-step tutorial, screenshots, boxes explaining every technical word and a glossary.
 - Thin, rounded scrollbars in the app colors.
 - Professional line icons ([Lucide](https://lucide.dev)) across the whole interface instead of emojis and symbols. In narrow windows, the less used header buttons show only their icon.
 - **Automatic updates** (turned on once the signing key is set up): new-version notice and **About → Check for updates**.
