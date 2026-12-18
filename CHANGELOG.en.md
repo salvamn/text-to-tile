@@ -8,19 +8,20 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- Professional line icons ([Lucide](https://lucide.dev)) across the whole interface instead of emojis and symbols. In narrow windows, the less used header buttons show only their icon.
 - **Automatic updates** (turned on once the signing key is set up): new-version notice and **About → Check for updates**.
 - Manual **“Publicar web”** workflow for the web version on GitHub Pages.
 - **Select** tool to copy, cut, paste and delete areas (also between tiles).
 - Linked text and canvas: the letter under the mouse is highlighted in the text and the text cursor marks its pixel.
 - Tablet: two-finger zoom and pan, and bigger buttons on touch screens.
 - **Godot 4 / LDtk package**: tileset PNG + `TileSet` `.tres` for `TileMapLayer` + LDtk steps.
-- **🖼 Import PNG image** as one tile or cut into tiles for the tray, with exact colors or matched to your palette (also by dragging the image).
-- Scene: **front layer** for decoration (second layer in the `.tmx`), **stamps** to save and repeat areas, and **🎲 Generate level** for platform levels with your terrain set or the tray tiles.
-- **Generate and check** panel: seamless tile recipes (grass-topped ground, grass, dirt, stone, brick, water, sand, wood, snow, lava), 6 color biomes, **Biome pack** for the tray, **☀ Shade**, **◻ Outline** and **🔍 Check** with stray-pixel cleanup.
-- **✨ Ask an AI**: builds the request for ChatGPT, Claude or Gemini with your size and palette (one tile, 9-piece terrain set, variants or animation), as JSON or text maps.
+- **Import PNG image** as one tile or cut into tiles for the tray, with exact colors or matched to your palette (also by dragging the image).
+- Scene: **front layer** for decoration (second layer in the `.tmx`), **stamps** to save and repeat areas, and **Generate level** for platform levels with your terrain set or the tray tiles.
+- **Generate and check** panel: seamless tile recipes (grass-topped ground, grass, dirt, stone, brick, water, sand, wood, snow, lava), 6 color biomes, **Biome pack** for the tray, **Shade**, **Outline** and **Check** with stray-pixel cleanup.
+- **Ask an AI**: builds the request for ChatGPT, Claude or Gemini with your size and palette (one tile, 9-piece terrain set, variants or animation), as JSON or text maps.
 - Pasting text with several tiles: each `// name` is a new tile in the tray, and `L = #hex (name)` lines add the palette.
 - Right click no longer opens the browser menu (Reload, Inspect…), except in text boxes, where it is useful to copy and paste.
-- **📂 Open** and **📋 Paste JSON** buttons in the top bar. Paste JSON loads a project (or a text map) instantly, accepts an AI's ```json block and rows with spaces, and works out the tile size.
+- **Open** and **Paste JSON** buttons in the top bar. Paste JSON loads a project (or a text map) instantly, accepts an AI's ```json block and rows with spaces, and works out the tile size.
 - Pasting now **adds the tiles to the tray** without erasing the previous ones, with their colors (if a letter clashes with another color, it gets a free letter). “Replace project” opens what you pasted as a new project.
 - <kbd>Ctrl</kbd>+<kbd>V</kbd> outside text boxes adds the copied JSON tiles to the tray; <kbd>Ctrl</kbd>+<kbd>O</kbd> opens a project.
 - The setup and the uninstaller use the Text to Tile icon, and the installer shows the Cleridor logo in the header and on the welcome and finish screens (in the MSI too).

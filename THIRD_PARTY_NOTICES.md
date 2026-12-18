@@ -11,9 +11,17 @@ Text to Tile está hecho por [Cleridor](https://cleridor.cl) y usa los siguiente
 | [Tauri](https://tauri.app) (`tauri`, `tauri-build`) | Ventana nativa y empaquetado de los instaladores | MIT o Apache-2.0 |
 | [tauri-plugin-dialog](https://github.com/tauri-apps/plugins-workspace) | Diálogos nativos de «Guardar» y «Abrir» | MIT o Apache-2.0 |
 | [tauri-plugin-opener](https://github.com/tauri-apps/plugins-workspace) | Abrir enlaces en el navegador del sistema | MIT o Apache-2.0 |
+| [tauri-plugin-updater](https://github.com/tauri-apps/plugins-workspace) | Actualizaciones automáticas | MIT o Apache-2.0 |
+| [tauri-plugin-process](https://github.com/tauri-apps/plugins-workspace) | Reiniciar la app después de actualizar | MIT o Apache-2.0 |
 | [@tauri-apps/cli](https://github.com/tauri-apps/tauri) | Herramienta de compilación (solo desarrollo) | MIT o Apache-2.0 |
 
 Las bibliotecas de Rust de las que dependen Tauri y sus plugins se descargan al compilar y usan, en su gran mayoría, licencias MIT, Apache-2.0 o similares. Para ver la lista completa con sus licencias puedes ejecutar `cargo tree` o una herramienta como `cargo-about` dentro de `src-tauri/`.
+
+## Íconos
+
+Los íconos de la interfaz son un subconjunto de [Lucide](https://lucide.dev) v1.94.0, incluido en `src/icons.js`.
+
+- Licencia: ISC — Copyright (c) 2026 Lucide Icons and Contributors. Se permite usar, copiar, modificar y distribuir con o sin costo, siempre que se mantenga este aviso.
 
 ## Fuentes tipográficas
 

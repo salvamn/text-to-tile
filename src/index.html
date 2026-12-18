@@ -49,10 +49,18 @@ header select{min-height:34px;padding:6px 8px}
   <img class="logo" src="img/icono.png" alt="">
   <div><h1>Text to Tile</h1><p>Escribe el tile con letras, elige los colores y exporta el tileset.</p></div>
   <div class="sp"></div>
-  <div class="row"><button id="bUndo" title="Deshacer (Ctrl+Z)">↶<span class="lg"> Deshacer</span></button><button id="bRedo" title="Rehacer (Ctrl+Y)">↷<span class="lg"> Rehacer</span></button><button id="bOpenTop" title="Abrir un proyecto .json (Ctrl+O)">📂 Abrir</button><button id="bPaste" title="Pega un proyecto JSON o un mapa de texto (Ctrl+Shift+V)">📋 Pegar JSON</button><button id="bAI" title="Arma el pedido para una IA con tu paleta y tamaño">✨ <span class="lg">Pedir a una </span>IA</button><button id="bGuide" title="Muestra la guía de primeros pasos">Guía</button><button id="bExample" title="Carga el proyecto de ejemplo (se puede deshacer)">Ejemplo</button><button id="bNew" title="Empieza un proyecto en blanco (se puede deshacer)">Nuevo</button><button id="bHelp">Atajos</button><button id="bAbout" title="Versión, licencia y créditos">Acerca de</button><select id="selLang" aria-label="Idioma" title="Idioma"><option value="es">Español</option><option value="en">English</option></select></div>
+  <div class="row"><button id="bUndo" data-ic="undo-2" title="Deshacer (Ctrl+Z)"><span class="lg">Deshacer</span></button><button id="bRedo" data-ic="redo-2" title="Rehacer (Ctrl+Y)"><span class="lg">Rehacer</span></button><button id="bOpenTop" data-ic="folder-open" title="Abrir un proyecto .json (Ctrl+O)">Abrir</button><button id="bPaste" data-ic="clipboard-paste" title="Pega un proyecto JSON o un mapa de texto (Ctrl+Shift+V)">Pegar JSON</button><button id="bAI" data-ic="sparkles" title="Arma el pedido para una IA con tu paleta y tamaño"><span class="lg">Pedir a una </span>IA</button><button id="bGuide" data-ic="book-open" title="Muestra la guía de primeros pasos"><span class="lg">Guía</span></button><button id="bExample" data-ic="layout-template" title="Carga el proyecto de ejemplo (se puede deshacer)"><span class="lg">Ejemplo</span></button><button id="bNew" data-ic="file-plus" title="Empieza un proyecto en blanco (se puede deshacer)"><span class="lg">Nuevo</span></button><button id="bHelp" data-ic="keyboard" title="Atajos de teclado"><span class="lg">Atajos</span></button><button id="bAbout" data-ic="info" title="Versión, licencia y créditos"><span class="lg">Acerca de</span></button><select id="selLang" aria-label="Idioma" title="Idioma"><option value="es">Español</option><option value="en">English</option></select></div>
 </header>
 
 <style>
+/* íconos (Lucide) */
+.ic{width:16px;height:16px;flex:none;vertical-align:-3px;stroke-width:2}
+button[data-ic]{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.tools button[data-ic]{gap:5px}
+.tab[data-ic]{display:inline-flex;align-items:center;gap:6px}
+.icl{display:inline-flex;align-items:center;gap:6px}
+#chkList li{display:flex;gap:8px;align-items:flex-start}#chkList li .ic{margin-top:3px}
+#chkList .err .ic{color:#ff6b81}#chkList .warn .ic{color:#ffb84d}#chkList .info .ic{color:#4cc2ff}#chkList .ok .ic{color:#5dd39e}
 /* columnas laterales que se achican con la ventana; el centro usa lo que queda */
 main{display:grid;grid-template-columns:clamp(232px,20vw,300px) minmax(0,1fr) clamp(252px,22vw,330px);gap:0;min-height:calc(100vh - 60px)}
 @media(min-width:1000px){main{min-height:0}}
@@ -116,28 +124,28 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
   <div class="box">
     <h2>Herramientas</h2>
     <div class="tools" id="tools">
-      <button data-t="pen" title="Lápiz (B)">✎ Lápiz</button>
-      <button data-t="eraser" title="Borrador (E)">⌫ Borrar</button>
-      <button data-t="fill" title="Relleno (G)">▧ Relleno</button>
-      <button data-t="pick" title="Cuentagotas (I)">⊙ Tomar</button>
-      <button data-t="line" title="Línea (L): arrastra de un punto a otro">╱ Línea</button>
-      <button data-t="rect" title="Rectángulo (R): arrastra de esquina a esquina">▭ Rect.</button>
-      <button id="bRectFill" title="Rectángulo relleno o solo borde">■ Relleno: no</button>
-      <button data-t="sel" title="Seleccionar (S): arrastra para elegir una zona y cópiala, córtala o bórrala">⬚ Selec.</button>
+      <button data-t="pen" data-ic="pencil" title="Lápiz (B)">Lápiz</button>
+      <button data-t="eraser" data-ic="eraser" title="Borrador (E)">Borrar</button>
+      <button data-t="fill" data-ic="paint-bucket" title="Relleno (G)">Relleno</button>
+      <button data-t="pick" data-ic="pipette" title="Cuentagotas (I)">Tomar</button>
+      <button data-t="line" data-ic="slash" title="Línea (L): arrastra de un punto a otro">Línea</button>
+      <button data-t="rect" data-ic="square" title="Rectángulo (R): arrastra de esquina a esquina">Rect.</button>
+      <button id="bRectFill" data-ic="box" title="Rectángulo relleno o solo borde">Relleno: no</button>
+      <button data-t="sel" data-ic="square-dashed" title="Seleccionar (S): arrastra para elegir una zona y cópiala, córtala o bórrala">Selec.</button>
     </div>
     <div id="selBar" hidden>
-      <div class="row"><button id="bSelCopy" title="Copiar (Ctrl+C)">Copiar</button><button id="bSelCut" title="Cortar (Ctrl+X)">Cortar</button><button id="bSelPaste" title="Pegar (Ctrl+V): clic donde va la esquina">Pegar</button><button id="bSelDel" title="Borrar (Supr)">Borrar</button></div>
+      <div class="row"><button id="bSelCopy" data-ic="copy" title="Copiar (Ctrl+C)">Copiar</button><button id="bSelCut" data-ic="scissors" title="Cortar (Ctrl+X)">Cortar</button><button id="bSelPaste" data-ic="clipboard-paste" title="Pegar (Ctrl+V): clic donde va la esquina">Pegar</button><button id="bSelDel" data-ic="trash-2" title="Borrar (Supr)">Borrar</button></div>
       <p class="muted" id="selInfo" style="margin:6px 0 0;font-size:12px"></p>
     </div>
     <div class="row" style="margin-top:8px">
       <span class="muted" style="font-size:13px">Espejo</span>
-      <button id="bMirH" title="Espejo horizontal (M): lo que pintas a un lado se copia al otro">⇹ Horizontal</button>
-      <button id="bMirV" title="Espejo vertical (N): copia arriba/abajo">⇳ Vertical</button>
+      <button id="bMirH" data-ic="columns-2" title="Espejo horizontal (M): lo que pintas a un lado se copia al otro">Horizontal</button>
+      <button id="bMirV" data-ic="rows-2" title="Espejo vertical (N): copia arriba/abajo">Vertical</button>
     </div>
     <div class="row" style="margin-top:8px">
-      <button id="bShL" title="Desplazar a la izquierda (con vuelta)">←</button><button id="bShU" title="Desplazar arriba">↑</button><button id="bShD" title="Desplazar abajo">↓</button><button id="bShR" title="Desplazar a la derecha">→</button>
+      <button id="bShL" data-ic="arrow-left" title="Desplazar a la izquierda (con vuelta)" aria-label="Desplazar a la izquierda"></button><button id="bShU" data-ic="arrow-up" title="Desplazar arriba" aria-label="Desplazar arriba"></button><button id="bShD" data-ic="arrow-down" title="Desplazar abajo" aria-label="Desplazar abajo"></button><button id="bShR" data-ic="arrow-right" title="Desplazar a la derecha" aria-label="Desplazar a la derecha"></button>
       <button id="bHalf" title="Desplaza medio tile para revisar las costuras en el centro">½ Centro</button>
-      <button id="bFlipH" title="Voltear horizontal">⇋</button><button id="bFlipV" title="Voltear vertical">⇵</button>
+      <button id="bFlipH" data-ic="flip-horizontal-2" title="Voltear horizontal" aria-label="Voltear horizontal"></button><button id="bFlipV" data-ic="flip-vertical-2" title="Voltear vertical" aria-label="Voltear vertical"></button>
     </div>
     <div class="row" style="margin-top:8px"><button id="bClear">Limpiar lienzo</button></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">Clic izquierdo pinta con el color activo, clic derecho borra (pone «.»).</p>
@@ -149,15 +157,15 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
     </select><select id="recBio" aria-label="Colores" title="Colores del bioma">
       <option value="recipe">Colores de la receta</option><option value="snow">Nieve</option><option value="desert">Desierto</option><option value="cave">Cueva de cristal</option><option value="volcano">Volcán</option><option value="swamp">Pantano</option>
     </select></div>
-    <div class="row" style="margin-top:8px"><button class="pri" id="bRec" title="Crea el tile en el lienzo, del tamaño actual, con colores de tu paleta o nuevos">✦ Crear tile</button><button id="bRecSeed" title="Otra versión de la misma receta">🎲 Otra</button><button id="bBiome" title="Añade a la bandeja un set completo del bioma elegido: suelo, tierra, piedra, ladrillo, agua o lava y más">🌲 Pack de bioma</button></div>
-    <div class="row" style="margin-top:8px"><button id="bShade" title="Agrega luz arriba a la izquierda y sombra abajo a la derecha donde el dibujo toca lo transparente">☀ Sombrear</button><button id="bOutline" title="Dibuja un contorno oscuro alrededor del dibujo">◻ Contorno</button><button id="bCheck" title="Busca problemas comunes: bordes que no encajan, píxeles sueltos, colores casi iguales">🔍 Revisar</button></div>
+    <div class="row" style="margin-top:8px"><button class="pri" id="bRec" data-ic="wand-sparkles" title="Crea el tile en el lienzo, del tamaño actual, con colores de tu paleta o nuevos">Crear tile</button><button id="bRecSeed" data-ic="dices" title="Otra versión de la misma receta">Otra</button><button id="bBiome" data-ic="trees" title="Añade a la bandeja un set completo del bioma elegido: suelo, tierra, piedra, ladrillo, agua o lava y más">Pack de bioma</button></div>
+    <div class="row" style="margin-top:8px"><button id="bShade" title="Agrega luz arriba a la izquierda y sombra abajo a la derecha donde el dibujo toca lo transparente" data-ic="sun">Sombrear</button><button id="bOutline" data-ic="scan" title="Dibuja un contorno oscuro alrededor del dibujo">Contorno</button><button id="bCheck" title="Busca problemas comunes: bordes que no encajan, píxeles sueltos, colores casi iguales" data-ic="search-check">Revisar</button></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">Las recetas se repiten sin cortes. Todo se puede deshacer con Ctrl+Z.</p>
   </div>
   <div class="box" id="boxPal">
     <h2>Paletas (mismo dibujo, otros colores)</h2>
     <div class="row" style="margin-bottom:6px">
       <select id="selSet" aria-label="Paleta activa" style="flex:1"></select>
-      <button id="bSetPrev" title="Paleta anterior ([)">◀</button><button id="bSetNext" title="Paleta siguiente (])">▶</button>
+      <button id="bSetPrev" data-ic="chevron-left" title="Paleta anterior ([)" aria-label="Paleta anterior"></button><button id="bSetNext" data-ic="chevron-right" title="Paleta siguiente (])" aria-label="Paleta siguiente"></button>
     </div>
     <div class="row" style="margin-bottom:12px">
       <input type="text" id="inSetName" aria-label="Nombre de la paleta" style="flex:1" placeholder="Nombre de la paleta">
@@ -216,9 +224,9 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
     <ol id="guideSteps"></ol>
   </div>
   <nav class="tabs" id="ctabs" aria-label="Secciones del centro">
-    <button class="tab" data-tab="tile">✎ Tile y texto</button>
-    <button class="tab" data-tab="scene">▦ Escena</button>
-    <button class="tab" data-tab="auto">◩ Terreno</button>
+    <button class="tab" data-tab="tile" data-ic="type">Tile y texto</button>
+    <button class="tab" data-tab="scene" data-ic="map">Escena</button>
+    <button class="tab" data-tab="auto" data-ic="mountain">Terreno</button>
   </nav>
 <div class="pan tileGrid" data-panel="tile"><div class="tileL">
   <div class="ctrTop">
@@ -250,13 +258,13 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
     <div class="row" style="margin-top:6px">
       <button id="bFrAdd" title="Nuevo cuadro copiando el actual">+ Cuadro</button>
       <button id="bFrBlank" title="Nuevo cuadro vacío">+ Vacío</button>
-      <button id="bFrL" title="Mover a la izquierda">◀</button><button id="bFrR" title="Mover a la derecha">▶</button>
+      <button id="bFrL" data-ic="chevron-left" title="Mover a la izquierda" aria-label="Mover a la izquierda"></button><button id="bFrR" data-ic="chevron-right" title="Mover a la derecha" aria-label="Mover a la derecha"></button>
       <button id="bFrDel">Eliminar cuadro</button>
       <label class="ck"><input type="checkbox" id="ckOnion"> Papel cebolla</label>
     </div>
     <div class="row" style="margin-top:8px">
       <canvas id="anv" class="checker" width="16" height="16"></canvas>
-      <button id="bPlay" class="pri">▶ Reproducir</button>
+      <button id="bPlay" class="pri" data-ic="play">Reproducir</button>
       <label class="muted">Velocidad <input type="number" id="inFps" min="1" max="30" value="6"> cuadros/s</label>
     </div>
     <div class="row" style="margin-top:8px">
@@ -282,7 +290,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
     <div class="row" id="repRow" style="margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)">
       <strong style="font-size:13px">Cambiar</strong>
       <input type="text" id="repFrom" maxlength="2" aria-label="Símbolo a buscar" style="width:44px;text-align:center;font:700 15px var(--mono)" placeholder="A">
-      <button id="repSwapBtn" title="Invertir: buscar el otro símbolo" style="padding:4px 8px;min-height:30px">⇄</button>
+      <button id="repSwapBtn" title="Invertir: buscar el otro símbolo" style="padding:4px 8px;min-height:30px" data-ic="arrow-left-right" aria-label="Invertir"></button>
       <input type="text" id="repTo" maxlength="2" aria-label="Símbolo nuevo" style="width:44px;text-align:center;font:700 15px var(--mono)" placeholder="O">
       <select id="repScope" aria-label="Dónde cambiar">
         <option value="frame">en este cuadro</option>
@@ -294,8 +302,8 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
       <span id="repInfo" class="muted" style="font-size:12px"></span>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="pri" id="bParse">▼ Pintar en el lienzo</button>
-      <button id="bGen">▲ Generar texto desde el lienzo</button>
+      <button class="pri" id="bParse" data-ic="arrow-down-to-line">Pintar en el lienzo</button>
+      <button id="bGen" data-ic="arrow-up-from-line">Generar texto desde el lienzo</button>
       <button id="bCopyTxt">Copiar texto</button>
       <button id="bSample">Mapa de ejemplo</button>
     </div>
@@ -350,9 +358,9 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
       <button id="bScSize">Aplicar</button>
       <select id="scMode" aria-label="Pincel de la escena"></select>
       <select id="scLayer" aria-label="Capa" title="Capa donde se pintan los tiles: el frente queda encima del fondo (árboles, rocas, decoración)"><option value="base">Capa: fondo</option><option value="deco">Capa: frente</option></select>
-      <button id="bScSel" title="Arrastra sobre la escena para guardar una zona como sello y repetirla">▣ Crear sello</button>
+      <button id="bScSel" title="Arrastra sobre la escena para guardar una zona como sello y repetirla" data-ic="stamp">Crear sello</button>
       <button id="bScDelStamp" hidden>Borrar sello</button>
-      <button id="bScGen" title="Arma un nivel de plataformas al azar con tu set de terreno o con los tiles de la bandeja">🎲 Generar nivel</button>
+      <button id="bScGen" title="Arma un nivel de plataformas al azar con tu set de terreno o con los tiles de la bandeja" data-ic="dices">Generar nivel</button>
       <button id="bScFloor" title="Llena la fila de abajo con el pincel elegido">Llenar suelo</button>
       <button id="bScClear">Vaciar escena</button>
       <label class="ck"><input type="checkbox" id="ckScGrid" checked> Cuadrícula</label>
@@ -405,7 +413,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
     <div class="row" style="margin-top:8px">
       <button id="bTLoad" title="También con doble clic">Editar</button>
       <button id="bTRep">Reemplazar</button>
-      <button id="bTL" title="Mover a la izquierda">◀</button><button id="bTR" title="Mover a la derecha">▶</button>
+      <button id="bTL" data-ic="chevron-left" title="Mover a la izquierda" aria-label="Mover a la izquierda"></button><button id="bTR" data-ic="chevron-right" title="Mover a la derecha" aria-label="Mover a la derecha"></button>
       <button id="bTDel">Eliminar</button>
     </div>
     <p id="trayInfo" class="muted" style="margin:8px 0 0;font-size:12px"></p>
@@ -469,7 +477,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
       <button id="eJson">Guardar .json</button>
       <button id="bOpen">Abrir .json</button>
       <button id="eCopyJson" style="grid-column:1/-1">Copiar proyecto como JSON</button>
-      <button id="bImport" style="grid-column:1/-1" title="Convierte una imagen en letras: como tile o cortada en tiles para la bandeja. También puedes arrastrarla a la ventana.">🖼 Importar imagen PNG</button>
+      <button id="bImport" style="grid-column:1/-1" title="Convierte una imagen en letras: como tile o cortada en tiles para la bandeja. También puedes arrastrarla a la ventana." data-ic="image-up">Importar imagen PNG</button>
     </div>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
     <input type="file" id="imgIn" accept="image/png,image/gif,image/webp,image/bmp,image/jpeg" hidden>
@@ -544,7 +552,7 @@ footer.brand .sp{flex:1}
   <span class="sp"></span>
   <span>Hecho por</span><img src="img/cleridor-simbolo-claro.png" alt="Logo de Cleridor"><a href="https://cleridor.cl" target="_blank" rel="noopener">Cleridor · cleridor.cl</a>
 </footer>
-<div id="upd" role="status" hidden><b>✨ Text to Tile</b><span id="updTxt"></span><div class="row"><button class="pri" id="bUpdGo">Instalar y reiniciar</button><button id="bUpdLater">Más tarde</button></div></div>
+<div id="upd" role="status" hidden><b data-ic="sparkles" class="icl">Text to Tile</b><span id="updTxt"></span><div class="row"><button class="pri" id="bUpdGo">Instalar y reiniciar</button><button id="bUpdLater">Más tarde</button></div></div>
 <div id="about" role="dialog" aria-modal="true" aria-labelledby="aboutT"><div>
   <div class="top"><img src="img/icono.png" alt=""><div><h2 id="aboutT">Text to Tile</h2><span class="muted">Versión <span id="aboutVer">0.2.0</span></span></div></div>
   <p>Crea tiles y tilesets de pixel art escribiendo letras y eligiendo colores, sin necesidad de saber dibujar.</p>
@@ -579,7 +587,7 @@ footer.brand .sp{flex:1}
 </div></div>
 <div id="aiDlg" role="dialog" aria-modal="true" aria-labelledby="aiT"><div>
   <h2 id="aiT">Pedir un tile a una IA</h2>
-  <p>Describe lo que quieres y copia el pedido en ChatGPT, Claude, Gemini u otra IA. El pedido ya lleva tu tamaño, tu paleta y el formato que Text to Tile entiende. Luego pega la respuesta con <b>📋 Pegar JSON</b>.</p>
+  <p>Describe lo que quieres y copia el pedido en ChatGPT, Claude, Gemini u otra IA. El pedido ya lleva tu tamaño, tu paleta y el formato que Text to Tile entiende. Luego pega la respuesta con <b>Pegar JSON</b>.</p>
   <label class="f">¿Qué quieres?<textarea id="aiWhat" placeholder="Ej.: suelo de pasto de bosque oscuro con algunas flores"></textarea></label>
   <div class="grid">
     <label class="f">Qué pedir<select id="aiKind">
@@ -602,7 +610,7 @@ footer.brand .sp{flex:1}
   <label class="ck"><input type="checkbox" id="aiSeam" checked> Que se repita sin cortes (bordes que encajan)</label>
   <p class="muted" id="aiInfo"></p>
   <textarea id="aiOut" readonly spellcheck="false"></textarea>
-  <div class="bt"><button id="bAIX">Cerrar</button><button id="bAIPaste">📋 Ya tengo la respuesta</button><button class="pri" id="bAICopy">Copiar pedido</button></div>
+  <div class="bt"><button id="bAIX">Cerrar</button><button id="bAIPaste" data-ic="clipboard-paste">Ya tengo la respuesta</button><button class="pri" id="bAICopy" data-ic="copy">Copiar pedido</button></div>
 </div></div>
 <div id="paste" role="dialog" aria-modal="true" aria-labelledby="pasteT"><div>
   <h2 id="pasteT">Pegar proyecto o mapa</h2>
@@ -628,6 +636,7 @@ footer.brand .sp{flex:1}
 <li>Doble clic en un color de la paleta: lo pone en «Cambiar» para reemplazarlo</li></ul>
 <button class="pri" id="bHelpX">Entendido</button></div></div>
 
+<script src="icons.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>

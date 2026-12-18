@@ -11,9 +11,17 @@ Text to Tile is made by [Cleridor](https://cleridor.cl) and uses the following t
 | [Tauri](https://tauri.app) (`tauri`, `tauri-build`) | Native window and installer packaging | MIT or Apache-2.0 |
 | [tauri-plugin-dialog](https://github.com/tauri-apps/plugins-workspace) | Native “Save” and “Open” dialogs | MIT or Apache-2.0 |
 | [tauri-plugin-opener](https://github.com/tauri-apps/plugins-workspace) | Opening links in the system browser | MIT or Apache-2.0 |
+| [tauri-plugin-updater](https://github.com/tauri-apps/plugins-workspace) | Automatic updates | MIT or Apache-2.0 |
+| [tauri-plugin-process](https://github.com/tauri-apps/plugins-workspace) | Restarting the app after updating | MIT or Apache-2.0 |
 | [@tauri-apps/cli](https://github.com/tauri-apps/tauri) | Build tool (development only) | MIT or Apache-2.0 |
 
 The Rust libraries that Tauri and its plugins depend on are downloaded at build time and mostly use MIT, Apache-2.0 or similar licenses. To see the full list with their licenses, run `cargo tree` or a tool such as `cargo-about` inside `src-tauri/`.
+
+## Icons
+
+The interface icons are a subset of [Lucide](https://lucide.dev) v1.94.0, included in `src/icons.js`.
+
+- License: ISC — Copyright (c) 2026 Lucide Icons and Contributors. Use, copying, modification and distribution with or without fee are permitted, provided this notice is kept.
 
 ## Fonts
 

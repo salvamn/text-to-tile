@@ -16,7 +16,7 @@ Made for game makers who can't draw.
 
 **English** · [Español](README.md)
 
-### [⬇ Download for Windows (setup.exe)](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)
+### [Download for Windows (setup.exe)](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)
 
 <sub>Other platforms and versions: <a href="https://github.com/salvamn/text-to-tile/releases">Releases</a></sub>
 
@@ -52,13 +52,13 @@ The app is in **Spanish and English**: switch languages from the selector in the
 - **Tileset tray:** build the tile sheet with no margins, in as many columns as you want.
 - **Terrain set:** from a single grass-topped ground tile, the 16 pieces to build levels are created (3×3 block, pillar, platform and single block).
 - **Scene view with terrain brush:** paint the level like squares on a grid and each cell picks its own piece: grass where there is air, edges, corners and interior. You can also place single tiles from the tray.
-- **Scene with layers, stamps and levels:** a front layer to decorate on top of the background (exported as a second layer in the `.tmx`), **▣ Make stamp** to save an area and repeat it, and **🎲 Generate level** to build a random platform level with your terrain set.
+- **Scene with layers, stamps and levels:** a front layer to decorate on top of the background (exported as a second layer in the `.tmx`), **Make stamp** to save an area and repeat it, and **Generate level** to build a random platform level with your terrain set.
 - **Animation:** several frames per tile, onion skin and animated tiles.
 - **Random variants** so a long floor doesn't look repetitive.
 - **Recipes:** one click creates grass-topped ground, grass, dirt, stone, brick, water, sand, wood, snow or lava tiles that tile without seams, in the colors of 6 biomes (forest, snow, desert, crystal cave, volcano and swamp).
 - **Biome pack:** fills the tray with a full set of the biome (ground, dirt, stone, brick, water or lava, sand or wood and grass).
-- **☀ Shade and ◻ Outline:** add light at the top left, shadow at the bottom right and a dark border, with shades from your palette or new ones that match.
-- **🔍 Check:** warns if the edges do not match, about stray pixels, nearly identical colors, low contrast or letters with no color, and cleans up stray pixels with one click.
+- **Shade and Outline:** add light at the top left, shadow at the bottom right and a dark border, with shades from your palette or new ones that match.
+- **Check:** warns if the edges do not match, about stray pixels, nearly identical colors, low contrast or letters with no color, and cleans up stray pixels with one click.
 - **Find and replace letters** in the current frame, in the animation or in the whole tray.
 - **Export:** actual-size or scaled PNG with no blur, tileset PNG a **Flame / Tiled** package (`.tmx` + `.tsx` + PNG) and a **Godot 4 / LDtk** package (`TileSet` `.tres` + PNG). The whole project is saved as `.json`.
 - **Import PNG image:** turns a drawing into letters, as one tile or cut into tiles for the tray (skipping empty and repeated ones), with its exact colors or matched to your palette. You can also drag the image onto the window.
@@ -90,7 +90,7 @@ Text to Tile works offline. Your work is saved automatically on your computer; u
 ## Getting started
 
 1. **Pick the colors** in the left column: each color has a letter.
-2. **Type or paste the letter map** in “Text map”. With “Live” on, it is painted when you stop typing. If you have a whole project as JSON, use **📂 Open** or **📋 Paste JSON** in the top bar.
+2. **Type or paste the letter map** in “Text map”. With “Live” on, it is painted when you stop typing. If you have a whole project as JSON, use **Open** or **Paste JSON** in the top bar.
 3. **Touch up by hand** on the canvas: click paints, right click erases, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.
 4. **Check the preview** in 3×3 or 1×3 to see whether the tile fits without seams.
 5. **Save the tile to the tray**, or create a **terrain set** in the **Terrain** tab and paint a level in the **Scene** tab.
@@ -130,7 +130,7 @@ world.add(map);
 
 If you don't know which letters to use, you can ask an AI assistant (Claude, ChatGPT, Gemini…) for the map.
 
-**The easy way: ✨ Ask an AI** (top bar). Type what you want (“grass with flowers”), choose whether you want one tile, a 9-piece **terrain set**, variants or an animation, and the app builds the request with your size and palette. Copy it into the AI and paste its answer with **📋 I have the answer**. The tiles go straight to the tray.
+**The easy way: Ask an AI** (top bar). Type what you want (“grass with flowers”), choose whether you want one tile, a 9-piece **terrain set**, variants or an animation, and the app builds the request with your size and palette. Copy it into the AI and paste its answer with **I have the answer**. The tiles go straight to the tray.
 
 Text to Tile understands the answer exactly as the AI gives it, even with text around it:
 
@@ -185,7 +185,7 @@ Row  2: L M M M L L M M S M L L M M M L
 …
 ```
 
-**Want it even faster?** Ask for the tile as a JSON project and paste it with **📋 Paste JSON** (at the top of the app) or with <kbd>Ctrl</kbd>+<kbd>V</kbd> over the app: its tiles are **added to the tray** with their colors, without erasing what you already have, so you can paste piece by piece until the tileset is done. If a letter already exists with another color, Text to Tile gives it a free letter so nothing changes color. Pasted tiles must be the same size as the tray tiles. To open it as a new project, use **Replace project** in the paste window. Add this at the end of your request:
+**Want it even faster?** Ask for the tile as a JSON project and paste it with **Paste JSON** (at the top of the app) or with <kbd>Ctrl</kbd>+<kbd>V</kbd> over the app: its tiles are **added to the tray** with their colors, without erasing what you already have, so you can paste piece by piece until the tileset is done. If a letter already exists with another color, Text to Tile gives it a free letter so nothing changes color. Pasted tiles must be the same size as the tray tiles. To open it as a new project, use **Replace project** in the paste window. Add this at the end of your request:
 
 ```text
 Give me the result as Text to Tile JSON, in a code block, like this:
@@ -317,6 +317,7 @@ text-to-tile/
 ├─ src/                  Interface (plain HTML, CSS and JavaScript)
 │  ├─ index.html
 │  ├─ app.js
+│  ├─ icons.js           Interface icons (Lucide)
 │  ├─ i18n.js            English translation
 │  ├─ fonts/             Figtree and JetBrains Mono (OFL 1.1)
 │  └─ img/               Icon and Cleridor logo
@@ -379,7 +380,7 @@ Improvements are welcome! Read [CONTRIBUTING.en.md](CONTRIBUTING.en.md) before o
 
 Text to Tile is released under the **[Cleridor Source-Available License](LICENSE)** (the Spanish text prevails; an English translation is included in the same file):
 
-| ✅ You can | ❌ You can't (without written permission) |
+| You can | You can't (without written permission) |
 |---|---|
 | Download and use the app for free, also for commercial games | Redistribute, sell or publish the app or modified versions |
 | Use the tiles and tilesets you create however you like: they are yours | Present it as your own or remove authorship notices |

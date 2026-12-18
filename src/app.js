@@ -197,7 +197,9 @@ function countSyms(){const m=new Map();for(const s of S.grid)m.set(s,(m.get(s)||
 function renderPalCounts(){const c=countSyms();document.querySelectorAll('#pal [data-ct]').forEach(e=>e.textContent=(c.get(e.dataset.ct)||0)+' px');const t=document.querySelector('#pal .n2');if(t)t.textContent=`Reservado · ${c.get('.')||0} px`}
 function setActive(s){S.active=s;const ks=$('knownSym');if(ks)ks.textContent=s;document.querySelectorAll('#pal .pi').forEach(e=>e.classList.toggle('on',(e.dataset.s??S.pal[e.dataset.i]?.s)===s));persist()}
 function setTool(t){if(S.tool==='sel'&&t!=='sel'&&t!=='paste')sel=null;S.tool=t;document.querySelectorAll('#tools button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t||(t==='paste'&&b.dataset.t==='sel')));if(typeof selBar==='function'){selBar();if(typeof draw==='function'&&S.frames[0])draw()}}
-function syncToggles(){$('bMirH').classList.toggle('on',S.mirror.h);$('bMirV').classList.toggle('on',S.mirror.v);$('bRectFill').classList.toggle('on',S.rectFill);$('bRectFill').textContent='■ Relleno: '+(S.rectFill?'sí':'no')}
+// Cambia el texto de un botón con ícono (data-ic) sin perder el ícono.
+function setLabel(el,txt,ic){if(ic)el.dataset.ic=ic;el.textContent=txt;if(window.paintIcons)paintIcons(el.parentElement)}
+function syncToggles(){$('bMirH').classList.toggle('on',S.mirror.h);$('bMirV').classList.toggle('on',S.mirror.v);$('bRectFill').classList.toggle('on',S.rectFill);setLabel($('bRectFill'),'Relleno: '+(S.rectFill?'sí':'no'))}
 $('bMirH').onclick=()=>{S.mirror.h=!S.mirror.h;syncToggles();draw();persist()};
 $('bMirV').onclick=()=>{S.mirror.v=!S.mirror.v;syncToggles();draw();persist()};
 $('bRectFill').onclick=()=>{S.rectFill=!S.rectFill;setTool('rect');syncToggles();persist()};
@@ -452,7 +454,7 @@ function renderTray(){
   const tr=$('tray');S.cols=Math.max(1,Math.min(64,S.cols|0));$('inCols').value=S.cols;
   tr.style.gridTemplateColumns=`repeat(${S.cols},minmax(0,1fr))`;
   tr.innerHTML='';
-  S.tiles.forEach((t,i)=>{const b=document.createElement('button');b.className='tc'+(i===S.sel?' on':'');b.dataset.i=i;b.title=`Tile ${i}${t.name?' · '+t.name:''} (doble clic para editar)`;b.style.setProperty('--ar',t.w/t.h);b.append(tileCanvas(t.grid,t.w,t.h));const n=document.createElement('i'),an=S.anims.find(a=>a.ids.includes(t.id));n.textContent=i+(an?(an.ids[0]===t.id?' ▶'+an.ids.length:' ·'):'');if(an)b.title+=' · animación';b.append(n);b.classList.add('checker');tr.append(b)});
+  S.tiles.forEach((t,i)=>{const b=document.createElement('button');b.className='tc'+(i===S.sel?' on':'');b.dataset.i=i;b.title=`Tile ${i}${t.name?' · '+t.name:''} (doble clic para editar)`;b.style.setProperty('--ar',t.w/t.h);b.append(tileCanvas(t.grid,t.w,t.h));const n=document.createElement('i'),an=S.anims.find(a=>a.ids.includes(t.id));n.textContent=i+(an?(an.ids[0]===t.id?' · '+an.ids.length:' ·'):'');if(an&&an.ids[0]===t.id&&window.ICON){const pi=ICON('play');pi.style.cssText='width:9px;height:9px;margin-left:2px;vertical-align:-1px';n.append(pi)}if(an)b.title+=' · animación';b.append(n);b.classList.add('checker');tr.append(b)});
   $('trayEmpty').style.display=S.tiles.length?'none':'block';
   const has=S.sel>=0&&S.sel<S.tiles.length;['bTLoad','bTRep','bTL','bTR','bTDel'].forEach(id=>$(id).disabled=!has);
   if(S.tiles.length){const rows=Math.ceil(S.tiles.length/S.cols),tw=S.tiles[0].w,th=S.tiles[0].h;$('trayInfo').textContent=`${S.tiles.length} tile${S.tiles.length>1?'s':''} de ${tw}×${th} · hoja ${S.cols} col × ${rows} fila${rows>1?'s':''} = ${S.cols*tw}×${rows*th} px`}else $('trayInfo').textContent='';
@@ -584,7 +586,7 @@ $('bScGen').onclick=()=>{
   if(ti>=0){s.cells=s.cells.map(()=>0);s.terr=Array.from(solid,v=>v?ti:-1);applyTerrains()}
   else{const tp=S.tiles[S.sel>=0?S.sel:0],fl=S.tiles.find(t=>t!==tp)||tp;s.terr=s.terr.map(()=>-1);s.cells=Array.from(solid,(v,i)=>!v?0:(i<W||!solid[i-W])?tp.id:fl.id)}
   renderScene();persist();
-  toast(ti>=0?T('Nivel generado con el terreno «⟨⟩» · 🎲 otra vez para otro').replace('⟨⟩',S.terrains[ti].name):T('Nivel generado con los tiles de la bandeja · crea un set en Terreno para que encajen los bordes'));
+  toast(ti>=0?T('Nivel generado con el terreno «⟨⟩» · «Generar nivel» otra vez para otro').replace('⟨⟩',S.terrains[ti].name):T('Nivel generado con los tiles de la bandeja · crea un set en Terreno para que encajen los bordes'));
 };
 $('eScene').onclick=async()=>{if(!S.tiles.length)return toast('La bandeja está vacía');const k=sc();save(`${fname()}_escena_x${k}.png`,await blobOf(sceneCanvas(k,false)))};
 new ResizeObserver(()=>renderScene()).observe($('scWrap'));
@@ -877,7 +879,7 @@ function renderFrames(){
   S.frames.forEach((g,i)=>{const b=document.createElement('button');b.className='checker'+(i===S.fi?' on':'');b.dataset.i=i;b.title='Cuadro '+(i+1);b.append(tileCanvas(g,S.w,S.h));const n=document.createElement('i');n.textContent=i+1;b.append(n);f.append(b)});
   $('frInfo').textContent=`${S.frames.length} cuadro${S.frames.length>1?'s':''} · editando el ${S.fi+1}`;
   $('bFrDel').disabled=$('bFrL').disabled=$('bFrR').disabled=S.frames.length<2;
-  $('bPlay').textContent=S.play?'■ Detener':'▶ Reproducir';$('inFps').value=S.fps;$('ckOnion').checked=S.onion;
+  setLabel($('bPlay'),S.play?'Detener':'Reproducir',S.play?'square':'play');$('inFps').value=S.fps;$('ckOnion').checked=S.onion;
   drawAnv(S.grid);
 }
 function drawAnv(g){const c=$('anv');c.width=S.w;c.height=S.h;c.getContext('2d').drawImage(tileCanvas(g,S.w,S.h),0,0)}
@@ -923,7 +925,7 @@ function makeVariant(src){
 }
 function renderVars(){
   const v=$('vars');v.innerHTML='';
-  vars.forEach((it,i)=>{const b=document.createElement('button');b.className='checker'+(it.on?' on':'');b.dataset.i=i;b.title='Clic: marcar · doble clic: abrir en el lienzo';b.append(tileCanvas(it.grid,S.w,S.h));const m=document.createElement('i');m.textContent=it.on?'✓':'';b.append(m);v.append(b)});
+  vars.forEach((it,i)=>{const b=document.createElement('button');b.className='checker'+(it.on?' on':'');b.dataset.i=i;b.title='Clic: marcar · doble clic: abrir en el lienzo';b.append(tileCanvas(it.grid,S.w,S.h));const m=document.createElement('i');if(it.on&&window.ICON){const ck=ICON('check');ck.style.cssText='width:12px;height:12px';m.append(ck)}b.append(m);v.append(b)});
   const any=vars.some(x=>x.on);$('bVarAdd').disabled=$('bVarFr').disabled=!any;
 }
 $('bVarGen').onclick=()=>{const n=Math.max(1,Math.min(12,+$('inVarN').value|0||4));vars=Array.from({length:n},()=>({grid:makeVariant(S.grid),on:true,w:S.w,h:S.h}));renderVars()};
@@ -1050,7 +1052,7 @@ const TONE=['sombra','base','medio','luz'];
 function hexName(hex,bio){for(const k of Object.keys(MAT)){const r=ramp(bio,k),i=r.indexOf(hex);if(i>=0)return T(MATNAME[k])+' '+T(TONE[i])}return ''}
 function recipeGrid(kind,bio,seed,W=S.w,H=S.h){const px=recipe(kind,W,H,bio,seed);return px.map(h=>h?ensureColor(h,hexName(h,bio)):'.')}
 let recSeed=1;
-$('bRec').onclick=()=>{push();S.grid=recipeGrid($('recSel').value,$('recBio').value,recSeed);all();toast(T('Tile «⟨⟩» creado · 🎲 para otra versión').replace('⟨⟩',T(RECIPES[$('recSel').value])))};
+$('bRec').onclick=()=>{push();S.grid=recipeGrid($('recSel').value,$('recBio').value,recSeed);all();toast(T('Tile «⟨⟩» creado · «Otra» para otra versión').replace('⟨⟩',T(RECIPES[$('recSel').value])))};
 $('bRecSeed').onclick=()=>{recSeed=(recSeed*48271)%2147483647||1;$('bRec').click()};
 $('bBiome').onclick=()=>{
   const bio=$('recBio').value==='recipe'?'forest':$('recBio').value,W=S.w,H=S.h;
@@ -1104,7 +1106,7 @@ function checkTile(){
   if(iso>Math.max(2,W*H/40))F.push({k:'warn',t:T('Hay ⟨⟩ píxeles sueltos (sin vecinos del mismo color): el tile puede verse con ruido.').replace('⟨⟩',iso),fix:'iso'});
   const up=used.map(c=>pal.get(c)).filter(Boolean);
   for(let i=0;i<up.length;i++)for(let j=i+1;j<up.length;j++)if(dist(up[i].hex,up[j].hex)<180)F.push({k:'info',t:T('«⟨⟩» y «⟨⟩» casi no se distinguen (⟨⟩ y ⟨⟩). Podrías usar solo uno.').replace('⟨⟩',up[i].s).replace('⟨⟩',up[j].s).replace('⟨⟩',up[i].hex).replace('⟨⟩',up[j].hex)});
-  if(up.length>1){const ls=up.map(p=>lum(p.hex)),rg=Math.max(...ls)-Math.min(...ls);if(rg<45)F.push({k:'info',t:T('Poco contraste: los colores usados tienen un brillo muy parecido. Prueba «☀ Sombrear».')})}
+  if(up.length>1){const ls=up.map(p=>lum(p.hex)),rg=Math.max(...ls)-Math.min(...ls);if(rg<45)F.push({k:'info',t:T('Poco contraste: los colores usados tienen un brillo muy parecido. Prueba «Sombrear».')})}
   if(used.length>Math.max(8,Math.round(Math.sqrt(W*H)/1.4)))F.push({k:'info',t:T('Usa ⟨⟩ colores: en pixel art suele verse mejor con menos.').replace('⟨⟩',used.length)});
   if(!F.length)F.push({k:'ok',t:T('Todo bien: no encontré problemas.')});
   return F;
@@ -1115,8 +1117,8 @@ function fixIsolated(){const W=S.w,H=S.h,g=S.grid,out=g.slice();let n=0;
     if(nb>=5&&!same&&cnt.size){out[y*W+x]=[...cnt].sort((a,b)=>b[1]-a[1])[0][0];n++}}
   return{out,n}}
 function showCheck(){
-  const F=checkTile(),ul=$('chkList');ul.innerHTML='';const ic={err:'⛔',warn:'⚠️',info:'💡',ok:'✅'};
-  F.forEach(f=>{const li=document.createElement('li');li.textContent=ic[f.k]+' '+f.t;if(f.fix==='iso'){const b=document.createElement('button');b.textContent=T('Limpiar sueltos');b.style.marginLeft='8px';b.onclick=()=>{const r=fixIsolated();push();S.grid=r.out;all();toast(T('⟨⟩ píxeles sueltos limpiados').replace('⟨⟩',r.n));showCheck()};li.append(b)}ul.append(li)});
+  const F=checkTile(),ul=$('chkList');ul.innerHTML='';const ic={err:'circle-x',warn:'triangle-alert',info:'lightbulb',ok:'circle-check'};
+  F.forEach(f=>{const li=document.createElement('li');li.className=f.k;const sp=document.createElement('span');sp.textContent=f.t;li.append(window.ICON?ICON(ic[f.k]):'',sp);if(f.fix==='iso'){const b=document.createElement('button');b.textContent=T('Limpiar sueltos');b.style.marginLeft='8px';b.onclick=()=>{const r=fixIsolated();push();S.grid=r.out;all();toast(T('⟨⟩ píxeles sueltos limpiados').replace('⟨⟩',r.n));showCheck()};li.append(b)}ul.append(li)});
   $('chkDlg').classList.add('v');
 }
 $('bCheck').onclick=showCheck;$('bChkX').onclick=()=>$('chkDlg').classList.remove('v');
@@ -1343,7 +1345,7 @@ const TABOF={boxScene:['scene'],boxTray:[null,'tray'],boxExp:[null,'exp'],boxTxt
 
 /* ---------- guía y proyectos base ---------- */
 const STEPS=[
- ['boxPal','Cada color tiene una <b>letra</b>. Cambia un color y todo el dibujo se recolorea; prueba otra paleta con ◀ ▶.'],
+ ['boxPal','Cada color tiene una <b>letra</b>. Cambia un color y todo el dibujo se recolorea; prueba otra paleta con las flechas de «Paletas».'],
  ['boxTxt','El tile es un <b>mapa de letras</b>. Cambia algunas letras y pulsa «Pintar en el lienzo».'],
  ['wrap','<b>Retoca a mano</b>: clic pinta con el color activo, clic derecho borra. Ctrl+Z deshace.'],
  ['prevBox','La <b>vista previa</b> repite el tile (3×3 o 1×3) para ver si encaja sin costuras.'],
