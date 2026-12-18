@@ -89,6 +89,8 @@ Text to Tile funciona sin conexión a internet. Tu trabajo se guarda solo en el 
 
 ## Primeros pasos
 
+> **¿Partes de cero?** Lee el **[Manual de Text to Tile (PDF)](docs/manual/Manual-Text-to-Tile.pdf)**: explica todo con palabras simples, trae un tutorial paso a paso, capturas y un glosario con cada palabra técnica.
+
 1. **Elige los colores** en la columna izquierda: cada color tiene una letra.
 2. **Escribe o pega el mapa de letras** en «Mapa de texto». Con «En vivo» activado se pinta al dejar de escribir. Si tienes un proyecto completo en JSON, usa **Abrir** o **Pegar JSON** en la barra de arriba.
 3. **Retoca a mano** en el lienzo: clic pinta, clic derecho borra, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.
@@ -329,6 +331,7 @@ text-to-tile/
 │  └─ tauri.conf.json    Nombre, versión e instaladores
 ├─ assets/app-icon.png   Ícono original (1024×1024)
 ├─ docs/img/             Capturas e imágenes del README
+├─ docs/manual/          Manual en PDF (español e inglés)
 ├─ scripts/              generar-setup.ps1: crea el setup de Windows en tu PC
 └─ .github/workflows/    Instaladores, versión web y releases (todo manual)
 ```

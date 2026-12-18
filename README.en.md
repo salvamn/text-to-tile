@@ -89,6 +89,8 @@ Text to Tile works offline. Your work is saved automatically on your computer; u
 
 ## Getting started
 
+> **Starting from zero?** Read the **[Text to Tile Manual (PDF)](docs/manual/Text-to-Tile-Manual-en.pdf)**: it explains everything in plain words, with a step-by-step tutorial, screenshots and a glossary of every technical word.
+
 1. **Pick the colors** in the left column: each color has a letter.
 2. **Type or paste the letter map** in “Text map”. With “Live” on, it is painted when you stop typing. If you have a whole project as JSON, use **Open** or **Paste JSON** in the top bar.
 3. **Touch up by hand** on the canvas: click paints, right click erases, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.
@@ -329,6 +331,7 @@ text-to-tile/
 │  └─ tauri.conf.json    Name, version and installers
 ├─ assets/app-icon.png   Original icon (1024×1024)
 ├─ docs/img/             Screenshots and README images
+├─ docs/manual/          PDF manual (Spanish and English)
 ├─ scripts/              generar-setup.ps1: builds the Windows setup on your PC
 └─ .github/workflows/    Installers, web version and releases (all manual)
 ```
