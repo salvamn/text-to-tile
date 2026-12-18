@@ -32,6 +32,7 @@
     'código disponible de Cleridor. Puedes usar Text to Tile gratis, también para juegos comerciales, y todo lo que crees con él es tuyo. Puedes ver el código y proponer mejoras, pero no redistribuirlo, venderlo ni publicarlo como propio. Detalles en el archivo LICENSE.': 'Cleridor source-available license. You can use Text to Tile for free, also for commercial games, and everything you create with it is yours. You can read the code and propose improvements, but not redistribute it, sell it or publish it as your own. Details in the LICENSE file.',
     'Componentes de terceros:': 'Third-party components:',
     'Fuentes Figtree y JetBrains Mono (SIL Open Font License 1.1)': 'Figtree and JetBrains Mono fonts (SIL Open Font License 1.1)',
+    'Íconos Lucide (ISC)': 'Lucide icons (ISC)',
     'Paletas PICO-8, Sweetie 16 y Endesga 32 (colores publicados en lospec.com)': 'PICO-8, Sweetie 16 and Endesga 32 palettes (colors published on lospec.com)',
     '© 2026 Cleridor. «Text to Tile», «Cleridor» y sus logos son marcas de Cleridor.': '© 2026 Cleridor. “Text to Tile”, “Cleridor” and their logos are trademarks of Cleridor.',
     'Cerrar': 'Close',
@@ -342,6 +343,9 @@
     'Paleta siguiente': 'Next palette',
     'Prueba «Sombrear».': 'Try “Shade”.',
     'Poco contraste: los colores usados tienen un brillo muy parecido. Prueba «Sombrear».': 'Low contrast: the colors used have very similar brightness. Try “Shade”.',
+
+    // Manual
+    'Manual (PDF)': 'Manual (PDF)', 'Abre el manual completo en PDF, para empezar desde cero': 'Opens the full PDF manual, to start from zero', 'No pude abrir el manual.': 'Could not open the manual.',
 
     // Atajos
     'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',

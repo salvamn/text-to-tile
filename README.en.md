@@ -89,7 +89,7 @@ Text to Tile works offline. Your work is saved automatically on your computer; u
 
 ## Getting started
 
-> **Starting from zero?** Read the **[Text to Tile Manual (PDF)](docs/manual/Text-to-Tile-Manual-en.pdf)**: it explains everything in plain words, with a step-by-step tutorial, screenshots and a glossary of every technical word.
+> **Starting from zero?** Read the **[Text to Tile Manual (PDF)](docs/manual/Text-to-Tile-Manual-en.pdf)**: it explains everything in plain words, with a step-by-step tutorial, screenshots and a glossary of every technical word. It also comes inside the installer: open it with the **Manual (PDF)** button in the Guide, Shortcuts or About.
 
 1. **Pick the colors** in the left column: each color has a letter.
 2. **Type or paste the letter map** in “Text map”. With “Live” on, it is painted when you stop typing. If you have a whole project as JSON, use **Open** or **Paste JSON** in the top bar.
