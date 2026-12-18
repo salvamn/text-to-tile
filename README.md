@@ -70,6 +70,10 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 
 **Windows:** descarga directa del instalador de la última versión → **[Text-to-Tile-setup.exe](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)**
 
+**Sin instalar nada:** usa la versión web en **[salvamn.github.io/text-to-tile](https://salvamn.github.io/text-to-tile/)**. Tu trabajo se guarda en ese navegador y los archivos se descargan en tu carpeta de Descargas.
+
+La app instalada busca versiones nuevas una vez al día y te avisa; también puedes buscarlas en **Acerca de → Buscar actualizaciones**.
+
 Para otras plataformas o versiones anteriores, entra a **[Releases](https://github.com/salvamn/text-to-tile/releases)**:
 
 | Sistema | Archivo |
@@ -325,7 +329,7 @@ text-to-tile/
 ├─ assets/app-icon.png   Ícono original (1024×1024)
 ├─ docs/img/             Capturas e imágenes del README
 ├─ scripts/              generar-setup.ps1: crea el setup de Windows en tu PC
-└─ .github/workflows/    Compilación de instaladores en GitHub Actions
+└─ .github/workflows/    Instaladores, versión web y releases (todo manual)
 ```
 
 ### Publicar una versión
@@ -336,6 +340,36 @@ text-to-tile/
 4. GitHub Actions compila los instaladores de Windows, macOS y Linux y crea un **borrador de release** con la etiqueta `v<versión>`. Revísalo y publícalo desde la pestaña Releases.
 
 Los workflows **solo se ejecutan a mano**. Para probar un instalador de Windows sin publicar nada, usa **Actions → «Compilar» → «Run workflow»** y elige la rama; el instalador queda como artefacto en esa ejecución.
+
+### Versión web (GitHub Pages)
+
+`.github/workflows/web.yml` publica la carpeta `src/` en GitHub Pages. Es gratis en un repositorio público y **solo se ejecuta a mano**.
+
+1. Una sola vez: **Settings → Pages → Source: GitHub Actions**.
+2. Cada vez que quieras actualizar la web: **Actions → «Publicar web» → Run workflow**.
+3. Queda en https://salvamn.github.io/text-to-tile/.
+
+### Actualizaciones automáticas
+
+La app usa el actualizador de Tauri: busca `latest.json` en el último release, descarga el instalador nuevo, revisa su firma y se reinicia. Para activarlo hace falta una clave de firma, **una sola vez**:
+
+1. Genera la clave en tu PC (te pedirá una contraseña; guárdala):
+
+   ```powershell
+   npm run tauri signer generate -- -w "$HOME\.tauri\text-to-tile.key"
+   ```
+
+2. Copia el contenido de `text-to-tile.key.pub` en `src-tauri/tauri.conf.json`, en `plugins.updater.pubkey`.
+3. Guarda la clave privada y su contraseña como secretos del repositorio (**Settings → Secrets and variables → Actions**), o con GitHub CLI:
+
+   ```powershell
+   Get-Content "$HOME\.tauri\text-to-tile.key" -Raw | gh secret set TAURI_SIGNING_PRIVATE_KEY
+   gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+   ```
+
+4. Desde entonces, «Publicar versión» firma los instaladores y sube `latest.json`.
+
+**No pierdas la clave privada:** sin ella, las copias instaladas ya no podrán actualizarse solas. Solo se actualizan las versiones que ya traen la clave pública, así que la primera versión con la clave hay que instalarla a mano. Mientras `pubkey` esté vacío, la app no busca actualizaciones y «Publicar versión» funciona igual que antes. El script `generar-setup.ps1` no firma nada.
 
 ## Contribuir
 

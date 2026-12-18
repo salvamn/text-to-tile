@@ -8,6 +8,8 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- **Automatic updates** (turned on once the signing key is set up): new-version notice and **About → Check for updates**.
+- Manual **“Publicar web”** workflow for the web version on GitHub Pages.
 - **Select** tool to copy, cut, paste and delete areas (also between tiles).
 - Linked text and canvas: the letter under the mouse is highlighted in the text and the text cursor marks its pixel.
 - Tablet: two-finger zoom and pan, and bigger buttons on touch screens.

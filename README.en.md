@@ -70,6 +70,10 @@ The app is in **Spanish and English**: switch languages from the selector in the
 
 **Windows:** direct download of the latest version's installer → **[Text-to-Tile-setup.exe](https://github.com/salvamn/text-to-tile/releases/latest/download/Text-to-Tile-setup.exe)**
 
+**Without installing anything:** use the web version at **[salvamn.github.io/text-to-tile](https://salvamn.github.io/text-to-tile/)**. Your work is saved in that browser and files are downloaded to your Downloads folder.
+
+The installed app checks for new versions once a day and lets you know; you can also check in **About → Check for updates**.
+
 For other platforms or older versions, go to **[Releases](https://github.com/salvamn/text-to-tile/releases)**:
 
 | System | File |
@@ -325,7 +329,7 @@ text-to-tile/
 ├─ assets/app-icon.png   Original icon (1024×1024)
 ├─ docs/img/             Screenshots and README images
 ├─ scripts/              generar-setup.ps1: builds the Windows setup on your PC
-└─ .github/workflows/    Installer builds on GitHub Actions
+└─ .github/workflows/    Installers, web version and releases (all manual)
 ```
 
 ### Releasing a version
@@ -336,6 +340,36 @@ text-to-tile/
 4. GitHub Actions builds the Windows, macOS and Linux installers and creates a **draft release** tagged `v<version>`. Review it and publish it from the Releases tab.
 
 Workflows **only run manually**. To try a Windows installer without publishing anything, use **Actions → “Compilar” → “Run workflow”** and pick the branch; the installer is left as an artifact of that run.
+
+### Web version (GitHub Pages)
+
+`.github/workflows/web.yml` publishes the `src/` folder to GitHub Pages. It is free on a public repository and **only runs by hand**.
+
+1. Once: **Settings → Pages → Source: GitHub Actions**.
+2. Every time you want to update the web: **Actions → “Publicar web” → Run workflow**.
+3. It lives at https://salvamn.github.io/text-to-tile/.
+
+### Automatic updates
+
+The app uses the Tauri updater: it looks for `latest.json` in the latest release, downloads the new installer, checks its signature and restarts. Turning it on needs a signing key, **only once**:
+
+1. Generate the key on your PC (it asks for a password; keep it):
+
+   ```powershell
+   npm run tauri signer generate -- -w "$HOME\.tauri\text-to-tile.key"
+   ```
+
+2. Copy the content of `text-to-tile.key.pub` into `src-tauri/tauri.conf.json`, in `plugins.updater.pubkey`.
+3. Save the private key and its password as repository secrets (**Settings → Secrets and variables → Actions**), or with GitHub CLI:
+
+   ```powershell
+   Get-Content "$HOME\.tauri\text-to-tile.key" -Raw | gh secret set TAURI_SIGNING_PRIVATE_KEY
+   gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+   ```
+
+4. From then on, “Publicar versión” signs the installers and uploads `latest.json`.
+
+**Do not lose the private key:** without it, installed copies can no longer update themselves. Only versions that already include the public key update, so the first version with the key has to be installed by hand. While `pubkey` is empty, the app does not check for updates and “Publicar versión” works as before. The `generar-setup.ps1` script signs nothing.
 
 ## Contributing
 

@@ -1361,6 +1361,34 @@ $('bNew').onclick=()=>{push();resetState();S.sets=[{name:T('Bosque Oscuro'),pal:
 
 /* ---------- acerca de, versión y enlaces ---------- */
 const APP_VERSION='0.2.0';
+
+/* ---------- actualizaciones automáticas (solo en la app instalada) ---------- */
+// Busca latest.json del último release. Solo funciona si la versión instalada
+// trae la clave pública del actualizador (ver README → Actualizaciones automáticas).
+async function checkUpdates(manual){
+  if(!TAURI?.updater){if(manual)toast(T('Las actualizaciones automáticas solo funcionan en la app instalada.'));return}
+  let on=false;try{on=await TAURI.core.invoke('updates_enabled')}catch(e){}
+  if(!on){if(manual)toast(T('Esta versión todavía no trae las actualizaciones automáticas activadas.'));return}
+  try{try{localStorage.setItem('text-to-tile-upd',String(Date.now()))}catch(e){}
+    const u=await TAURI.updater.check();
+    if(!u){if(manual)toast(T('Ya tienes la última versión (⟨⟩).').replace('⟨⟩',APP_VERSION));return}
+    showUpdate(u);
+  }catch(e){if(manual)toast(T('No pude buscar actualizaciones:')+' '+String(e?.message||e))}
+}
+function showUpdate(u){
+  const b=$('upd');$('updTxt').textContent=T('Hay una versión nueva: ⟨⟩ (tienes la ⟨⟩).').replace('⟨⟩',u.version).replace('⟨⟩',APP_VERSION);b.hidden=false;
+  $('bUpdLater').onclick=()=>{b.hidden=true};
+  $('bUpdGo').onclick=async()=>{
+    $('bUpdGo').disabled=$('bUpdLater').disabled=true;let total=0,got=0;persist();
+    try{await u.downloadAndInstall(ev=>{if(ev.event==='Started')total=ev.data.contentLength||0;else if(ev.event==='Progress'){got+=ev.data.chunkLength;$('updTxt').textContent=T('Descargando… ⟨⟩%').replace('⟨⟩',total?Math.round(got*100/total):'…')}else if(ev.event==='Finished')$('updTxt').textContent=T('Instalando…')});
+      await TAURI.process.relaunch();
+    }catch(e){$('updTxt').textContent=T('No se pudo actualizar:')+' '+String(e?.message||e);$('bUpdGo').disabled=$('bUpdLater').disabled=false}
+  };
+}
+$('bUpd').onclick=()=>checkUpdates(true);
+$('bUpd').hidden=!TAURI;
+// una vez al día, al abrir la app
+setTimeout(()=>{let last=0;try{last=+localStorage.getItem('text-to-tile-upd')||0}catch(e){}if(Date.now()-last>864e5)checkUpdates(false)},4000);
 function setVer(v){$('appVer').textContent='v'+v;$('aboutVer').textContent=v}
 setVer(APP_VERSION);
 $('atName').value=T($('atName').value);TAURI?.app?.getVersion?.().then(setVer).catch(()=>{});

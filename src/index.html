@@ -536,12 +536,15 @@ footer.brand .sp{flex:1}
 #impDlg [hidden]{display:none!important}
 #impCv{image-rendering:pixelated;max-width:100%;align-self:center;border-radius:6px}
 #impDlg .bt{display:flex;gap:8px;justify-content:flex-end}
+#upd{position:fixed;right:16px;bottom:44px;z-index:45;background:var(--panel);border:1px solid var(--acc);border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px #0008;max-width:360px;display:flex;flex-direction:column;gap:8px}
+#upd[hidden]{display:none}
 </style>
 <footer class="brand">
   <span>Text to Tile <span id="appVer">v0.2.0</span></span>
   <span class="sp"></span>
   <span>Hecho por</span><img src="img/cleridor-simbolo-claro.png" alt="Logo de Cleridor"><a href="https://cleridor.cl" target="_blank" rel="noopener">Cleridor · cleridor.cl</a>
 </footer>
+<div id="upd" role="status" hidden><b>✨ Text to Tile</b><span id="updTxt"></span><div class="row"><button class="pri" id="bUpdGo">Instalar y reiniciar</button><button id="bUpdLater">Más tarde</button></div></div>
 <div id="about" role="dialog" aria-modal="true" aria-labelledby="aboutT"><div>
   <div class="top"><img src="img/icono.png" alt=""><div><h2 id="aboutT">Text to Tile</h2><span class="muted">Versión <span id="aboutVer">0.2.0</span></span></div></div>
   <p>Crea tiles y tilesets de pixel art escribiendo letras y eligiendo colores, sin necesidad de saber dibujar.</p>
@@ -550,7 +553,7 @@ footer.brand .sp{flex:1}
   <p><b>Componentes de terceros:</b></p>
   <ul><li>Tauri (MIT / Apache-2.0)</li><li>Fuentes Figtree y JetBrains Mono (SIL Open Font License 1.1)</li><li>Paletas PICO-8, Sweetie 16 y Endesga 32 (colores publicados en lospec.com)</li></ul>
   <p class="muted" style="font-size:12px">© 2026 Cleridor. «Text to Tile», «Cleridor» y sus logos son marcas de Cleridor.</p>
-  <button class="pri" id="bAboutX">Cerrar</button>
+  <div class="row"><button class="pri" id="bAboutX">Cerrar</button><button id="bUpd">Buscar actualizaciones</button></div>
 </div></div>
 <div id="toast" role="status"></div>
 <div id="impDlg" role="dialog" aria-modal="true" aria-labelledby="impT"><div>

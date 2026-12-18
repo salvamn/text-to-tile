@@ -2,6 +2,8 @@
 # Se ejecuta SOLO a mano: pestaña «Actions» → «Publicar versión» → «Run workflow».
 # La versión sale de src-tauri/tauri.conf.json (etiqueta v<versión>).
 # El borrador solo lo ven los colaboradores hasta que se publica.
+# Si existe el secreto TAURI_SIGNING_PRIVATE_KEY, además firma las actualizaciones
+# automáticas y sube latest.json (ver README → Actualizaciones automáticas).
 name: Publicar versión
 
 on:
@@ -52,6 +54,8 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tagName: v__VERSION__
           releaseName: 'Text to Tile v__VERSION__'
@@ -66,7 +70,9 @@ jobs:
             Los instaladores todavía no están firmados digitalmente: Windows puede mostrar el aviso de SmartScreen («Más información» → «Ejecutar de todas formas»).
           releaseDraft: true
           prerelease: false
-          args: ${{ matrix.args }}
+          # con la clave de firma se generan también los paquetes de actualización
+          args: ${{ matrix.args }} ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' && '--config src-tauri/tauri.updater.conf.json' || '' }}
+          updaterJsonPreferNsis: true
 
       # Copia del instalador de Windows con nombre fijo, para que el enlace
       # .../releases/latest/download/Text-to-Tile-setup.exe funcione en todas las versiones.

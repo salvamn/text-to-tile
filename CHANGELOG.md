@@ -8,6 +8,8 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Agregado
 
+- **Actualizaciones automáticas** (se activan al configurar la clave de firma): aviso de versión nueva y **Acerca de → Buscar actualizaciones**.
+- Workflow manual **«Publicar web»** para la versión web en GitHub Pages.
 - Herramienta **Seleccionar** con copiar, cortar, pegar y borrar zonas (también entre tiles).
 - Texto y lienzo enlazados: la letra bajo el ratón se resalta en el texto y el cursor del texto marca su píxel.
 - Tablet: zoom y desplazamiento con dos dedos, y botones más grandes en pantallas táctiles.

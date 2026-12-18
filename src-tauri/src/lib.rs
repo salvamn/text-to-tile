@@ -3,7 +3,8 @@
 //!
 //! La interfaz completa vive en `src/` (HTML + JavaScript). Aquí solo hay lo que
 //! el navegador no puede hacer por sí mismo: escribir y leer los archivos que la
-//! persona elige en los diálogos nativos de guardar y abrir.
+//! persona elige en los diálogos nativos de guardar y abrir, y avisar si las
+//! actualizaciones automáticas están listas.
 
 use std::fs;
 
@@ -20,12 +21,35 @@ fn read_text(path: String) -> Result<String, String> {
     fs::read_to_string(&path).map_err(|e| format!("{path}: {e}"))
 }
 
+/// Dice si las actualizaciones automáticas están configuradas: hace falta la
+/// clave pública en `plugins.updater.pubkey` de `tauri.conf.json`. Mientras esté
+/// vacía, la app no busca versiones nuevas.
+#[tauri::command]
+fn updates_enabled(app: tauri::AppHandle) -> bool {
+    app.config()
+        .plugins
+        .0
+        .get("updater")
+        .and_then(|u| u.get("pubkey"))
+        .and_then(|k| k.as_str())
+        .is_some_and(|k| !k.trim().is_empty())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_opener::init())
-        .invoke_handler(tauri::generate_handler![write_file, read_text])
+        .plugin(tauri_plugin_opener::init());
+    #[cfg(desktop)]
+    let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init());
+    builder
+        .invoke_handler(tauri::generate_handler![
+            write_file,
+            read_text,
+            updates_enabled
+        ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Text to Tile");
 }

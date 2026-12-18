@@ -296,6 +296,12 @@
     'seleccionar ·': 'select ·', 'copiar, cortar y pegar la zona ·': 'copy, cut and paste the area ·', 'borrarla': 'delete it',
     'En tablet: dos dedos para hacer zoom y moverte por el lienzo': 'On a tablet: two fingers to zoom and move around the canvas',
 
+    // Actualizaciones
+    'Buscar actualizaciones': 'Check for updates', 'Instalar y reiniciar': 'Install and restart', 'Más tarde': 'Later', 'Instalando…': 'Installing…',
+    'Las actualizaciones automáticas solo funcionan en la app instalada.': 'Automatic updates only work in the installed app.',
+    'Esta versión todavía no trae las actualizaciones automáticas activadas.': 'This version does not have automatic updates turned on yet.',
+    'No pude buscar actualizaciones:': 'Could not check for updates:', 'No se pudo actualizar:': 'Could not update:',
+
     // Atajos
     'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',
     'cuentagotas': 'eyedropper', 'línea ·': 'line ·', 'rectángulo ·': 'rectangle ·', 'espejo horizontal / vertical': 'horizontal / vertical mirror',
@@ -371,6 +377,9 @@
   // --------------------------------------------- textos con números o nombres
   // «⟨⟩» marca lo que cambia; en inglés se escribe $1, $2… en el mismo orden.
   const PATTERNS = [
+    ['Ya tienes la última versión (⟨⟩).', 'You already have the latest version ($1).'],
+    ['Hay una versión nueva: ⟨⟩ (tienes la ⟨⟩).', 'There is a new version: $1 (you have $2).'],
+    ['Descargando… ⟨⟩%', 'Downloading… $1%'],
     ['Selección de ⟨⟩×⟨⟩', 'Selection of $1×$2'], ['Recortado: ⟨⟩×⟨⟩', 'Cut: $1×$2'], ['Copiado: ⟨⟩×⟨⟩', 'Copied: $1×$2'],
     ['Imagen de ⟨⟩×⟨⟩ px · demasiado grande para un tile (máximo ⟨⟩×⟨⟩): usa «Cortar en tiles»', '$1×$2 px image · too big for one tile (maximum $3×$4): use “Cut into tiles”'],
     ['Imagen de ⟨⟩×⟨⟩ px · quedará como un tile de ⟨⟩×⟨⟩', '$1×$2 px image · it will become a $3×$4 tile'],
