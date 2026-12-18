@@ -8,6 +8,7 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- A roomier tray: **S, M or L** thumbnails that use the available space, **Expand** to see it in a big window (with arrows, Enter and Del), and a small picture of the exported sheet next to “Sheet columns”.
 - Tray: **Lock** to mark the tiles you need and **Delete unlocked** to remove the rest at once. A locked tile is not deleted by mistake.
 - Terrain: you choose which pieces to add (click to leave them out). If a set is missing a piece, the brush uses the closest one.
 - Scene: **Numbers** checkbox that shows the tray number of each tile in its cell (yellow: front layer).

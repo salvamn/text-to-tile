@@ -363,6 +363,13 @@
     'Todas': 'All', 'Ninguna': 'None', 'Elige al menos una pieza.': 'Choose at least one piece.',
     'Clic para no añadir esta pieza': 'Click to leave this piece out', 'Clic para añadir esta pieza': 'Click to add this piece',
 
+    // Bandeja grande
+    'Tamaño de los tiles en la bandeja': 'Size of the tiles in the tray', 'Ampliar': 'Expand', 'Abre la bandeja en una ventana grande': 'Opens the tray in a big window',
+    'Columnas de la hoja': 'Sheet columns', 'Cuántos tiles van por fila en la hoja (tileset) que exportas': 'How many tiles go in each row of the sheet (tileset) you export',
+    'Así queda la hoja que se exporta': 'This is how the exported sheet looks', 'Tamaño': 'Size',
+    'Abre el tile en el lienzo (también con doble clic o Enter)': 'Opens the tile on the canvas (also with double click or Enter)', 'Eliminar (Supr)': 'Delete (Del)',
+    'Flechas: elegir · Enter: editar · Supr: eliminar': 'Arrows: choose · Enter: edit · Del: delete',
+
     // Atajos
     'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',
     'cuentagotas': 'eyedropper', 'línea ·': 'line ·', 'rectángulo ·': 'rectangle ·', 'espejo horizontal / vertical': 'horizontal / vertical mirror',

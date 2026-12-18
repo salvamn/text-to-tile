@@ -49,7 +49,7 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 - **Texto y lienzo enlazados:** al pasar el ratón por un píxel se resalta su letra en el texto, y al mover el cursor en el texto se marca su píxel.
 - **Tablet:** pinta con el dedo o el lápiz; con dos dedos haces zoom y te mueves por el lienzo. Los botones se agrandan en pantallas táctiles.
 - **Vista previa en mosaico** 3×3 y 1×3 para comprobar que los bordes encajan.
-- **Bandeja de tileset:** arma la hoja de tiles sin márgenes, en las columnas que quieras. Con **Candado** marcas los que te sirven y **Borrar sin candado** quita el resto.
+- **Bandeja de tileset:** arma la hoja de tiles sin márgenes, en las columnas que quieras. Con **Candado** marcas los que te sirven y **Borrar sin candado** quita el resto. Tamaño de miniaturas S, M o L, y **Ampliar** para verla en una ventana grande.
 - **Set de terreno:** a partir de un solo tile de suelo con pasto se crean las 16 piezas para armar niveles (bloque 3×3, pilar, plataforma y bloque suelto). Eliges qué piezas añadir con un clic; si falta alguna, el pincel usa la más parecida.
 - **Vista de escena con pincel de terreno:** pintas el nivel como si fueran cuadritos y cada celda elige su pieza sola: pasto donde hay aire, bordes, esquinas e interior. También puedes colocar tiles sueltos de la bandeja.
 - **Escena con capas, sellos y niveles:** una capa de frente para decorar encima del fondo (se exporta como segunda capa en el `.tmx`), **Crear sello** para guardar una zona y repetirla, y **Generar nivel** para armar un nivel de plataformas al azar con tu set de terreno.

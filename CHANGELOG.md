@@ -8,6 +8,7 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ### Agregado
 
+- Bandeja más cómoda: miniaturas de tamaño **S, M o L** que usan el espacio disponible, **Ampliar** para verla en una ventana grande (con flechas, Enter y Supr), y un dibujito de la hoja que se exporta junto a «Columnas de la hoja».
 - Bandeja: **Candado** para marcar los tiles que te sirven y **Borrar sin candado** para quitar el resto de una vez. Un tile con candado no se borra por error.
 - Terreno: eliges qué piezas añadir (clic para quitarlas). Si a un set le falta una pieza, el pincel usa la más parecida.
 - Escena: casilla **Números** que muestra en cada celda el número del tile en la bandeja (amarillo: capa de frente).
