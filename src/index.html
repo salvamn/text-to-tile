@@ -230,7 +230,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
   <div id="guide" hidden>
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><h2>Primeros pasos</h2><p>Este es un proyecto de ejemplo: 6 piezas de suelo de bosque (3 que encajan en horizontal y 3 en vertical) y una escena armada con ellas. Juega con él; con «Nuevo» empiezas en blanco y con «Ejemplo» vuelves aquí.</p></div>
-      <button id="bGuideX" title="Ocultar la guía (vuelve con el botón Guía)">Ocultar</button>
+      <button class="bManual" data-ic="file-text" title="Abre el manual completo en PDF, para empezar desde cero">Manual (PDF)</button><button id="bGuideX" title="Ocultar la guía (vuelve con el botón Guía)">Ocultar</button>
     </div>
     <ol id="guideSteps"></ol>
   </div>
@@ -503,7 +503,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
 #toast.v{opacity:1}
 #help{position:fixed;inset:0;background:#000a;display:none;place-items:center;z-index:30}
 #help.v{display:grid}
-#help div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;max-width:420px}
+#help>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;max-width:420px}
 #help ul{padding-left:18px;margin:8px 0 14px;line-height:1.9}
 </style>
 <style>
@@ -570,9 +570,9 @@ footer.brand .sp{flex:1}
   <div class="by"><img src="img/cleridor-simbolo-claro.png" alt="Logo de Cleridor"><div><b>Hecho por Cleridor</b><br><a href="https://cleridor.cl" target="_blank" rel="noopener">cleridor.cl</a> · contacto@cleridor.cl</div></div>
   <p><b>Licencia:</b> código disponible de Cleridor. Puedes usar Text to Tile gratis, también para juegos comerciales, y todo lo que crees con él es tuyo. Puedes ver el código y proponer mejoras, pero no redistribuirlo, venderlo ni publicarlo como propio. Detalles en el archivo LICENSE.</p>
   <p><b>Componentes de terceros:</b></p>
-  <ul><li>Tauri (MIT / Apache-2.0)</li><li>Fuentes Figtree y JetBrains Mono (SIL Open Font License 1.1)</li><li>Paletas PICO-8, Sweetie 16 y Endesga 32 (colores publicados en lospec.com)</li></ul>
+  <ul><li>Tauri (MIT / Apache-2.0)</li><li>Fuentes Figtree y JetBrains Mono (SIL Open Font License 1.1)</li><li>Íconos Lucide (ISC)</li><li>Paletas PICO-8, Sweetie 16 y Endesga 32 (colores publicados en lospec.com)</li></ul>
   <p class="muted" style="font-size:12px">© 2026 Cleridor. «Text to Tile», «Cleridor» y sus logos son marcas de Cleridor.</p>
-  <div class="row"><button class="pri" id="bAboutX">Cerrar</button><button id="bUpd">Buscar actualizaciones</button></div>
+  <div class="row"><button class="pri" id="bAboutX">Cerrar</button><button id="bUpd">Buscar actualizaciones</button><button class="bManual" data-ic="file-text" title="Abre el manual completo en PDF, para empezar desde cero">Manual (PDF)</button></div>
 </div></div>
 <div id="toast" role="status"></div>
 <div id="impDlg" role="dialog" aria-modal="true" aria-labelledby="impT"><div>
@@ -645,7 +645,7 @@ footer.brand .sp{flex:1}
 <li>Clic derecho en el lienzo: borrar</li>
 <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> en el texto: pintar</li>
 <li>Doble clic en un color de la paleta: lo pone en «Cambiar» para reemplazarlo</li></ul>
-<button class="pri" id="bHelpX">Entendido</button></div></div>
+<div class="row"><button class="pri" id="bHelpX">Entendido</button><button class="bManual" data-ic="file-text" title="Abre el manual completo en PDF, para empezar desde cero">Manual (PDF)</button></div></div></div>
 
 <script src="icons.js"></script>
 <script src="i18n.js"></script>

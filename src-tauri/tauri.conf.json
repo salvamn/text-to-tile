@@ -41,6 +41,10 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "resources": {
+      "../docs/manual/Manual-Text-to-Tile.pdf": "manual/Manual-Text-to-Tile.pdf",
+      "../docs/manual/Text-to-Tile-Manual-en.pdf": "manual/Text-to-Tile-Manual-en.pdf"
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",

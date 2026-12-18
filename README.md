@@ -89,7 +89,7 @@ Text to Tile funciona sin conexión a internet. Tu trabajo se guarda solo en el 
 
 ## Primeros pasos
 
-> **¿Partes de cero?** Lee el **[Manual de Text to Tile (PDF)](docs/manual/Manual-Text-to-Tile.pdf)**: explica todo con palabras simples, trae un tutorial paso a paso, capturas y un glosario con cada palabra técnica.
+> **¿Partes de cero?** Lee el **[Manual de Text to Tile (PDF)](docs/manual/Manual-Text-to-Tile.pdf)**: explica todo con palabras simples, trae un tutorial paso a paso, capturas y un glosario con cada palabra técnica. También viene dentro del instalador: ábrelo con el botón **Manual (PDF)** en la Guía, en Atajos o en Acerca de.
 
 1. **Elige los colores** en la columna izquierda: cada color tiene una letra.
 2. **Escribe o pega el mapa de letras** en «Mapa de texto». Con «En vivo» activado se pinta al dejar de escribir. Si tienes un proyecto completo en JSON, usa **Abrir** o **Pegar JSON** en la barra de arriba.

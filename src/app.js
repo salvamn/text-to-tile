@@ -1388,6 +1388,19 @@ function showUpdate(u){
   };
 }
 $('bUpd').onclick=()=>checkUpdates(true);
+
+/* ---------- manual en PDF ---------- */
+// En la app instalada el manual viene dentro del instalador; en la web se abre el de GitHub.
+const MANUAL_WEB={es:'https://github.com/salvamn/text-to-tile/blob/main/docs/manual/Manual-Text-to-Tile.pdf',en:'https://github.com/salvamn/text-to-tile/blob/main/docs/manual/Text-to-Tile-Manual-en.pdf'};
+async function openManual(){
+  const en=(window.I18N&&window.I18N.lang)==='en',url=MANUAL_WEB[en?'en':'es'];
+  if(TAURI){
+    try{await TAURI.core.invoke('open_manual',{en});return}catch(e){}
+    try{await TAURI.opener.openUrl(url);return}catch(e){return toast(T('No pude abrir el manual.'))}
+  }
+  window.open(url,'_blank','noopener');
+}
+document.querySelectorAll('.bManual').forEach(b=>b.onclick=openManual);
 $('bUpd').hidden=!TAURI;
 // una vez al día, al abrir la app
 setTimeout(()=>{let last=0;try{last=+localStorage.getItem('text-to-tile-upd')||0}catch(e){}if(Date.now()-last>864e5)checkUpdates(false)},4000);
