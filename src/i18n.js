@@ -18,7 +18,7 @@
   const EN = {
     // Encabezado, pie y acerca de
     'Escribe el tile con letras, elige los colores y exporta el tileset.': 'Write the tile with letters, pick the colors and export the tileset.',
-    'Deshacer (Ctrl+Z)': 'Undo (Ctrl+Z)', '↶ Deshacer': '↶ Undo',
+    'Deshacer (Ctrl+Z)': 'Undo (Ctrl+Z)', '↶ Deshacer': '↶ Undo', 'Deshacer': 'Undo', 'Rehacer': 'Redo',
     'Rehacer (Ctrl+Y)': 'Redo (Ctrl+Y)', '↷ Rehacer': '↷ Redo',
     'Muestra la guía de primeros pasos': 'Show the getting started guide', 'Guía': 'Guide',
     'Carga el proyecto de ejemplo (se puede deshacer)': 'Load the sample project (can be undone)', 'Ejemplo': 'Sample',
@@ -227,6 +227,19 @@
     'abrir proyecto ·': 'open project ·', 'pegar JSON': 'paste JSON',
     'fuera de los cuadros de texto: carga el proyecto JSON copiado': 'outside text boxes: loads the copied JSON project',
 
+    // Pedir a una IA
+    '✨ Pedir a una IA': '✨ Ask an AI', 'Pedir a una': 'Ask an', 'IA': 'AI', 'Arma el pedido para una IA con tu paleta y tamaño': 'Builds a request for an AI with your palette and size',
+    'Pedir un tile a una IA': 'Ask an AI for a tile',
+    'Describe lo que quieres y copia el pedido en ChatGPT, Claude, Gemini u otra IA. El pedido ya lleva tu tamaño, tu paleta y el formato que Text to Tile entiende. Luego pega la respuesta con': 'Describe what you want and copy the request into ChatGPT, Claude, Gemini or another AI. The request already includes your size, your palette and the format Text to Tile understands. Then paste the answer with',
+    '¿Qué quieres?': 'What do you want?', 'Ej.: suelo de pasto de bosque oscuro con algunas flores': 'E.g.: dark forest grass ground with a few flowers',
+    'Qué pedir': 'What to ask for', 'Un tile': 'One tile', 'Set de terreno (9 piezas: bordes, esquinas y centro)': 'Terrain set (9 pieces: edges, corners and center)',
+    'Variantes del mismo tile': 'Variants of the same tile', 'Animación (cuadros)': 'Animation (frames)', 'Cantidad': 'Amount', 'Paleta': 'Palette',
+    'Usar mi paleta actual': 'Use my current palette', 'Que la IA proponga una': 'Let the AI propose one', 'Colores a proponer': 'Colors to propose',
+    'Formato de la respuesta': 'Answer format', 'JSON (lo más fácil de pegar)': 'JSON (easiest to paste)', 'Mapas de texto': 'Text maps',
+    'Que se repita sin cortes (bordes que encajan)': 'Tile without seams (matching edges)',
+    'Cerrar': 'Close', '📋 Ya tengo la respuesta': '📋 I have the answer', 'Copiar pedido': 'Copy request', 'Pedido para la IA': 'AI request',
+    'en tiles grandes las IA se equivocan más: si falla, prueba con 16×16': 'AIs make more mistakes on big tiles: if it fails, try 16×16',
+
     // Atajos
     'Atajos de teclado': 'Keyboard shortcuts', 'lápiz ·': 'pencil ·', 'borrador ·': 'eraser ·', 'relleno ·': 'fill ·',
     'cuentagotas': 'eyedropper', 'línea ·': 'line ·', 'rectángulo ·': 'rectangle ·', 'espejo horizontal / vertical': 'horizontal / vertical mirror',
@@ -302,6 +315,8 @@
   // --------------------------------------------- textos con números o nombres
   // «⟨⟩» marca lo que cambia; en inglés se escribe $1, $2… en el mismo orden.
   const PATTERNS = [
+    ['Tamaño del tile: ⟨⟩×⟨⟩ · ⟨⟩ colores en tu paleta', 'Tile size: $1×$2 · $3 colors in your palette'],
+    ['⟨⟩ copiado al portapapeles', '$1 copied to the clipboard'],
     ['La bandeja usa tiles de ⟨⟩×⟨⟩ y lo pegado mide ⟨⟩×⟨⟩.', 'The tray uses $1×$2 tiles and what you pasted is $3×$4.'],
     ['Columna ⟨⟩, Fila ⟨⟩ · «⟨⟩» ⟨⟩', 'Column $1, Row $2 · “$3” $4'],
     ['Reservado · ⟨⟩ px', 'Reserved · $1 px'],

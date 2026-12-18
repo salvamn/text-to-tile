@@ -112,7 +112,16 @@ world.add(mapa);
 
 ## Pedirle un tile a una IA
 
-Si no sabes qué letras poner, puedes pedirle el mapa a un asistente de IA (Claude, ChatGPT, Gemini…). Copia esta plantilla, cambia lo que está entre corchetes y pega la respuesta en **Mapa de texto**.
+Si no sabes qué letras poner, puedes pedirle el mapa a un asistente de IA (Claude, ChatGPT, Gemini…).
+
+**La forma fácil: ✨ Pedir a una IA** (barra de arriba). Escribes lo que quieres («suelo de pasto con flores»), eliges si pides un tile, un **set de terreno** de 9 piezas, variantes o una animación, y la app arma el pedido con tu tamaño y tu paleta. Lo copias a la IA y pegas su respuesta con **📋 Ya tengo la respuesta**. Los tiles van directo a la bandeja.
+
+Text to Tile entiende la respuesta tal como la entrega la IA, aunque traiga texto alrededor:
+
+- **JSON** con `palette` y `tileset.tiles` (ver [Formato del proyecto JSON](#formato-del-proyecto-json)).
+- **Mapas de texto**: la paleta en líneas `L = #A3C95B (luz musgo)`, y cada tile después de una línea `// nombre`, con sus filas `Fila 0: L L M …`. Cada `// nombre` pasa a ser un tile en la bandeja.
+
+**A mano:** copia esta plantilla, cambia lo que está entre corchetes y pega la respuesta en **Mapa de texto**.
 
 ```text
 Necesito un tile de pixel art de [16×16] para un juego de plataformas 2D,

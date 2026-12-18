@@ -37,7 +37,8 @@ h2{font-size:12px;font-weight:800;color:var(--mute);margin:0 0 10px;letter-spaci
 <style>
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 18px;border-bottom:1px solid var(--line);background:#0c0d11}
 header .row{justify-content:flex-end}
-@media(max-width:1280px){header p{display:none}header .row button,header select{padding:5px 9px;min-height:32px;font-size:13px}}
+@media(max-width:1600px){header p{display:none}}
+@media(max-width:1280px){header .lg{display:none}header .row button,header select{padding:5px 9px;min-height:32px;font-size:13px}}
 header h1{font-size:20px;font-weight:800;margin:0;line-height:1.05}
 header p{margin:2px 0 0;color:var(--mute);font-size:13px}
 header .sp{flex:1}
@@ -48,7 +49,7 @@ header select{min-height:34px;padding:6px 8px}
   <img class="logo" src="img/icono.png" alt="">
   <div><h1>Text to Tile</h1><p>Escribe el tile con letras, elige los colores y exporta el tileset.</p></div>
   <div class="sp"></div>
-  <div class="row"><button id="bUndo" title="Deshacer (Ctrl+Z)">↶ Deshacer</button><button id="bRedo" title="Rehacer (Ctrl+Y)">↷ Rehacer</button><button id="bOpenTop" title="Abrir un proyecto .json (Ctrl+O)">📂 Abrir</button><button id="bPaste" title="Pega un proyecto JSON o un mapa de texto (Ctrl+Shift+V)">📋 Pegar JSON</button><button id="bGuide" title="Muestra la guía de primeros pasos">Guía</button><button id="bExample" title="Carga el proyecto de ejemplo (se puede deshacer)">Ejemplo</button><button id="bNew" title="Empieza un proyecto en blanco (se puede deshacer)">Nuevo</button><button id="bHelp">Atajos</button><button id="bAbout" title="Versión, licencia y créditos">Acerca de</button><select id="selLang" aria-label="Idioma" title="Idioma"><option value="es">Español</option><option value="en">English</option></select></div>
+  <div class="row"><button id="bUndo" title="Deshacer (Ctrl+Z)">↶<span class="lg"> Deshacer</span></button><button id="bRedo" title="Rehacer (Ctrl+Y)">↷<span class="lg"> Rehacer</span></button><button id="bOpenTop" title="Abrir un proyecto .json (Ctrl+O)">📂 Abrir</button><button id="bPaste" title="Pega un proyecto JSON o un mapa de texto (Ctrl+Shift+V)">📋 Pegar JSON</button><button id="bAI" title="Arma el pedido para una IA con tu paleta y tamaño">✨ <span class="lg">Pedir a una </span>IA</button><button id="bGuide" title="Muestra la guía de primeros pasos">Guía</button><button id="bExample" title="Carga el proyecto de ejemplo (se puede deshacer)">Ejemplo</button><button id="bNew" title="Empieza un proyecto en blanco (se puede deshacer)">Nuevo</button><button id="bHelp">Atajos</button><button id="bAbout" title="Versión, licencia y créditos">Acerca de</button><select id="selLang" aria-label="Idioma" title="Idioma"><option value="es">Español</option><option value="en">English</option></select></div>
 </header>
 
 <style>
@@ -468,8 +469,17 @@ footer.brand .sp{flex:1}
 #about .by img{height:34px}
 #about a{color:var(--acc)}
 #about ul{margin:6px 0 12px;padding-left:18px;color:#c7cad3;font-size:13px;line-height:1.7}
-#paste{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:40}
-#paste.v{display:grid}
+#paste,#aiDlg{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:40}
+#paste.v,#aiDlg.v{display:grid}
+#aiDlg>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;max-width:760px;width:calc(100% - 32px);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#aiDlg h2{margin:0;font-size:20px;color:var(--ink)}
+#aiDlg p{margin:0;color:#c7cad3;font-size:13px}
+#aiDlg .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 14px}
+#aiDlg label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+#aiDlg label.f[hidden]{display:none}
+#aiWhat{min-height:54px;resize:vertical}
+#aiOut{width:100%;min-height:220px;resize:vertical;font:12px/1.45 'JetBrains Mono',monospace}
+#aiDlg .bt{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #paste>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;max-width:640px;width:calc(100% - 32px);max-height:90vh;display:flex;flex-direction:column;gap:10px}
 #paste h2{margin:0;font-size:20px;color:var(--ink)}
 #paste p{margin:0;color:#c7cad3;font-size:13px}
@@ -493,6 +503,33 @@ footer.brand .sp{flex:1}
   <button class="pri" id="bAboutX">Cerrar</button>
 </div></div>
 <div id="toast" role="status"></div>
+<div id="aiDlg" role="dialog" aria-modal="true" aria-labelledby="aiT"><div>
+  <h2 id="aiT">Pedir un tile a una IA</h2>
+  <p>Describe lo que quieres y copia el pedido en ChatGPT, Claude, Gemini u otra IA. El pedido ya lleva tu tamaño, tu paleta y el formato que Text to Tile entiende. Luego pega la respuesta con <b>📋 Pegar JSON</b>.</p>
+  <label class="f">¿Qué quieres?<textarea id="aiWhat" placeholder="Ej.: suelo de pasto de bosque oscuro con algunas flores"></textarea></label>
+  <div class="grid">
+    <label class="f">Qué pedir<select id="aiKind">
+      <option value="tile">Un tile</option>
+      <option value="terrain">Set de terreno (9 piezas: bordes, esquinas y centro)</option>
+      <option value="vars">Variantes del mismo tile</option>
+      <option value="anim">Animación (cuadros)</option>
+    </select></label>
+    <label class="f">Cantidad<input id="aiN" type="number" min="2" max="12" value="4"></label>
+    <label class="f">Paleta<select id="aiPal">
+      <option value="mine">Usar mi paleta actual</option>
+      <option value="new">Que la IA proponga una</option>
+    </select></label>
+    <label class="f">Colores a proponer<input id="aiNC" type="number" min="3" max="16" value="6"></label>
+    <label class="f">Formato de la respuesta<select id="aiFmt">
+      <option value="json">JSON (lo más fácil de pegar)</option>
+      <option value="text">Mapas de texto</option>
+    </select></label>
+  </div>
+  <label class="ck"><input type="checkbox" id="aiSeam" checked> Que se repita sin cortes (bordes que encajan)</label>
+  <p class="muted" id="aiInfo"></p>
+  <textarea id="aiOut" readonly spellcheck="false"></textarea>
+  <div class="bt"><button id="bAIX">Cerrar</button><button id="bAIPaste">📋 Ya tengo la respuesta</button><button class="pri" id="bAICopy">Copiar pedido</button></div>
+</div></div>
 <div id="paste" role="dialog" aria-modal="true" aria-labelledby="pasteT"><div>
   <h2 id="pasteT">Pegar proyecto o mapa</h2>
   <p>Pega aquí un proyecto JSON de Text to Tile (por ejemplo, el que te dio una IA o el de «Copiar proyecto como JSON») o un mapa de texto.</p>
