@@ -11,6 +11,7 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 - **Variant groups:** tiles with the same group name are versions of the same piece (blue tag on the thumbnail). Variants added from “Variants” join the original tile’s group. The group is saved in the `.json` (`group` field).
 - **Mix variants** in the scene: when painting, and in terrain pieces, each cell picks a version of the group at random (always the same one for that cell). **Another mix** shuffles again.
 - **Check seams** (in the tray): tests each tile against itself in a strip and stacked, and each variant against the others in its group. **Mark seams** draws in red, in the scene, the edges between neighbors that do not fit.
+- **Y rule** inside “Check seams”: measures the height where the top material (the grass) ends and the one below begins, and where the silhouette starts, on each side of every join. It warns when they don’t match in a repeating tile, between variants of a group and between the top pieces of a terrain set (corner, edge, center). In the scene, those joins are marked in orange.
 
 ### Changed
 

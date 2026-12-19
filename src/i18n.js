@@ -17,6 +17,13 @@
   // ---------------------------------------------------------------- textos fijos
   const EN = {
     // Variantes y costuras
+    "la línea del pasto": "the grass line",
+    "el borde de arriba": "the top edge",
+    "Tile ⟨⟩: ⟨⟩ queda en y=⟨⟩ a la derecha y en y=⟨⟩ a la izquierda": "Tile ⟨⟩: ⟨⟩ sits at y=⟨⟩ on the right and y=⟨⟩ on the left",
+    "Tiles ⟨⟩ → ⟨⟩: ⟨⟩ queda en y=⟨⟩ y sigue en y=⟨⟩": "Tiles ⟨⟩ → ⟨⟩: ⟨⟩ sits at y=⟨⟩ and continues at y=⟨⟩",
+    "Todo empalma: los tiles se repiten sin cortes en tira y apilados, las variantes encajan entre sí y la línea del pasto queda a la misma altura en cada unión.": "Everything fits: the tiles repeat without seams in a strip and stacked, the variants fit each other and the grass line sits at the same height at every join.",
+    "Marca en rojo los bordes entre tiles vecinos que no empalman, y en naranjo las uniones donde la línea del pasto queda a otra altura": "Marks in red the edges between neighboring tiles that do not fit, and in orange the joins where the grass line sits at another height",
+    "Revisa si cada tile empalma consigo mismo y con sus variantes, en tira y apilado, si la línea del pasto queda a la misma altura en cada unión, y las costuras de la escena": "Checks whether each tile fits with itself and its variants, in a strip and stacked, whether the grass line sits at the same height at every join, and the scene seams",
     "Grupo de variantes: ⟨⟩": "Variant group: ⟨⟩",
     "⟨⟩ tiles en este grupo": "⟨⟩ tiles in this group",
     "grupo": "group",

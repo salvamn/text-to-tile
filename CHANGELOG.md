@@ -11,6 +11,7 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 - **Grupos de variantes:** los tiles con el mismo nombre de grupo son versiones de una misma pieza (etiqueta azul en la miniatura). Las variantes agregadas desde «Variantes» quedan en el grupo del tile de origen. El grupo se guarda en el `.json` (campo `group`).
 - **Mezclar variantes** en la escena: al pintar, y en las piezas del terreno, cada celda elige al azar una versión del grupo (siempre la misma para esa celda). **Otra mezcla** vuelve a sortear.
 - **Revisar costuras** (en la bandeja): prueba cada tile contra sí mismo en tira y apilado, y cada variante contra las otras de su grupo. **Marcar costuras** dibuja en rojo, en la escena, los bordes entre vecinos que no empalman.
+- **Regla de Y** dentro de «Revisar costuras»: mide a qué altura termina el material de arriba (el pasto) y empieza el de abajo, y dónde empieza la silueta, a cada lado de cada unión. Avisa cuando no coinciden en un tile que se repite, entre variantes de un grupo y entre las piezas de arriba de un set de terreno (esquina, borde, centro). En la escena, esas uniones se marcan en naranjo.
 
 ### Cambiado
 

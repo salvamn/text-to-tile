@@ -601,7 +601,7 @@ function renderScene(){
   if(scSel){const x0=Math.min(scSel.a%s.w,scSel.b%s.w),y0=Math.min(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w)),x1=Math.max(scSel.a%s.w,scSel.b%s.w),y1=Math.max(Math.floor(scSel.a/s.w),Math.floor(scSel.b/s.w));cx.fillStyle='#4fc3f733';cx.strokeStyle='#4fc3f7';cx.lineWidth=2;cx.fillRect(x0*tw*k,y0*th*k,(x1-x0+1)*tw*k,(y1-y0+1)*th*k);cx.strokeRect(x0*tw*k+1,y0*th*k+1,(x1-x0+1)*tw*k-2,(y1-y0+1)*th*k-2)}
   // número de cada tile (su posición en la bandeja), arriba a la izquierda; el de la capa de frente, arriba a la derecha
   const cw=tw*k,ch=th*k;
-  if(S.scSeams){cx.save();cx.strokeStyle='#ff4d6d';cx.lineWidth=Math.max(2,k);sceneSeams().forEach(q=>{cx.beginPath();if(q.h){cx.moveTo((q.x+1)*cw,q.y*ch+1);cx.lineTo((q.x+1)*cw,(q.y+1)*ch-1)}else{cx.moveTo(q.x*cw+1,(q.y+1)*ch);cx.lineTo((q.x+1)*cw-1,(q.y+1)*ch)}cx.stroke()});cx.restore()}
+  if(S.scSeams){cx.save();cx.lineWidth=Math.max(2,k);sceneSeams().forEach(q=>{cx.strokeStyle=q.y?'#ffa53d':'#ff4d6d';cx.beginPath();if(q.h){cx.moveTo((q.x+1)*cw,q.y*ch+1);cx.lineTo((q.x+1)*cw,(q.y+1)*ch-1)}else{cx.moveTo(q.x*cw+1,(q.y+1)*ch);cx.lineTo((q.x+1)*cw-1,(q.y+1)*ch)}cx.stroke()});cx.restore()}
   $('ckScMix').checked=!!S.scMix;$('ckScSeam').checked=!!S.scSeams;$('bScRemix').hidden=!S.scMix;
   if(S.sceneNums!==false&&cw>=14){
     const ix=new Map(S.tiles.map((t,j)=>[t.id,j])),fs=Math.max(9,Math.min(13,Math.round(cw*.34)));cx.font=`700 ${fs}px "JetBrains Mono", monospace`;cx.textBaseline='top';
@@ -1593,11 +1593,48 @@ function seamScore(A,B,horiz){
   for(let k=0;k<N;k++){const v=d(horiz?A.grid[k*W+W-1]:A.grid[(H-1)*W+k],horiz?B.grid[k*W]:B.grid[k]);if(v!=null){seam+=v;n++}}
   if(n<Math.max(2,N/3)||!ni)return 0;seam/=n;inner/=ni;return seam>40&&seam>inner*2.2+20?seam/(inner+20):0;
 }
+
+// Regla de Y: la línea donde termina el material de arriba (el pasto) y empieza el de abajo
+// (la tierra), y la silueta de arriba, tienen que quedar a la misma altura en los dos lados de
+// cada unión. Si no, al poner piezas juntas el pasto «salta» un píxel.
+function matIdxFn(){
+  if(S.mats&&S.mats.length)return s=>matOf(s);
+  const keep=S.mats;proposeMats();const ms=S.mats;S.mats=keep;return s=>ms.findIndex(m=>m.syms.includes(s));
+}
+function yEdge(t,right,mi){
+  const W=t.w,H=t.h,x=right?W-1:0;let top=-1;
+  for(let y=0;y<H;y++)if(t.grid[y*W+x]!=='.'){top=y;break}
+  if(top<0)return null;
+  const m0=mi(t.grid[top*W+x]);let line=null;
+  for(let y=top+1;y<H;y++){const c=t.grid[y*W+x];if(c==='.')break;if(mi(c)!==m0){line=y;break}}
+  return{top,line};
+}
+// diferencia de altura entre el lado derecho de A y el izquierdo de B
+function yGap(A,B,mi){
+  if(!A||!B||A.h!==B.h)return null;const a=yEdge(A,true,mi),b=yEdge(B,false,mi);if(!a||!b)return null;
+  if(a.line!=null&&b.line!=null&&a.line!==b.line)return{what:'line',a:a.line,b:b.line};
+  if(a.top!==b.top&&(a.top>0||b.top>0))return{what:'top',a:a.top,b:b.top};
+  return null;
+}
+function yMsg(g,ia,ib){const k=g.what==='line'?T('la línea del pasto'):T('el borde de arriba');
+  return (ia===ib?T('Tile ⟨⟩: ⟨⟩ queda en y=⟨⟩ a la derecha y en y=⟨⟩ a la izquierda'):T('Tiles ⟨⟩ → ⟨⟩: ⟨⟩ queda en y=⟨⟩ y sigue en y=⟨⟩')).replace('⟨⟩',ia).replace('⟨⟩',ia===ib?k:ib).replace('⟨⟩',ia===ib?g.a:k).replace('⟨⟩',ia===ib?g.b:g.a).replace('⟨⟩',g.b)}
+// las uniones que se tocan de lado en un set de terreno
+const Y_PAIRS=[['TL','T'],['T','T'],['T','TR'],['TL','TR'],['FL','FC'],['FC','FC'],['FC','FR'],['FL','FR']];
+function yRuleReport(){
+  const mi=matIdxFn(),ts=S.tiles,ix=new Map(ts.map((t,i)=>[t.id,i])),out=[],seen=new Set();
+  const chk=(a,b)=>{if(!a||!b)return;const key=a.id+'>'+b.id;if(seen.has(key))return;seen.add(key);const g=yGap(a,b,mi);if(g)out.push(yMsg(g,ix.get(a.id),ix.get(b.id)))};
+  // contra sí mismo solo cuenta la línea del pasto: una esquina tiene la silueta distinta a cada lado a propósito
+  ts.forEach(a=>{const g=yGap(a,a,mi);if(g&&g.what==='line'){seen.add(a.id+'>'+a.id);out.push(yMsg(g,ix.get(a.id),ix.get(a.id)))}});
+  ts.forEach(a=>{if(a.vg)ts.forEach(b=>{if(b!==a&&b.vg===a.vg)chk(a,b)})});
+  const byId=new Map(ts.map(t=>[t.id,t])),fam=id=>(vgOf(id)||[id]).map(i=>byId.get(i));
+  (S.terrains||[]).forEach(tr=>{if(tr.kind!=='set')return;Y_PAIRS.forEach(([p,q])=>{const A=tr.map[p],B=tr.map[q];if(A&&B)fam(A).forEach(a=>fam(B).forEach(b=>chk(a,b)))})});
+  return out;
+}
 // revisa la escena: cada par de celdas vecinas (también las variantes y las del terreno)
 function sceneSeams(){
-  const s=S.scene,byId=new Map(S.tiles.map(t=>[t.id,t])),out=[];
+  const s=S.scene,byId=new Map(S.tiles.map(t=>[t.id,t])),out=[],mi=matIdxFn();
   for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const i=y*s.w+x,a=byId.get(s.cells[i]);if(!a)continue;
-    if(x+1<s.w){const b=byId.get(s.cells[i+1]);const sc=seamScore(a,b,true);if(sc)out.push({x,y,h:true,sc})}
+    if(x+1<s.w){const b=byId.get(s.cells[i+1]);const sc=seamScore(a,b,true);if(sc)out.push({x,y,h:true,sc});else if(yGap(a,b,mi))out.push({x,y,h:true,sc:1,y:true})}
     if(y+1<s.h){const b=byId.get(s.cells[i+s.w]);const sc=seamScore(a,b,false);if(sc)out.push({x,y,h:false,sc})}}
   return out;
 }
@@ -1607,8 +1644,9 @@ $('bSeamCheck').onclick=()=>{
   const res=[],ts=S.tiles;
   ts.forEach((a,i)=>{if(seamScore(a,a,true))res.push(T('Tile ⟨⟩ no empalma consigo mismo hacia los lados').replace('⟨⟩',i));if(seamScore(a,a,false))res.push(T('Tile ⟨⟩ no empalma consigo mismo hacia abajo').replace('⟨⟩',i));
     if(a.vg)ts.forEach((b,j)=>{if(j<=i||b.vg!==a.vg)return;if(seamScore(a,b,true)||seamScore(b,a,true))res.push(T('Las variantes ⟨⟩ y ⟨⟩ no empalman entre sí hacia los lados').replace('⟨⟩',i).replace('⟨⟩',j));if(seamScore(a,b,false)||seamScore(b,a,false))res.push(T('Las variantes ⟨⟩ y ⟨⟩ no empalman entre sí hacia abajo').replace('⟨⟩',i).replace('⟨⟩',j))})});
+  yRuleReport().forEach(m=>res.push(m));
   const sc=sceneSeams().length;if(sc)res.push(T('En la escena hay ⟨⟩ costuras que se notan: activa «Marcar costuras» para verlas').replace('⟨⟩',sc));
-  $('seamOut').innerHTML=res.length?res.slice(0,30).map(r=>`<li>${esc(r)}</li>`).join('')+(res.length>30?`<li>${esc(T('… y ⟨⟩ más').replace('⟨⟩',res.length-30))}</li>`:''):`<li class="ok">${esc(T('Todo empalma: los tiles se repiten sin cortes en tira y apilados, y las variantes encajan entre sí.'))}</li>`;
+  $('seamOut').innerHTML=res.length?res.slice(0,30).map(r=>`<li>${esc(r)}</li>`).join('')+(res.length>30?`<li>${esc(T('… y ⟨⟩ más').replace('⟨⟩',res.length-30))}</li>`:''):`<li class="ok">${esc(T('Todo empalma: los tiles se repiten sin cortes en tira y apilados, las variantes encajan entre sí y la línea del pasto queda a la misma altura en cada unión.'))}</li>`;
 };
 
 /* ---------- cortar un dibujo grande en tiles y hoja de cuadros ---------- */

@@ -427,7 +427,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
       <label class="ck" title="Muestra en cada celda el número del tile en la bandeja (amarillo: capa de frente)"><input type="checkbox" id="ckScNum" checked> Números</label>
       <label class="ck" title="Al pintar (y en el terreno), cada celda elige al azar entre los tiles del mismo grupo de variantes, para que no se note la repetición"><input type="checkbox" id="ckScMix"> Mezclar variantes</label>
       <button id="bScRemix" data-ic="dices" hidden title="Vuelve a elegir las variantes de toda la escena">Otra mezcla</button>
-      <label class="ck" title="Marca en rojo los bordes entre tiles vecinos que no empalman"><input type="checkbox" id="ckScSeam"> Marcar costuras</label>
+      <label class="ck" title="Marca en rojo los bordes entre tiles vecinos que no empalman, y en naranjo las uniones donde la línea del pasto queda a otra altura"><input type="checkbox" id="ckScSeam"> Marcar costuras</label>
       <button id="eScene">Escena PNG</button>
     </div>
     <div id="scWrap"><canvas id="sc" class="checker"></canvas></div>
@@ -486,7 +486,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
       <button id="bTPrune" data-ic="trash-2" hidden title="Borra todos los tiles que no tienen candado (se puede deshacer)">Borrar sin candado</button>
     </div>
     <div class="row" style="margin-top:8px"><label class="muted" title="Los tiles con el mismo nombre de grupo son variantes: la escena y el terreno los mezclan al azar">Grupo de variantes <input type="text" id="inVG" maxlength="24" placeholder="Ej.: pasto" style="width:120px"></label><span class="muted" id="vgInfo" style="font-size:12px"></span></div>
-    <div class="row" style="margin-top:6px"><button id="bSeamCheck" data-ic="scan" title="Revisa si cada tile empalma consigo mismo y con sus variantes, en tira y apilado, y las costuras de la escena">Revisar costuras</button></div>
+    <div class="row" style="margin-top:6px"><button id="bSeamCheck" data-ic="scan" title="Revisa si cada tile empalma consigo mismo y con sus variantes, en tira y apilado, si la línea del pasto queda a la misma altura en cada unión, y las costuras de la escena">Revisar costuras</button></div>
     <ul id="seamOut" class="seamOut"></ul>
     <div class="row" style="margin-top:10px;align-items:flex-start">
       <label class="muted" title="Cuántos tiles van por fila en la hoja (tileset) que exportas">Columnas de la hoja <input type="number" id="inCols" min="1" max="64" value="4"></label>
