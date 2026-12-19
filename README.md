@@ -42,6 +42,8 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 
 ## Características
 
+- **Proyectos con nombre:** al abrir la app ves tus proyectos con su miniatura, ordenados por el último que editaste. Cada uno se guarda solo mientras trabajas (en la app instalada, en **Documentos › Text to Tile**, una carpeta por proyecto). Desde el botón **⋯** los abres, renombras, duplicas, exportas o borras.
+- **Solo probar:** una mesa libre que no aparece en tus proyectos; si te gusta lo que hiciste, **Guardar como proyecto**.
 - **Texto y lienzo en vivo:** lo que escribes se pinta y lo que pintas se escribe.
 - **Paletas con letras:** varias paletas para el mismo dibujo (bosque, nieve, cueva…) y paletas conocidas como PICO-8, Sweetie 16 y Endesga 32.
 - **Herramientas de dibujo:** lápiz, borrador, relleno, cuentagotas, línea, rectángulo, espejo, desplazar con vuelta y voltear.
@@ -85,12 +87,13 @@ Para otras plataformas o versiones anteriores, entra a **[Releases](https://gith
 > [!NOTE]
 > Los instaladores todavía no están firmados digitalmente. En Windows puede aparecer el aviso de SmartScreen: pulsa **«Más información» → «Ejecutar de todas formas»**.
 
-Text to Tile funciona sin conexión a internet. Tu trabajo se guarda solo en el equipo; usa **Guardar .json** para tener una copia de tu proyecto.
+Text to Tile funciona sin conexión a internet. Tus proyectos se guardan solos: en la app instalada, en **Documentos › Text to Tile** (una carpeta por proyecto, con `proyecto.json` e `info.json`); en la web, en ese navegador. Para tener una copia aparte, usa **⋯ → Exportar .json** en la pantalla de inicio o **Guardar .json** en el editor.
 
 ## Primeros pasos
 
 > **¿Partes de cero?** Lee el **[Manual de Text to Tile (PDF)](docs/manual/Manual-Text-to-Tile.pdf)**: explica todo con palabras simples, trae un tutorial paso a paso, capturas y un glosario con cada palabra técnica. También viene dentro del instalador: ábrelo con el botón **Manual (PDF)** en la Guía, en Atajos o en Acerca de.
 
+1. **Crea un proyecto** en la pantalla de inicio: ponle nombre, elige el tamaño del tile y la paleta para empezar. Si solo quieres experimentar, entra a **Solo probar**. Con **Proyectos**, arriba a la izquierda, vuelves a la lista.
 1. **Elige los colores** en la columna izquierda: cada color tiene una letra.
 2. **Escribe o pega el mapa de letras** en «Mapa de texto». Con «En vivo» activado se pinta al dejar de escribir. Si tienes un proyecto completo en JSON, usa **Abrir** o **Pegar JSON** en la barra de arriba.
 3. **Retoca a mano** en el lienzo: clic pinta, clic derecho borra, <kbd>Ctrl</kbd>+<kbd>Z</kbd> deshace.

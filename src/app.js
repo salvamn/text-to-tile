@@ -182,7 +182,7 @@ function changed(light){
   clearTimeout(liveT);liveT=setTimeout(()=>{preview();unknown();renderPalCounts();if(!light){renderScene();renderFrames()}},light?60:0);
   persist();
 }
-function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LSKEY,JSON.stringify(serialize()))}catch(e){}},400)}
+function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(LSKEY,JSON.stringify(serialize()))}catch(e){}},400);if(typeof pjDirty==='function')pjDirty()}
 
 /* ---------- paleta ---------- */
 function renderPal(){
@@ -1032,7 +1032,7 @@ function load(o){
 }
 $('eJson').onclick=()=>save(`${fname()}.json`,new Blob([JSON.stringify(serialize(),null,2)],{type:'application/json'}));
 $('eCopyJson').onclick=()=>copy(JSON.stringify(serialize(),null,2),'Proyecto JSON');
-function openProject(text,name){try{const o=JSON.parse(text);push();load(o);uiSync();all();toast('Proyecto «'+name+'» cargado')}catch(err){toast('No pude leer ese archivo: ¿es un proyecto de Text to Tile?')}}
+function openProject(text,name){let o;try{o=JSON.parse(text);if(!o||!Array.isArray(o.map))throw 0}catch(err){return toast(T('No pude leer ese archivo: ¿es un proyecto de Text to Tile?'))}importProject(o,name)}
 $('bOpen').onclick=async()=>{
   if(!TAURI)return $('fileIn').click();
   try{
@@ -1387,6 +1387,8 @@ document.addEventListener('contextmenu',e=>{
 
 /* ---------- teclado ---------- */
 document.addEventListener('keydown',e=>{
+  // en la pantalla de inicio o en un diálogo de proyecto, los atajos del editor no corren
+  if(!$('home').hidden||document.querySelector('.pjDlg:not([hidden])')){if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='o'&&!$('home').hidden){e.preventDefault();$('bOpen').click()}return}
   if(e.key==='Escape'){closeTrayBig();$('help').classList.remove('v');$('about').classList.remove('v');closePaste();closeAI();$('chkDlg').classList.remove('v');closeImp()}
   if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='o'){e.preventDefault();$('bOpen').click();return}
   if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='v'){e.preventDefault();openPaste();return}
@@ -1437,8 +1439,7 @@ function showGuide(v){$('guide').hidden=!v;try{localStorage.setItem(LSKEY+'-guid
 $('bGuide').onclick=()=>{showGuide(true);$('guide').scrollIntoView({behavior:'smooth',block:'start'})};
 $('bGuideX').onclick=()=>showGuide(false);
 function resetState(){S.frames=[[]];S.fi=0;S.anims=[];S.terrains=[];S.tiles=[];S.sel=-1;S.nextId=1;S.cols=4;S.play=false;S.onion=false;S.scene={w:12,h:6,cells:[]};S.mirror={h:false,v:false};S.tool='pen';S.active='M';vars=[];atLast=null;$('atSet').innerHTML='';$('atPick').hidden=true;$('atDemo').hidden=true;$('atAdd').disabled=true;$('atInfo').textContent=''}
-$('bExample').onclick=()=>{push();resetState();defaults();uiSync();fitZoom();all();renderVars();restartTimer();showGuide(true);terrBrush();toast('Proyecto de ejemplo cargado. Ctrl+Z vuelve a lo que tenías.')};
-$('bNew').onclick=()=>{push();resetState();S.sets=[{name:T('Bosque Oscuro'),pal:FOREST.map(f=>({...f}))}];S.si=0;S.w=S.h=16;S.grid=Array(256).fill('.');S.name='mi_tile';$('txt').value=S.text='';$('parseMsg').innerHTML='<span class="muted">Proyecto en blanco de 16×16. Pinta en el lienzo o escribe un mapa de letras aquí.</span>';uiSync();fitZoom();all();renderVars();restartTimer();toast('Proyecto nuevo. Ctrl+Z vuelve a lo que tenías.')};
+// «Ejemplo» y «Nuevo»: ver el bloque de proyectos más abajo
 
 /* ---------- acerca de, versión y enlaces ---------- */
 const APP_VERSION='0.2.0';
@@ -1483,7 +1484,7 @@ document.querySelectorAll('.bManual').forEach(b=>b.onclick=openManual);
 $('bUpd').hidden=!TAURI;
 // una vez al día, al abrir la app
 setTimeout(()=>{let last=0;try{last=+localStorage.getItem('text-to-tile-upd')||0}catch(e){}if(Date.now()-last>864e5)checkUpdates(false)},4000);
-function setVer(v){$('appVer').textContent='v'+v;$('aboutVer').textContent=v}
+function setVer(v){$('appVer').textContent='v'+v;$('aboutVer').textContent=v;$('homeVer').textContent=v}
 setVer(APP_VERSION);
 $('atName').value=T($('atName').value);TAURI?.app?.getVersion?.().then(setVer).catch(()=>{});
 $('bAbout').onclick=()=>$('about').classList.add('v');$('bAboutX').onclick=()=>$('about').classList.remove('v');
@@ -1492,6 +1493,197 @@ $('about').onclick=e=>{if(e.target.id==='about')$('about').classList.remove('v')
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="http"]');if(!a||!TAURI)return;e.preventDefault();TAURI.opener.openUrl(a.href).catch(()=>toast('No se pudo abrir '+a.href))});
 
 addEventListener('beforeunload',()=>{try{localStorage.setItem(LSKEY,JSON.stringify(serialize()))}catch(e){}});
+
+
+/* ---------- proyectos: pantalla de inicio, guardado automático y «Solo probar» ---------- */
+// Cada proyecto tiene una ficha (nombre, fecha, miniatura) y su contenido completo.
+// En la app de escritorio vive en Documentos › Text to Tile › <proyecto>; en la web, en este navegador.
+const PJ_IDX='text-to-tile-projects',PJ_KEY=id=>'text-to-tile-p:'+id,PJ_LAST='text-to-tile-last';
+const Store={
+  async list(){if(TAURI)return await TAURI.core.invoke('projects_list');try{return JSON.parse(localStorage.getItem(PJ_IDX)||'[]')}catch(e){return[]}},
+  async read(id){if(TAURI)return await TAURI.core.invoke('project_read',{id});const t=localStorage.getItem(PJ_KEY(id));if(t==null)throw new Error(T('no existe'));return t},
+  async write(id,data,info){
+    if(TAURI)return await TAURI.core.invoke('project_write',{id,data,info:JSON.stringify(info)});
+    localStorage.setItem(PJ_KEY(id),data);
+    const l=(await Store.list()).filter(p=>p.id!==id);l.push({...info,id});localStorage.setItem(PJ_IDX,JSON.stringify(l));
+  },
+  async del(id){
+    if(TAURI)return await TAURI.core.invoke('project_delete',{id});
+    localStorage.removeItem(PJ_KEY(id));localStorage.setItem(PJ_IDX,JSON.stringify((await Store.list()).filter(p=>p.id!==id)));
+  }
+};
+let CUR=null,pjT=null,pjBusy=Promise.resolve(),pjList=[],pjSavedAt=0;
+// nombre de carpeta seguro a partir del nombre del proyecto
+const folderOf=n=>(String(n).replace(/[\/\\:*?"<>|\u0000-\u001f]/g,'-').replace(/^[.\s]+|[.\s]+$/g,'').slice(0,60))||T('Proyecto');
+const sameId=(a,b)=>a.toLowerCase()===b.toLowerCase();
+function uniqueName(name,skipId){
+  const base=name.trim()||T('Proyecto');let n=base,i=2;
+  while(pjList.some(p=>p.id!==skipId&&(sameId(p.id,folderOf(n))||String(p.name).toLowerCase()===n.toLowerCase())))n=`${base} (${i++})`;
+  return n;
+}
+function pjThumb(){
+  const W=240,H=160,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#1b2236';x.fillRect(0,0,W,H);x.imageSmoothingEnabled=false;
+  const list=S.tiles.length?S.tiles.slice(0,24):[{grid:S.grid,w:S.w,h:S.h}],n=list.length;
+  let cols=1;while(cols<6&&Math.ceil(n/cols)*(W/cols)>H)cols++;
+  const rows=Math.ceil(n/cols),cs=Math.floor(Math.min(W/cols,H/rows)),ox=Math.floor((W-cols*cs)/2),oy=Math.floor((H-rows*cs)/2);
+  list.forEach((t,i)=>{const ar=t.w/t.h,w=ar>=1?cs:Math.round(cs*ar),h=ar>=1?Math.round(cs/ar):cs;x.drawImage(tileCanvas(t.grid,t.w,t.h),ox+(i%cols)*cs+(cs-w)/2,oy+Math.floor(i/cols)*cs+(cs-h)/2,w,h)});
+  return c.toDataURL('image/png');
+}
+function pjInfo(){return{name:CUR.name,updated:Date.now(),tiles:S.tiles.length,tw:S.w,th:S.h,thumb:pjThumb()}}
+// guarda ahora el proyecto abierto (en fila: nunca dos escrituras a la vez)
+function saveProject(){
+  clearTimeout(pjT);pjT=null;if(!CUR)return pjBusy;
+  const cur=CUR,data=JSON.stringify(serialize()),info=pjInfo();
+  pjBusy=pjBusy.then(()=>Store.write(cur.id,data,info)).then(()=>{pjSavedAt=Date.now();if(CUR===cur)pjHead();try{localStorage.setItem(PJ_LAST,cur.id)}catch(e){}})
+    .catch(e=>{toast(T('No se pudo guardar el proyecto:')+' '+String(e?.message||e));if(CUR===cur)pjHead(true)});
+  return pjBusy;
+}
+function pjDirty(){if(!CUR)return;clearTimeout(pjT);pjT=setTimeout(saveProject,1200);pjHead()}
+function pjHead(err){
+  const sb=!CUR;$('pjName').textContent=sb?T('Solo probar'):CUR.name;$('bPjSave').hidden=!sb;
+  $('pjState').textContent=sb?T('Prueba sin guardar: no aparece en tus proyectos'):err?T('No se pudo guardar'):pjT?T('Guardando…'):T('Guardado');
+  document.title=(sb?T('Solo probar'):CUR.name)+' · Text to Tile';
+}
+function clearHistory(){undo=[];redo=[]}
+function blankState(w,h,pal){
+  resetState();S.sets=[{name:T('Paleta 1'),pal}];S.si=0;syncSyms();S.w=w;S.h=h;S.frames=[Array(w*h).fill('.')];S.fi=0;
+  S.active=pal[0]?.s??'.';$('txt').value=S.text='';
+  $('parseMsg').innerHTML='<span class="muted">'+esc(T('Lienzo en blanco. Pinta en el lienzo o escribe un mapa de letras aquí.'))+'</span>';
+}
+function enterEditor(){uiSync();fitZoom();all();renderVars();restartTimer();terrBrush();pjHead();$('home').hidden=true}
+async function leaveCurrent(){if(CUR&&pjT)await saveProject();else await pjBusy}
+async function openProjectId(id){
+  try{
+    await leaveCurrent();
+    const o=JSON.parse(await Store.read(id)),info=pjList.find(p=>p.id===id)||{name:id};
+    load(o);CUR={id,name:info.name||id};clearHistory();enterEditor();try{localStorage.setItem(PJ_LAST,id)}catch(e){}
+  }catch(e){toast(T('No pude abrir el proyecto:')+' '+String(e?.message||e))}
+}
+async function createProject(name,build){
+  await leaveCurrent();pjList=await Store.list().catch(()=>pjList);
+  name=uniqueName(name);build();S.name=folderOf(name).replace(/\s+/g,'_').toLowerCase();
+  CUR={id:folderOf(name),name};clearHistory();enterEditor();await saveProject();toast(T('Proyecto «⟨⟩» creado').replace('⟨⟩',name));
+}
+function importProject(o,file){
+  const name=String(o.ui?.name||file||T('Proyecto')).replace(/\.json$/i,'').replace(/[_-]+/g,' ').trim();
+  createProject(name,()=>{load(o)});
+}
+async function enterSandbox(build){await leaveCurrent();CUR=null;build();clearHistory();enterEditor()}
+/* pantalla de inicio */
+const ago=t=>{if(!t)return'';const d=(Date.now()-t)/6e4;if(d<1)return T('hace un momento');if(d<60)return T('hace ⟨⟩ min').replace('⟨⟩',Math.floor(d));if(d<1440)return T('hace ⟨⟩ h').replace('⟨⟩',Math.floor(d/60));if(d<2880)return T('ayer');
+  return new Date(t).toLocaleDateString(window.I18N?.lang==='en'?'en':'es-CL',{day:'numeric',month:'short',year:new Date(t).getFullYear()===new Date().getFullYear()?undefined:'numeric'})};
+async function showHome(){
+  await leaveCurrent();closePjMenu();
+  try{pjList=await Store.list()}catch(e){pjList=[];toast(T('No pude leer tus proyectos:')+' '+String(e?.message||e))}
+  pjList.sort((a,b)=>(b.updated||0)-(a.updated||0));
+  $('home').hidden=false;renderHome();setTimeout(()=>$('homeGrid').querySelector('.pc')?.focus({preventScroll:true}),30);
+}
+function renderHome(){
+  const q=$('homeQ').value.trim().toLowerCase(),list=pjList.filter(p=>!q||String(p.name||p.id).toLowerCase().includes(q)),g=$('homeGrid');
+  g.innerHTML='';$('homeEmpty').hidden=pjList.length>0;
+  list.forEach((p,i)=>{
+    const c=document.createElement('div');c.className='pc'+(i===0&&!q?' first':'');c.tabIndex=0;c.setAttribute('role','button');c.dataset.id=p.id;
+    const sz=p.tw&&p.th?(p.tw===p.th?p.tw+' px':p.tw+'×'+p.th):'';
+    c.innerHTML=`<img alt="" src="${p.thumb&&String(p.thumb).startsWith('data:image/png')?p.thumb:'img/icono.png'}"><div class="i"><div><b><span class="nm"></span>${sz?`<span class="tag">${esc(sz)}</span>`:''}</b><small>${esc((p.tiles|0)===1?T('1 tile'):T('⟨⟩ tiles').replace('⟨⟩',p.tiles|0))} · ${esc(ago(p.updated))}</small></div><button class="more" title="${esc(T('Más opciones'))}" aria-label="${esc(T('Más opciones'))}">⋯</button></div>`;
+    c.querySelector('.nm').textContent=p.name||p.id;
+    c.onclick=e=>{if(e.target.closest('.more')){e.stopPropagation();return openPjMenu(p,e.target.closest('.more'))}openProjectId(p.id)};
+    c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();openProjectId(p.id)}};
+    g.append(c);
+  });
+  if(!q){const n=document.createElement('button');n.className='pcNew';n.innerHTML='';n.append(ICON('file-plus'),document.createTextNode(T('Nuevo proyecto')));n.onclick=openNewDlg;g.append(n)}
+}
+$('homeQ').oninput=renderHome;
+let menuFor=null;
+function openPjMenu(p,btn){
+  menuFor=p;const m=$('pjMenu'),r=btn.getBoundingClientRect();m.hidden=false;
+  m.style.left=Math.min(innerWidth-m.offsetWidth-8,r.right-m.offsetWidth)+'px';m.style.top=(r.bottom+m.offsetHeight+8>innerHeight?r.top-m.offsetHeight-4:r.bottom+4)+'px';
+  m.querySelector('button').focus();
+}
+function closePjMenu(){$('pjMenu').hidden=true;menuFor=null}
+document.addEventListener('pointerdown',e=>{if(!$('pjMenu').hidden&&!e.target.closest('#pjMenu,.more'))closePjMenu()});
+$('pjMenu').onclick=async e=>{
+  const b=e.target.closest('button[data-a]');if(!b||!menuFor)return;const p=menuFor,a=b.dataset.a;closePjMenu();
+  if(a==='open')return openProjectId(p.id);
+  if(a==='ren')return openNameDlg(p);
+  if(a==='del')return ask(T('¿Borrar «⟨⟩»?').replace('⟨⟩',p.name||p.id),TAURI?T('Se borra su carpeta en Documentos › Text to Tile. No se puede deshacer.'):T('Se borra de este navegador. No se puede deshacer.'),async()=>{
+    try{await Store.del(p.id);if(CUR?.id===p.id)CUR=null;try{if(localStorage.getItem(PJ_LAST)===p.id)localStorage.removeItem(PJ_LAST)}catch(e){}toast(T('Proyecto borrado'));showHome()}catch(e){toast(T('No se pudo borrar:')+' '+String(e?.message||e))}});
+  try{
+    const data=await Store.read(p.id);
+    if(a==='exp')return save(`${folderOf(p.name||p.id)}.json`,new Blob([data],{type:'application/json'}));
+    if(a==='dup'){const name=uniqueName(T('⟨⟩ (copia)').replace('⟨⟩',p.name||p.id)),id=folderOf(name);await Store.write(id,data,{...p,id:undefined,name,updated:Date.now()});toast(T('Copia creada: ⟨⟩').replace('⟨⟩',name));showHome()}
+  }catch(e){toast(String(e?.message||e))}
+};
+$('pjMenu').onkeydown=e=>{const bs=[...$('pjMenu').querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(e.key==='Escape')closePjMenu();else if(e.key==='ArrowDown'){e.preventDefault();bs[(i+1)%bs.length].focus()}else if(e.key==='ArrowUp'){e.preventDefault();bs[(i-1+bs.length)%bs.length].focus()}};
+/* diálogos: nuevo, renombrar y confirmar */
+function dlgOpen(id,focus){$(id).hidden=false;setTimeout(()=>$(focus)?.focus(),20)}
+function dlgClose(id){$(id).hidden=true}
+['npDlg','nmDlg','askDlg'].forEach(id=>{$(id).onclick=e=>{if(e.target.id===id)dlgClose(id)};$(id).onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();dlgClose(id)}}});
+let askFn=null;
+function ask(title,text,fn){$('askT').textContent=title;$('askP').textContent=text;askFn=fn;dlgOpen('askDlg','askX')}
+$('askX').onclick=()=>dlgClose('askDlg');$('askGo').onclick=()=>{dlgClose('askDlg');askFn?.()};
+const PICO_PAL=()=>KNOWN.pico8.c.split(' ').map((h,i)=>({s:'ABCDEFGHIJKLMNOP'[i],hex:'#'+h,name:'PICO-8 '+i}));
+let np={size:16,pal:'forest',json:null};
+function swatches(el,pal){el.innerHTML='';pal.slice(0,8).forEach(p=>{const i=document.createElement('i');i.style.background=p.hex;el.append(i)})}
+swatches($('npSwF'),FOREST);swatches($('npSwP'),PICO_PAL());
+async function openNewDlg(){
+  pjList=await Store.list().catch(()=>pjList);np={size:16,pal:'forest',json:null};
+  $('npName').value='';$('npErr').hidden=true;$('npOther').hidden=true;$('npJsonInfo').textContent=T('Usa la paleta de otro proyecto o de tu biblia de arte');
+  $('npSize').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s==='16'));$('npPal').querySelectorAll('.palOp').forEach(b=>b.classList.toggle('on',b.dataset.p==='forest'));
+  let where=T('Se guarda solo en este navegador.');
+  if(TAURI)try{where=T('Se guarda solo en ⟨⟩').replace('⟨⟩',await TAURI.core.invoke('projects_dir'))}catch(e){}
+  $('npWhere').textContent=where;dlgOpen('npDlg','npName');
+}
+$('npSize').onclick=e=>{const b=e.target.closest('button');if(!b)return;np.size=b.dataset.s;$('npSize').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('npOther').hidden=b.dataset.s!=='o'};
+$('npPal').onclick=e=>{const b=e.target.closest('.palOp');if(!b)return;if(b.dataset.p==='json'&&!np.json)return $('npFile').click();np.pal=b.dataset.p;$('npPal').querySelectorAll('.palOp').forEach(x=>x.classList.toggle('on',x===b))};
+$('npFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const o=JSON.parse(await f.text()),src=Array.isArray(o.palettes)&&o.palettes.length?o.palettes[Math.min(o.palettes.length-1,o.activePalette|0)].colors:o.palette,pal=palIn(src);
+    if(!pal.length)throw 0;np.json=pal;np.pal='json';$('npJsonInfo').textContent=T('⟨⟩ colores de ⟨⟩').replace('⟨⟩',pal.length).replace('⟨⟩',f.name);
+    $('npPal').querySelectorAll('.palOp').forEach(x=>x.classList.toggle('on',x.dataset.p==='json'));
+  }catch(err){toast(T('Ese archivo no trae una paleta de Text to Tile'))}};
+$('npX').onclick=()=>dlgClose('npDlg');
+$('npName').onkeydown=e=>{if(e.key==='Enter')$('npGo').click()};
+$('npGo').onclick=()=>{
+  const name=$('npName').value.trim();if(!name){$('npErr').textContent=T('Escribe un nombre para el proyecto');$('npErr').hidden=false;return $('npName').focus()}
+  const cl=v=>Math.max(1,Math.min(MAXD,v|0||16)),w=np.size==='o'?cl($('npW').value):+np.size,h=np.size==='o'?cl($('npH').value):+np.size;
+  const pal=np.pal==='pico8'?PICO_PAL():np.pal==='json'&&np.json?np.json.map(p=>({...p})):np.pal==='empty'?[]:FOREST.map(f=>({...f}));
+  dlgClose('npDlg');createProject(name,()=>blankState(w,h,pal));
+};
+let renFor=null;
+function openNameDlg(p,saveAs){renFor=p;$('nmT').textContent=saveAs?T('Guardar como proyecto'):T('Renombrar proyecto');$('nmGo').textContent=saveAs?T('Guardar'):T('Cambiar nombre');$('nmIn').value=p?.name||'';$('nmErr').hidden=true;dlgOpen('nmDlg','nmIn');setTimeout(()=>$('nmIn').select(),30)}
+$('nmX').onclick=()=>dlgClose('nmDlg');$('nmIn').onkeydown=e=>{if(e.key==='Enter')$('nmGo').click()};
+$('nmGo').onclick=async()=>{
+  const name=$('nmIn').value.trim();if(!name){$('nmErr').textContent=T('Escribe un nombre');$('nmErr').hidden=false;return}
+  pjList=await Store.list().catch(()=>pjList);
+  if(!renFor){dlgClose('nmDlg');const n=uniqueName(name);CUR={id:folderOf(n),name:n};await saveProject();pjHead();return toast(T('Guardado como «⟨⟩»').replace('⟨⟩',n))}
+  const p=renFor,n=uniqueName(name,p.id),nid=folderOf(n);
+  try{
+    if(CUR?.id===p.id)await leaveCurrent();
+    const data=await Store.read(p.id);
+    if(TAURI&&nid!==p.id)await TAURI.core.invoke('project_rename',{id:p.id,newId:nid});
+    else if(!TAURI&&nid!==p.id)await Store.del(p.id);
+    await Store.write(nid,data,{...p,id:undefined,name:n});
+    if(CUR?.id===p.id){CUR={id:nid,name:n};pjHead()}
+    try{if(localStorage.getItem(PJ_LAST)===p.id)localStorage.setItem(PJ_LAST,nid)}catch(e){}
+    dlgClose('nmDlg');toast(T('Nombre cambiado'));if(!$('home').hidden)showHome();
+  }catch(e){$('nmErr').textContent=String(e?.message||e);$('nmErr').hidden=false}
+};
+/* botones */
+$('hNew').onclick=$('bNew').onclick=openNewDlg;
+$('hTry').onclick=()=>enterSandbox(()=>blankState(16,16,FOREST.map(f=>({...f}))));
+$('hOpen').onclick=()=>$('bOpen').click();
+$('hManual').onclick=()=>openManual();
+$('bHome').onclick=showHome;
+$('bPjSave').onclick=()=>openNameDlg(null,true);
+$('bExample').onclick=()=>enterSandbox(()=>{resetState();defaults()}).then(()=>{showGuide(true);toast(T('Proyecto de ejemplo abierto en «Solo probar». Tus proyectos no cambian.'))});
+// guardar antes de cerrar la ventana
+addEventListener('beforeunload',()=>{if(CUR&&pjT)saveProject()});
+// primera vez con proyectos: lo que había en la mesa de trabajo pasa a ser un proyecto
+async function migrate(){
+  try{if(localStorage.getItem(LSKEY+'-migrado'))return;localStorage.setItem(LSKEY+'-migrado','1');
+    if((await Store.list()).length)return;const ls=localStorage.getItem(LSKEY);if(!ls)return;
+    const o=JSON.parse(ls);load(o);const name=T('Mi proyecto');CUR={id:folderOf(name),name};await saveProject();CUR=null;
+  }catch(e){}
+}
 
 /* ---------- arranque ---------- */
 function uiSync(){$('ckSync').checked=S.sync!==false;setTab(S.tab||'tile');setRTab(S.rtab||'tray');setTimeout(repInfo);syncToggles();renderKnown();$('ckGrid').checked=S.showGrid;$('ckSym').checked=S.showSym;$('ckSeam').checked=S.seam;$('inName').value=S.name;$('inW').value=S.w;$('inH').value=S.h;setTool(S.tool)}
@@ -1518,6 +1710,8 @@ function start(d){
   if(!ok)defaults();
   let g=null;try{g=localStorage.getItem(LSKEY+'-guide')}catch(e){}showGuide(g!=='0');
   uiSync();if(!ok||S.autoZoom!==false)fitZoom();all();if(!ok)terrBrush();
+  // la pantalla de inicio se muestra siempre; el último proyecto editado queda primero
+  migrate().then(showHome);
   // app de escritorio: la interfaz ya está lista, se cierra la pantalla de carga
   if(TAURI)setTimeout(()=>TAURI.core.invoke('app_ready').catch(()=>{}),30);
 }

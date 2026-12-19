@@ -8,6 +8,10 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ### Added
 
+- **Projects:** a start screen with your projects (thumbnail, tile size, number of tiles and last edit), sorted by the one you edited last. **New project** asks for a name, tile size and palette (Dark Forest, PICO-8, the one in a `.json` file, or empty). Each project saves itself; in the installed app, in Documents › Text to Tile. The **⋯** menu opens, renames, duplicates, exports or deletes. The project name and whether it is saved show at the top, and **Projects** goes back to the list.
+- **Just try:** a free workspace that is not saved in your projects, with **Save as project**. **Sample** now opens here, without touching your projects.
+- PDF manual: new **“Your projects”** chapter and updated screenshots.
+- After updating, what you had on the workspace becomes the project “My project”. **Open** on a `.json` adds it as a new project.
 - A roomier tray: **S, M or L** thumbnails that use the available space, **Expand** to see it in a big window (with arrows, Enter and Del), and a small picture of the exported sheet next to “Sheet columns”.
 - Tray: **Lock** to mark the tiles you need and **Delete unlocked** to remove the rest at once. A locked tile is not deleted by mistake.
 - Terrain: you choose which pieces to add (click to leave them out). If a set is missing a piece, the brush uses the closest one.

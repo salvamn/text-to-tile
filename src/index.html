@@ -48,8 +48,10 @@ h2{font-size:12px;font-weight:800;color:var(--mute);margin:0 0 10px;letter-spaci
 <style>
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 18px;border-bottom:1px solid var(--line);background:#0c0d11}
 header .row{justify-content:flex-end}
-@media(max-width:1600px){header p{display:none}}
-@media(max-width:1280px){header .lg{display:none}header .row button,header select{padding:5px 9px;min-height:32px;font-size:13px}}
+@media(max-width:1600px){header p:not(#pjState){display:none}}
+#pjState{font-size:12px}
+@media(max-width:1600px){header .lg{display:none}header .logo{display:none}}
+@media(max-width:1280px){header .row button,header select{padding:5px 9px;min-height:32px;font-size:13px}}
 header h1{font-size:20px;font-weight:800;margin:0;line-height:1.05}
 header p{margin:2px 0 0;color:var(--mute);font-size:13px}
 header .sp{flex:1}
@@ -57,10 +59,12 @@ header select{min-height:34px;padding:6px 8px}
 .logo{width:34px;height:34px;image-rendering:pixelated}
 </style>
 <header>
+  <div class="pjHead"><button id="bHome" data-ic="arrow-left" title="Volver a tus proyectos">Proyectos</button>
   <img class="logo" src="img/icono.png" alt="">
-  <div><h1>Text to Tile</h1><p>Escribe el tile con letras, elige los colores y exporta el tileset.</p></div>
+  <div><h1 id="pjName">Text to Tile</h1><p id="pjState">Escribe el tile con letras, elige los colores y exporta el tileset.</p></div>
+  <button id="bPjSave" data-ic="download" title="Guarda esta prueba en tu lista de proyectos" hidden>Guardar como proyecto</button></div>
   <div class="sp"></div>
-  <div class="row"><button id="bUndo" data-ic="undo-2" title="Deshacer (Ctrl+Z)"><span class="lg">Deshacer</span></button><button id="bRedo" data-ic="redo-2" title="Rehacer (Ctrl+Y)"><span class="lg">Rehacer</span></button><button id="bOpenTop" data-ic="folder-open" title="Abrir un proyecto .json (Ctrl+O)">Abrir</button><button id="bPaste" data-ic="clipboard-paste" title="Pega un proyecto JSON o un mapa de texto (Ctrl+Shift+V)">Pegar JSON</button><button id="bAI" data-ic="sparkles" title="Arma el pedido para una IA con tu paleta y tamaño"><span class="lg">Pedir a una </span>IA</button><button id="bGuide" data-ic="book-open" title="Muestra la guía de primeros pasos"><span class="lg">Guía</span></button><button id="bExample" data-ic="layout-template" title="Carga el proyecto de ejemplo (se puede deshacer)"><span class="lg">Ejemplo</span></button><button id="bNew" data-ic="file-plus" title="Empieza un proyecto en blanco (se puede deshacer)"><span class="lg">Nuevo</span></button><button id="bHelp" data-ic="keyboard" title="Atajos de teclado"><span class="lg">Atajos</span></button><button id="bAbout" data-ic="info" title="Versión, licencia y créditos"><span class="lg">Acerca de</span></button><select id="selLang" aria-label="Idioma" title="Idioma"><option value="es">Español</option><option value="en">English</option></select></div>
+  <div class="row"><button id="bUndo" data-ic="undo-2" title="Deshacer (Ctrl+Z)"><span class="lg">Deshacer</span></button><button id="bRedo" data-ic="redo-2" title="Rehacer (Ctrl+Y)"><span class="lg">Rehacer</span></button><button id="bOpenTop" data-ic="folder-open" title="Abrir un proyecto .json (Ctrl+O)">Abrir</button><button id="bPaste" data-ic="clipboard-paste" title="Pega un proyecto JSON o un mapa de texto (Ctrl+Shift+V)">Pegar JSON</button><button id="bAI" data-ic="sparkles" title="Arma el pedido para una IA con tu paleta y tamaño"><span class="lg">Pedir a una </span>IA</button><button id="bGuide" data-ic="book-open" title="Muestra la guía de primeros pasos"><span class="lg">Guía</span></button><button id="bExample" data-ic="layout-template" title="Abre el proyecto de ejemplo como prueba, sin tocar tu proyecto"><span class="lg">Ejemplo</span></button><button id="bNew" data-ic="file-plus" title="Crea un proyecto nuevo con nombre, tamaño y paleta"><span class="lg">Nuevo</span></button><button id="bHelp" data-ic="keyboard" title="Atajos de teclado"><span class="lg">Atajos</span></button><button id="bAbout" data-ic="info" title="Versión, licencia y créditos"><span class="lg">Acerca de</span></button><select id="selLang" aria-label="Idioma" title="Idioma"><option value="es">Español</option><option value="en">English</option></select></div>
 </header>
 
 <style>
@@ -230,7 +234,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
   </style>
   <div id="guide" hidden>
     <div class="row" style="justify-content:space-between;align-items:flex-start">
-      <div><h2>Primeros pasos</h2><p>Este es un proyecto de ejemplo: 6 piezas de suelo de bosque (3 que encajan en horizontal y 3 en vertical) y una escena armada con ellas. Juega con él; con «Nuevo» empiezas en blanco y con «Ejemplo» vuelves aquí.</p></div>
+      <div><h2>Primeros pasos</h2><p>Tu proyecto se guarda solo mientras trabajas; con «Proyectos» vuelves a la lista. Para practicar, «Ejemplo» abre 6 piezas de suelo de bosque y una escena armada con ellas, como prueba que no toca tus proyectos.</p></div>
       <button class="bManual" data-ic="file-text" title="Abre el manual completo en PDF, para empezar desde cero">Manual (PDF)</button><button id="bGuideX" title="Ocultar la guía (vuelve con el botón Guía)">Ocultar</button>
     </div>
     <ol id="guideSteps"></ol>
@@ -708,6 +712,126 @@ footer.brand .sp{flex:1}
 <li>Doble clic en un color de la paleta: lo pone en «Cambiar» para reemplazarlo</li></ul>
 <div class="row"><button class="pri" id="bHelpX">Entendido</button><button class="bManual" data-ic="file-text" title="Abre el manual completo en PDF, para empezar desde cero">Manual (PDF)</button></div></div></div>
 
+
+<style>
+/* ---------- inicio: proyectos ---------- */
+#toast{z-index:80}
+#home{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;grid-template-columns:340px 1fr}
+#home[hidden]{display:none!important}
+#home .side{background:var(--panel);border-right:1px solid var(--line);padding:34px 28px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+#home .brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+#home .brand img{width:44px;height:44px;image-rendering:pixelated}
+#home .brand b{font-size:22px;font-weight:800;display:block}
+#home .brand small{color:var(--mute);font-size:12px}
+.hb{display:flex!important;justify-content:flex-start!important;gap:14px;align-items:center;text-align:left;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);width:100%;min-height:0}
+.hb:hover{border-color:#3a4050}
+.hb.pri{background:linear-gradient(180deg,#1d6f99,#165a7d);border-color:#2a87b8}
+.hb .ic{width:24px;height:24px}
+.hb b{display:block;font-weight:600;font-size:15px}
+.hb span{color:#b8bdcc;font-size:12.5px}
+.hb.pri span{color:#d4ecf8}
+#home .foot{margin-top:auto;color:var(--mute);font-size:12px;display:flex;align-items:center;gap:8px;padding-top:20px}
+#home .foot img{width:18px}
+#home .main{padding:34px 40px;overflow:auto}
+#home .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+#home h2{margin:0;font-size:20px;font-weight:800;color:var(--ink);letter-spacing:0}
+#homeQ{width:280px;max-width:45%;padding:9px 12px;border-radius:9px;background:var(--panel)}
+#homeGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.pc{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;text-align:left}
+.pc:hover,.pc:focus-visible{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);outline:none}
+.pc img{width:100%;aspect-ratio:3/2;object-fit:cover;image-rendering:pixelated;display:block;background:#1b2236}
+.pc .i{padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pc .i>div{min-width:0}
+.pc b{font-weight:600;display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+.pc .tag{font-size:11px;color:var(--acc);border:1px solid var(--acc2);border-radius:20px;padding:1px 8px;font-weight:400;flex:none}
+.pc .more{min-height:30px;padding:4px 8px;background:none;border-color:transparent;color:var(--mute)}
+.pc .more:hover{border-color:var(--line);color:var(--ink)}
+.pc.first::after{content:'';position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 1px #4cc2ff55;pointer-events:none}
+.pcNew{border:1px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);gap:8px;min-height:200px;background:none}
+.pcNew .ic{width:28px;height:28px}
+#homeEmpty{color:var(--mute);margin:6px 0 18px}
+#pjMenu{position:fixed;z-index:70;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;min-width:190px;box-shadow:0 12px 40px #0009}
+#pjMenu button{background:none;border:0;justify-content:flex-start;text-align:left;padding:8px 10px;border-radius:7px}
+#pjMenu button:hover{background:#2a2f3b}
+#pjMenu .del{color:#ff8fa3}
+.pjDlg{position:fixed;inset:0;z-index:75;background:#000b;display:grid;place-items:center}
+.pjDlg[hidden]{display:none!important}
+.pjDlg>div{width:min(560px,calc(100% - 32px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 28px;box-shadow:0 20px 60px #0008}
+.pjDlg h2{margin:0 0 18px;font-size:20px;font-weight:800;color:var(--ink);letter-spacing:0}
+.pjDlg label.t{display:block;font-weight:600;font-size:13px;margin:16px 0 7px}
+.pjDlg input[type=text]{width:100%;padding:11px 13px;font-size:15px;border-radius:9px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;padding:10px}
+.seg button.on,.palOp.on{border-color:var(--acc);color:var(--acc);background:#16324233}
+#npOther{display:flex;gap:10px;margin-top:10px;align-items:center}
+#npOther input{width:90px}
+.palOps{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.palOp{display:block;text-align:left;padding:10px 12px;font-size:13.5px}
+.palOp .sw{display:flex;gap:2px;margin-top:7px}
+.palOp .sw i{width:14px;height:14px;border-radius:2px;display:block}
+.palOp small{display:block;color:var(--mute);font-size:12px;margin-top:5px}
+.pjDlg .hint{color:var(--mute);font-size:12.5px;margin-top:14px;overflow-wrap:anywhere}
+.pjDlg .err{color:#ff8fa3;font-size:12.5px;margin-top:6px}
+.pjDlg .bt{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+/* nombre del proyecto en el encabezado */
+.pjHead{display:flex;align-items:center;gap:10px;min-width:0}
+.pjHead>div{min-width:0}
+.pjHead h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+#pjState{white-space:nowrap}
+@media (max-width:820px){#home{display:block;overflow:auto}#home .side{overflow:visible}#home .side{border-right:0;border-bottom:1px solid var(--line)}#home .main{overflow:visible;padding:24px 18px}#homeQ{max-width:none;width:100%}#home .top{flex-wrap:wrap}}
+</style>
+<div id="home" role="dialog" aria-modal="true" aria-labelledby="homeT" hidden>
+  <div class="side">
+    <div class="brand"><img src="img/icono.png" alt=""><div><b>Text to Tile</b><small>Versión <span id="homeVer">0.2.0</span></small></div></div>
+    <button class="hb pri" id="hNew" data-ic="file-plus"><div><b>Nuevo proyecto</b><span>Ponle nombre, tamaño de tile y paleta</span></div></button>
+    <button class="hb" id="hTry" data-ic="pencil"><div><b>Solo probar</b><span>Una mesa libre que no se guarda. Si te gusta, la guardas como proyecto.</span></div></button>
+    <button class="hb" id="hOpen" data-ic="folder-open"><div><b>Abrir archivo .json</b><span>Un proyecto guardado en otra parte</span></div></button>
+    <button class="hb" id="hManual" data-ic="book-open"><div><b>Manual</b><span>Cómo empezar desde cero</span></div></button>
+    <div class="foot"><img src="img/cleridor-simbolo-claro.png" alt="">Hecho por Cleridor</div>
+  </div>
+  <div class="main">
+    <div class="top"><h2 id="homeT">Tus proyectos</h2><input type="text" id="homeQ" placeholder="Buscar proyecto…" aria-label="Buscar proyecto"></div>
+    <p id="homeEmpty" hidden>Todavía no tienes proyectos. Crea uno nuevo o entra a «Solo probar».</p>
+    <div id="homeGrid"></div>
+  </div>
+</div>
+<div id="pjMenu" role="menu" hidden>
+  <button data-a="open" data-ic="folder-open" role="menuitem">Abrir</button>
+  <button data-a="ren" data-ic="pencil" role="menuitem">Renombrar</button>
+  <button data-a="dup" data-ic="copy" role="menuitem">Duplicar</button>
+  <button data-a="exp" data-ic="download" role="menuitem">Exportar .json</button>
+  <button data-a="del" data-ic="trash-2" class="del" role="menuitem">Borrar</button>
+</div>
+<div class="pjDlg" id="npDlg" role="dialog" aria-modal="true" aria-labelledby="npT" hidden><div>
+  <h2 id="npT">Nuevo proyecto</h2>
+  <label class="t" for="npName">Nombre</label><input type="text" id="npName" maxlength="60" placeholder="Por ejemplo: Bosques de Legis">
+  <div class="err" id="npErr" hidden></div>
+  <label class="t">Tamaño de cada tile</label>
+  <div class="seg" id="npSize"><button data-s="8">8 × 8</button><button data-s="16" class="on">16 × 16</button><button data-s="32">32 × 32</button><button data-s="o">Otro…</button></div>
+  <div id="npOther" hidden><label>Ancho <input type="number" id="npW" min="1" max="256" value="24"></label><label>Alto <input type="number" id="npH" min="1" max="256" value="24"></label></div>
+  <label class="t">Paleta para empezar</label>
+  <div class="palOps" id="npPal">
+    <button class="palOp on" data-p="forest">Bosque Oscuro<span class="sw" id="npSwF"></span></button>
+    <button class="palOp" data-p="pico8">PICO-8<span class="sw" id="npSwP"></span></button>
+    <button class="palOp" data-p="json">Desde un archivo .json<small id="npJsonInfo">Usa la paleta de otro proyecto o de tu biblia de arte</small></button>
+    <button class="palOp" data-p="empty">Vacía<small>Agregas los colores tú</small></button>
+  </div>
+  <input type="file" id="npFile" accept=".json,application/json" hidden>
+  <div class="hint" id="npWhere"></div>
+  <div class="bt"><button id="npX">Cancelar</button><button class="pri" id="npGo">Crear proyecto</button></div>
+</div></div>
+<div class="pjDlg" id="nmDlg" role="dialog" aria-modal="true" aria-labelledby="nmT" hidden><div>
+  <h2 id="nmT">Renombrar proyecto</h2>
+  <label class="t" for="nmIn">Nombre</label><input type="text" id="nmIn" maxlength="60">
+  <div class="err" id="nmErr" hidden></div>
+  <div class="bt"><button id="nmX">Cancelar</button><button class="pri" id="nmGo">Guardar</button></div>
+</div></div>
+<div class="pjDlg" id="askDlg" role="alertdialog" aria-modal="true" aria-labelledby="askT" hidden><div>
+  <h2 id="askT">¿Borrar proyecto?</h2>
+  <p id="askP" class="muted"></p>
+  <div class="bt"><button id="askX">Cancelar</button><button class="pri" id="askGo">Borrar</button></div>
+</div></div>
 <script src="icons.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>

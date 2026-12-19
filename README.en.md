@@ -42,6 +42,8 @@ The app is in **Spanish and English**: switch languages from the selector in the
 
 ## Features
 
+- **Named projects:** when the app opens you see your projects with a thumbnail, sorted by the one you edited last. Each one saves itself while you work (in the installed app, in **Documents › Text to Tile**, one folder per project). The **⋯** button opens, renames, duplicates, exports or deletes them.
+- **Just try:** a free workspace that is not in your projects; if you like what you made, **Save as project**.
 - **Live text and canvas:** what you type gets painted and what you paint gets written.
 - **Palettes with letters:** several palettes for the same drawing (forest, snow, cave…) and known palettes such as PICO-8, Sweetie 16 and Endesga 32.
 - **Drawing tools:** pencil, eraser, fill, eyedropper, line, rectangle, mirror, wrap-around shift and flip.
@@ -91,6 +93,7 @@ Text to Tile works offline. Your work is saved automatically on your computer; u
 
 > **Starting from zero?** Read the **[Text to Tile Manual (PDF)](docs/manual/Text-to-Tile-Manual-en.pdf)**: it explains everything in plain words, with a step-by-step tutorial, screenshots and a glossary of every technical word. It also comes inside the installer: open it with the **Manual (PDF)** button in the Guide, Shortcuts or About.
 
+1. **Create a project** on the start screen: give it a name and pick the tile size and starting palette. If you only want to experiment, open **Just try**. **Projects**, at the top left, takes you back to the list.
 1. **Pick the colors** in the left column: each color has a letter.
 2. **Type or paste the letter map** in “Text map”. With “Live” on, it is painted when you stop typing. If you have a whole project as JSON, use **Open** or **Paste JSON** in the top bar.
 3. **Touch up by hand** on the canvas: click paints, right click erases, <kbd>Ctrl</kbd>+<kbd>Z</kbd> undoes.
