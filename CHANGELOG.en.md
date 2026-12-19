@@ -6,6 +6,10 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+### Changed
+
+- **Ask an AI** builds a stricter request: numbered mandatory rules (exact size, one character per pixel, only the palette symbols, exact number of tiles, only the code block), a 3 × 3 example with the exact format and a checklist so the AI reviews its answer before sending it. In English, rows use “Row”.
+
 ## [0.3.1] — 2026-12-19
 
 ### Added

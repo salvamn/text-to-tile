@@ -1365,46 +1365,67 @@ document.addEventListener('paste',e=>{
 });
 /* ---------- pedir un tile a una IA ---------- */
 function aiPrompt(){
-  const en=(window.I18N&&window.I18N.lang)==='en';
-  const what=$('aiWhat').value.trim()||(en?'a ground tile for a 2D platformer':'un tile de suelo para un juego de plataformas 2D');
+  const en=(window.I18N&&window.I18N.lang)==='en',X=(es,eng)=>en?eng:es;
+  const what=$('aiWhat').value.trim()||X('un tile de suelo para un juego de plataformas 2D','a ground tile for a 2D platformer');
   const kind=$('aiKind').value,n=Math.max(2,Math.min(12,$('aiN').value|0||4)),mine=$('aiPal').value==='mine'&&S.pal.length>0;
   const nc=Math.max(3,Math.min(16,$('aiNC').value|0||6)),json=$('aiFmt').value==='json',seam=$('aiSeam').checked;
-  const W=S.w,H=S.h,L=[];
-  const palLines=S.pal.map(p=>`${p.s} = ${p.hex}${p.name?' ('+p.name+')':''}`);
+  const W=S.w,H=S.h,L=[],sprite=kind==='object'||kind==='char';
   const count={tile:1,terrain:9,vars:n,anim:n,object:1,char:n}[kind];
-  if(en){
-    L.push('You are a pixel art artist. Design '+(kind==='terrain'?'a terrain set':kind==='anim'?'an animated tile':kind==='vars'?`${n} variants of one tile`:kind==='object'?'an object or decoration sprite':kind==='char'?`a character with ${n} animation frames`:'a tile')+' for a 2D game: '+what+'.','');
-    L.push(`Size: every tile is exactly ${W}×${H} pixels (${H} rows of ${W} letters).`);
-    if(mine){L.push('Palette (use ONLY these letters; "." is transparent):',...palLines)}
-    else L.push(`Palette: propose ${nc} colors that suit the theme. For each color give one uppercase letter, its hex code and a name, like "L = #A3C95B (moss light)". Use "." for transparent.`);
-    L.push('','Rules:','- Light comes from the top left; shadows go to the bottom right.','- At most 3 shades per material. Avoid single stray pixels of a different color.');
-    if(seam&&kind!=='terrain'&&kind!=='object'&&kind!=='char')L.push(`- It must tile without seams: column ${W-1} continues into column 0 and row ${H-1} continues into row 0.`);
-    if(kind==='object'||kind==='char')L.push('- The background is transparent ("."). Leave at least one transparent pixel around the drawing.','- Give it a 1-pixel outline using the darkest shade of each material (not black), so it reads against any background.','- It rests on the bottom row: the lowest pixels touch row '+(H-1)+'.');
-    if(kind==='char')L.push(`- Give ${n} frames of the same character (for example walking or idle). Keep the same size, colors and position; only the moving parts change, and the last frame leads back into the first.`);
-    if(kind==='terrain')L.push('- Give 9 pieces that fit together, in this order: top left corner, top edge, top right corner, left edge, center, right edge, bottom left corner, bottom edge, bottom right corner.','- The center repeats without seams in all 4 directions. The outer edges are closed with the darkest color.');
-    if(kind==='vars')L.push(`- Give ${n} tiles in the same style, each slightly different, that can be mixed without the change showing.`);
-    if(kind==='anim')L.push(`- Give ${n} animation frames of the same tile. Only a few pixels change from one frame to the next, and the last frame leads back into the first.`);
-    L.push('','Answer format:');
-    if(json){L.push('Reply only with a JSON code block like this:','{','  "palette": [ {"symbol": "L", "hex": "#A3C95B", "name": "moss light"} ],','  "tileset": { "tiles": [ {"name": "piece name", "map": ["L L M . …", "…"]} ] }','}',`Each "map" has ${H} rows and each row has ${W} letters separated by spaces. Give ${count} tile${count>1?'s':''} in "tiles".`)}
-    else{L.push('Reply with a code block.'+(mine?'':' First the palette, one line per color: L = #A3C95B (moss light).')+` Then each tile, starting with a line "// piece name", and its ${H} rows like this:`,'Fila 0: L L M . …',`Each row has ${W} letters separated by spaces. Give ${count} tile${count>1?'s':''}.`)}
-    L.push('',`Before answering, check that every row has exactly ${W} letters and every tile has ${H} rows.`);
+  const syms=mine?S.pal.map(p=>p.s):[],allowed=mine?syms.concat('.').map(c=>`«${c}»`).join(' '):'';
+  const ex=mine&&syms.length>1?[syms[0],syms[1]]:['A','B'];
+  const exRows=[`${ex[0]} ${ex[0]} ${ex[1]}`,`${ex[0]} ${ex[1]} .`,`${ex[1]} . .`];
+  const thing={tile:X('un tile','a tile'),terrain:X('un set de terreno de 9 piezas','a 9-piece terrain set'),vars:X(`${n} variantes de un mismo tile`,`${n} variants of one tile`),anim:X(`un tile animado de ${n} cuadros`,`an animated tile with ${n} frames`),object:X('un objeto o decoración (sprite)','an object or decoration sprite'),char:X(`un personaje con ${n} cuadros de animación`,`a character with ${n} animation frames`)}[kind];
+  L.push(X(`Eres un artista experto en pixel art. Dibuja ${thing} para un juego 2D: ${what}.`,`You are an expert pixel artist. Draw ${thing} for a 2D game: ${what}.`),'');
+  // --- reglas que no se pueden romper
+  L.push(X('REGLAS OBLIGATORIAS (si rompes una, la respuesta no sirve):','MANDATORY RULES (breaking any of them makes the answer useless):'));
+  let r=1;const R=t=>L.push(`${r++}. ${t}`);
+  R(X(`Cada tile mide EXACTAMENTE ${W} × ${H}: ${H} filas, y cada fila tiene EXACTAMENTE ${W} símbolos.`,`Every tile is EXACTLY ${W} × ${H}: ${H} rows, and every row has EXACTLY ${W} symbols.`));
+  R(X('Cada símbolo es UN solo carácter. Sepáralos con UN espacio. Nada de comas, comillas, números ni comentarios dentro de las filas.','Each symbol is ONE single character. Separate them with ONE space. No commas, quotes, numbers or comments inside the rows.'));
+  if(mine)R(X(`Usa SOLO estos símbolos: ${allowed}. Las mayúsculas y minúsculas son símbolos distintos. «.» es transparente.`,`Use ONLY these symbols: ${allowed}. Uppercase and lowercase are different symbols. "." is transparent.`));
+  else R(X(`Propón ${nc} colores como máximo. Cada uno con UNA letra mayúscula distinta (A–Z), su código hex de 6 dígitos (#RRGGBB) y un nombre corto. En las filas usa solo esas letras y «.» para lo transparente.`,`Propose at most ${nc} colors. Each with ONE different uppercase letter (A–Z), its 6-digit hex code (#RRGGBB) and a short name. In the rows use only those letters and "." for transparent.`));
+  R(X(`Entrega EXACTAMENTE ${count} tile${count>1?'s':''}, ni más ni menos.`,`Give EXACTLY ${count} tile${count>1?'s':''}, no more and no less.`));
+  R(X('Responde SOLO con un bloque de código. Nada de texto antes ni después, ni explicaciones, ni «aquí tienes».','Reply ONLY with one code block. No text before or after, no explanations, no "here you go".'));
+  R(X('No dejes trabajo a medias: nada de «...», «etc.» ni filas resumidas. Escribe todas las filas completas.','Do not leave work unfinished: no "...", "etc." or summarized rows. Write every row in full.'));
+  L.push('');
+  // --- estilo
+  L.push(X('ESTILO:','STYLE:'));
+  const st=[X('La luz viene de arriba a la izquierda: lo que mira hacia la luz es más claro y la sombra va abajo a la derecha.','Light comes from the top left: what faces the light is lighter and the shadow goes to the bottom right.'),
+    X('Máximo 3 o 4 tonos por material, ordenados de claro a oscuro. Nada de sombreado de almohada (oscurecer todos los bordes por igual).','At most 3 or 4 shades per material, ordered from light to dark. No pillow shading (darkening every edge equally).'),
+    X('Formas grandes y claras primero; pocos detalles. Evita píxeles sueltos de un color distinto y el ruido al azar.','Big clear shapes first; few details. Avoid single stray pixels of a different color and random noise.')];
+  if(seam&&!sprite&&kind!=='terrain')st.push(X(`Debe repetirse sin cortes: la columna ${W-1} continúa en la columna 0, y la fila ${H-1} continúa en la fila 0. Revisa que los bordes opuestos encajen.`,`It must tile without seams: column ${W-1} continues into column 0, and row ${H-1} continues into row 0. Check that opposite edges match.`));
+  if(kind==='terrain')st.push(X('Las 9 piezas van en este orden: esquina superior izquierda, borde superior, esquina superior derecha, borde izquierdo, centro, borde derecho, esquina inferior izquierda, borde inferior, esquina inferior derecha.','The 9 pieces go in this order: top left corner, top edge, top right corner, left edge, center, right edge, bottom left corner, bottom edge, bottom right corner.'),
+    X('Las piezas encajan entre sí: el borde de una continúa en la siguiente. El centro se repite sin cortes en las 4 direcciones. Lo que queda fuera del terreno es «.».','The pieces fit together: one piece’s edge continues into the next. The center repeats without seams in all 4 directions. Whatever is outside the terrain is ".".'));
+  if(kind==='vars')st.push(X(`Las ${n} variantes tienen el mismo estilo, colores y bordes; solo cambian detalles, para mezclarlas sin que se note.`,`The ${n} variants share the same style, colors and edges; only details change, so they can be mixed unnoticed.`));
+  if(kind==='anim')st.push(X(`Los ${n} cuadros son el mismo tile; de uno al siguiente cambian pocos píxeles, y el último vuelve al primero sin saltos.`,`The ${n} frames are the same tile; only a few pixels change from one to the next, and the last leads back into the first smoothly.`));
+  if(sprite)st.push(X('Fondo transparente («.»). Deja al menos 1 píxel transparente alrededor del dibujo.','Transparent background ("."). Leave at least 1 transparent pixel around the drawing.'),
+    X('Contorno de 1 píxel con el tono más oscuro de cada material (no negro puro).','A 1-pixel outline using the darkest shade of each material (not pure black).'),
+    X(`El dibujo se apoya en la fila ${H-1}: sus píxeles más bajos tocan esa fila.`,`The drawing rests on row ${H-1}: its lowest pixels touch that row.`));
+  if(kind==='char')st.push(X(`Los ${n} cuadros son el mismo personaje (por ejemplo caminando o quieto): mismo tamaño, colores y posición de los pies; solo cambian las partes que se mueven.`,`The ${n} frames are the same character (for example walking or idle): same size, colors and foot position; only the moving parts change.`));
+  st.forEach(t=>L.push('- '+t));L.push('');
+  if(mine){L.push(X('PALETA (usa solo estas letras):','PALETTE (use only these letters):'));S.pal.forEach(p=>L.push(`${p.s} = ${p.hex}${p.name?' ('+p.name+')':''}`));L.push('')}
+  // --- formato con ejemplo
+  L.push(X('FORMATO EXACTO DE LA RESPUESTA:','EXACT ANSWER FORMAT:'));
+  if(json){
+    L.push(X('Un bloque ```json con JSON válido: sin comentarios, sin comas al final y con comillas dobles.','One ```json block with valid JSON: no comments, no trailing commas, double quotes only.'));
+    L.push(X(`Ejemplo de la FORMA (es de 3 × 3; el tuyo es de ${W} × ${H}):`,`Example of the SHAPE (it is 3 × 3; yours is ${W} × ${H}):`),'```json','{',
+      mine?`  "palette": [ {"symbol": "${ex[0]}", "hex": "${S.pal[0].hex}", "name": "${S.pal[0].name||''}"} ],`:`  "palette": [ {"symbol": "A", "hex": "#5B8C3E", "name": "${X('musgo','moss')}"}, {"symbol": "B", "hex": "#2E4F27", "name": "${X('sombra','shadow')}"} ],`,
+      '  "tileset": { "tiles": [','    {"name": "'+X('nombre de la pieza','piece name')+'", "map": [',...exRows.map((row,i)=>`      "${row}"${i<2?',':''}`),'    ]}','  ] }','}','```');
+    L.push(X(`En tu respuesta cada "map" tiene ${H} textos de ${W} símbolos, y "tiles" tiene ${count} elemento${count>1?'s':''}.`,`In your answer each "map" has ${H} strings of ${W} symbols, and "tiles" has ${count} item${count>1?'s':''}.`));
   }else{
-    L.push('Eres un artista de pixel art. Diseña '+(kind==='terrain'?'un set de terreno':kind==='anim'?'un tile animado':kind==='vars'?`${n} variantes de un mismo tile`:kind==='object'?'un objeto o decoración':kind==='char'?`un personaje con ${n} cuadros de animación`:'un tile')+' para un juego 2D: '+what+'.','');
-    L.push(`Tamaño: cada tile mide exactamente ${W}×${H} píxeles (${H} filas de ${W} letras).`);
-    if(mine){L.push('Paleta (usa SOLO estas letras; «.» es transparente):',...palLines)}
-    else L.push(`Paleta: propón ${nc} colores que combinen con el tema. Para cada color dame una letra mayúscula, su código hex y un nombre, así: «L = #A3C95B (luz musgo)». Usa «.» para lo transparente.`);
-    L.push('','Reglas:','- La luz viene de arriba a la izquierda; las sombras van abajo a la derecha.','- Máximo 3 tonos por material. Evita píxeles sueltos de un color distinto.');
-    if(seam&&kind!=='terrain'&&kind!=='object'&&kind!=='char')L.push(`- Debe repetirse sin cortes: la columna ${W-1} continúa en la columna 0 y la fila ${H-1} continúa en la fila 0.`);
-    if(kind==='object'||kind==='char')L.push('- El fondo es transparente («.»). Deja al menos un píxel transparente alrededor del dibujo.','- Ponle un contorno de 1 píxel con el tono más oscuro de cada material (no negro), para que se lea sobre cualquier fondo.','- Se apoya en la última fila: los píxeles más bajos tocan la fila '+(H-1)+'.');
-    if(kind==='char')L.push(`- Entrega ${n} cuadros del mismo personaje (por ejemplo caminando o quieto). Mantén el tamaño, los colores y la posición; solo cambian las partes que se mueven, y el último cuadro vuelve al primero.`);
-    if(kind==='terrain')L.push('- Entrega 9 piezas que encajen entre sí, en este orden: esquina superior izquierda, borde superior, esquina superior derecha, borde izquierdo, centro, borde derecho, esquina inferior izquierda, borde inferior, esquina inferior derecha.','- El centro se repite sin cortes en las 4 direcciones. Los bordes exteriores se cierran con el color más oscuro.');
-    if(kind==='vars')L.push(`- Entrega ${n} tiles del mismo estilo, cada uno un poco distinto, que se puedan mezclar sin que se note el cambio.`);
-    if(kind==='anim')L.push(`- Entrega ${n} cuadros de animación del mismo tile. De un cuadro al siguiente cambian pocos píxeles, y el último vuelve al primero.`);
-    L.push('','Formato de la respuesta:');
-    if(json){L.push('Responde solo con un bloque de código JSON así:','{','  "palette": [ {"symbol": "L", "hex": "#A3C95B", "name": "luz musgo"} ],','  "tileset": { "tiles": [ {"name": "nombre de la pieza", "map": ["L L M . …", "…"]} ] }','}',`Cada "map" tiene ${H} filas y cada fila ${W} letras separadas por espacio. Entrega ${count} tile${count>1?'s':''} en "tiles".`)}
-    else{L.push('Responde con un bloque de código.'+(mine?'':' Primero la paleta, una línea por color: L = #A3C95B (luz musgo).')+` Luego cada tile, empezando con una línea «// nombre de la pieza», y sus ${H} filas así:`,'Fila 0: L L M . …',`Cada fila lleva ${W} letras separadas por espacio. Entrega ${count} tile${count>1?'s':''}.`)}
-    L.push('',`Antes de responder, revisa que cada fila tenga exactamente ${W} letras y cada tile ${H} filas.`);
+    L.push(X('Un solo bloque ``` de texto. '+(mine?'':'Primero la paleta, una línea por color. ')+'Luego cada tile empieza con una línea «// nombre» y sigue con sus filas numeradas desde 0.','One single ``` text block. '+(mine?'':'First the palette, one line per color. ')+'Then each tile starts with a line "// name" followed by its rows numbered from 0.'));
+    L.push(X(`Ejemplo de la FORMA (es de 3 × 3; el tuyo es de ${W} × ${H}):`,`Example of the SHAPE (it is 3 × 3; yours is ${W} × ${H}):`),'```');
+    if(!mine)L.push(`A = #5B8C3E (${X('musgo','moss')})`,`B = #2E4F27 (${X('sombra','shadow')})`);
+    L.push('// '+X('nombre de la pieza','piece name'),...exRows.map((row,i)=>`${X('Fila','Row')} ${i}: ${row}`),'```');
+    L.push(X(`En tu respuesta cada tile va de «Fila 0:» a «Fila ${H-1}:» y cada fila tiene ${W} símbolos.`,`In your answer each tile goes from "Row 0:" to "Row ${H-1}:" and each row has ${W} symbols.`));
   }
+  L.push('');
+  // --- revisión antes de responder
+  L.push(X('ANTES DE RESPONDER, REVISA:','BEFORE ANSWERING, CHECK:'));
+  [X(`¿Hay ${count} tile${count>1?'s':''}?`,`Are there ${count} tile${count>1?'s':''}?`),
+   X(`¿Cada tile tiene ${H} filas y cada fila ${W} símbolos? Cuéntalos fila por fila.`,`Does each tile have ${H} rows and each row ${W} symbols? Count them row by row.`),
+   X('¿Todos los símbolos están en la paleta (o son «.»)?','Are all symbols in the palette (or ".")?'),
+   X('¿La respuesta es solo el bloque de código, sin texto extra?','Is the answer only the code block, with no extra text?')].forEach(t=>L.push('- '+t));
+  L.push(X('Si algo no cumple, corrígelo antes de responder.','If anything fails, fix it before answering.'));
   return L.join('\n');
 }
 function aiUpdate(){

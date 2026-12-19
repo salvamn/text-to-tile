@@ -6,6 +6,10 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ## [Sin publicar]
 
+### Cambiado
+
+- **Pedir a una IA** arma un pedido más estricto: reglas obligatorias numeradas (tamaño exacto, un carácter por píxel, solo los símbolos de la paleta, cantidad exacta de tiles, solo el bloque de código), un ejemplo de 3 × 3 con el formato exacto y una lista para que la IA revise su respuesta antes de enviarla. En inglés, las filas usan «Row».
+
 ## [0.3.1] — 2026-12-19
 
 ### Agregado
