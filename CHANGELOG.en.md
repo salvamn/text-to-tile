@@ -6,6 +6,8 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-19
+
 ### Added
 
 - **Projects:** a start screen with your projects (thumbnail, tile size, number of tiles and last edit), sorted by the one you edited last. **New project** asks for a name, tile size and palette (Dark Forest, PICO-8, the one in a `.json` file, or empty). Each project saves itself; in the installed app, in Documents › Text to Tile. The **⋯** menu opens, renames, duplicates, exports or deletes. The project name and whether it is saved show at the top, and **Projects** goes back to the list.
@@ -76,5 +78,6 @@ First desktop release.
 - Sample project with 6 forest ground pieces and a getting started guide.
 - Cleridor branding, “About” dialog and bundled fonts so it works offline.
 
+[0.3.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.3.0
 [0.2.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.2.0
 [0.1.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.1.0

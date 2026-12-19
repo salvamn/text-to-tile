@@ -297,7 +297,7 @@ Si quieres el instalador sin usar GitHub Actions, `scripts/generar-setup.ps1` lo
 
 1. Revisa Node.js, las herramientas de C++ de Microsoft y Rust. Si falta algo, **te pregunta antes** de instalarlo con winget (gratis).
 2. Usa el código de la carpeta si el script está dentro del repositorio; si lo descargaste suelto, baja el código de GitHub (no necesita Git).
-3. Compila solo el instalador de Windows y deja `Text-to-Tile-<versión>-setup.exe` (por ejemplo `Text-to-Tile-0.2.0-setup.exe`) en la carpeta **Text to Tile setup** del Escritorio.
+3. Compila solo el instalador de Windows y deja `Text-to-Tile-<versión>-setup.exe` (por ejemplo `Text-to-Tile-0.3.0-setup.exe`) en la carpeta **Text to Tile setup** del Escritorio.
 
 Descárgalo y ejecútalo en PowerShell, sin clonar nada:
 

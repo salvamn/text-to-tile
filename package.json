@@ -1,6 +1,6 @@
 {
   "name": "text-to-tile",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Text to Tile: crea tiles y tilesets de pixel art escribiendo letras y eligiendo colores.",
   "author": "Cleridor <contacto@cleridor.cl> (https://cleridor.cl)",

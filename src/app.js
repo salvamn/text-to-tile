@@ -1456,7 +1456,7 @@ function resetState(){S.mats=null;S.wrap=false;S.frames=[[]];S.fi=0;S.anims=[];S
 // «Ejemplo» y «Nuevo»: ver el bloque de proyectos más abajo
 
 /* ---------- acerca de, versión y enlaces ---------- */
-const APP_VERSION='0.2.0';
+const APP_VERSION='0.3.0';
 
 /* ---------- actualizaciones automáticas (solo en la app instalada) ---------- */
 // Busca latest.json del último release. Solo funciona si la versión instalada

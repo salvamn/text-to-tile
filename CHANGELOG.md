@@ -6,6 +6,8 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ## [Sin publicar]
 
+## [0.3.0] — 2026-12-19
+
 ### Agregado
 
 - **Proyectos:** pantalla de inicio con tus proyectos (miniatura, tamaño del tile, cantidad de tiles y última edición), ordenados por el último que editaste. **Nuevo proyecto** pide nombre, tamaño del tile y paleta (Bosque Oscuro, PICO-8, la de un archivo `.json` o vacía). Cada proyecto se guarda solo; en la app instalada, en Documentos › Text to Tile. El menú **⋯** abre, renombra, duplica, exporta o borra. El nombre del proyecto y si está guardado se ven arriba, y **Proyectos** vuelve a la lista.
@@ -76,5 +78,6 @@ Primera versión de escritorio.
 - Proyecto de ejemplo con 6 piezas de suelo de bosque y guía de primeros pasos.
 - Marca de Cleridor, diálogo «Acerca de» y fuentes incluidas para funcionar sin internet.
 
+[0.3.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.3.0
 [0.2.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.2.0
 [0.1.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.1.0
