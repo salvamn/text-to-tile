@@ -16,6 +16,30 @@
 
   // ---------------------------------------------------------------- textos fijos
   const EN = {
+    // Variantes y costuras
+    "Grupo de variantes: ⟨⟩": "Variant group: ⟨⟩",
+    "⟨⟩ tiles en este grupo": "⟨⟩ tiles in this group",
+    "grupo": "group",
+    "⟨⟩ costuras se notan en la escena (marcadas en rojo)": "⟨⟩ seams show in the scene (marked in red)",
+    "No se notan costuras entre los tiles de la escena": "No seams show between the scene tiles",
+    "Tile ⟨⟩ no empalma consigo mismo hacia los lados": "Tile ⟨⟩ does not tile with itself sideways",
+    "Tile ⟨⟩ no empalma consigo mismo hacia abajo": "Tile ⟨⟩ does not tile with itself downward",
+    "Las variantes ⟨⟩ y ⟨⟩ no empalman entre sí hacia los lados": "Variants ⟨⟩ and ⟨⟩ do not fit each other sideways",
+    "Las variantes ⟨⟩ y ⟨⟩ no empalman entre sí hacia abajo": "Variants ⟨⟩ and ⟨⟩ do not fit each other downward",
+    "En la escena hay ⟨⟩ costuras que se notan: activa «Marcar costuras» para verlas": "The scene has ⟨⟩ visible seams: turn on “Mark seams” to see them",
+    "… y ⟨⟩ más": "… and ⟨⟩ more",
+    "Todo empalma: los tiles se repiten sin cortes en tira y apilados, y las variantes encajan entre sí.": "Everything fits: the tiles repeat without seams in a strip and stacked, and the variants fit each other.",
+    "Al pintar (y en el terreno), cada celda elige al azar entre los tiles del mismo grupo de variantes, para que no se note la repetición": "When painting (and in terrain), each cell picks at random among the tiles of the same variant group, so the repetition does not show",
+    "Mezclar variantes": "Mix variants",
+    "Vuelve a elegir las variantes de toda la escena": "Picks the variants of the whole scene again",
+    "Otra mezcla": "Another mix",
+    "Marca en rojo los bordes entre tiles vecinos que no empalman": "Marks in red the edges between neighboring tiles that do not fit",
+    "Marcar costuras": "Mark seams",
+    "Los tiles con el mismo nombre de grupo son variantes: la escena y el terreno los mezclan al azar": "Tiles with the same group name are variants: the scene and terrain mix them at random",
+    "Grupo de variantes": "Variant group",
+    "Ej.: pasto": "E.g.: grass",
+    "Revisa si cada tile empalma consigo mismo y con sus variantes, en tira y apilado, y las costuras de la escena": "Checks whether each tile fits with itself and its variants, in a strip and stacked, and the scene seams",
+    "Revisar costuras": "Check seams",
     // Capas, pinceles, objetos y cortes
     "Capas y referencia": "Layers and reference",
     "Separa la forma, la luz y los detalles en capas: pintas en una sin tocar las otras. Al exportar se usan todas juntas.": "Split shape, light and details into layers: you paint on one without touching the others. Exports use all of them together.",

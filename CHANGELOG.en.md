@@ -6,6 +6,12 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+### Added
+
+- **Variant groups:** tiles with the same group name are versions of the same piece (blue tag on the thumbnail). Variants added from “Variants” join the original tile’s group. The group is saved in the `.json` (`group` field).
+- **Mix variants** in the scene: when painting, and in terrain pieces, each cell picks a version of the group at random (always the same one for that cell). **Another mix** shuffles again.
+- **Check seams** (in the tray): tests each tile against itself in a strip and stacked, and each variant against the others in its group. **Mark seams** draws in red, in the scene, the edges between neighbors that do not fit.
+
 ### Changed
 
 - **Ask an AI** builds a stricter request: numbered mandatory rules (exact size, one character per pixel, only the palette symbols, exact number of tiles, only the code block), a 3 × 3 example with the exact format and a checklist so the AI reviews its answer before sending it. In English, rows use “Row”.
