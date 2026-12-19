@@ -1,6 +1,6 @@
 [package]
 name = "text-to-tile"
-version = "0.3.0"
+version = "0.3.1"
 description = "Text to Tile: crea tiles y tilesets de pixel art escribiendo letras y eligiendo colores."
 authors = ["Cleridor <contacto@cleridor.cl>"]
 homepage = "https://cleridor.cl"

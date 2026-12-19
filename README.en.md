@@ -45,6 +45,9 @@ The app is in **Spanish and English**: switch languages from the selector in the
 - **Named projects:** when the app opens you see your projects with a thumbnail, sorted by the one you edited last. Each one saves itself while you work (in the installed app, in **Documents › Text to Tile**, one folder per project; if Windows does not allow writing there, for example because of Windows Defender folder protection or OneDrive, in the app data folder `%APPDATA%\cl.cleridor.texttotile\Proyectos`, and the **New project** window shows which one is used). The **⋯** button opens, renames, duplicates, exports or deletes them.
 - **Light and materials:** the **Color | Light** switch shows the tile in grays by how light each color is, to check shape and contrast. **Materials** group the colors of one thing (grass, dirt, stone) from light to shadow; the app suggests them from the palette. In the Light view you paint by **light level** (keys 1–5), **Lighten** and **Darken** move one step within the material, and **Swap material** recolors while keeping the light.
 - **More tools:** **Ellipse** (circles and ovals, filled or outline) and **Wrap around edges**: what you draw past one edge appears on the opposite one, so the tile tiles by itself.
+- **Layers, reference and in-game view:** split shape, light and details into layers; put a semi-transparent reference image under the canvas; see the tile repeated at real size over a background.
+- **Brushes and finishing:** shape brushes (leaf, clump, stone… and your own from a selection), dither, selective outline, color counter and pillow shading warning.
+- **Objects and characters:** rock, bush, chest and crate recipes; **Cut into tiles** for big drawings (with a stamp for the scene); **Frame sheet** for animated characters; AI requests for objects and characters.
 - **Just try:** a free workspace that is not in your projects; if you like what you made, **Save as project**.
 - **Live text and canvas:** what you type gets painted and what you paint gets written.
 - **Palettes with letters:** several palettes for the same drawing (forest, snow, cave…) and known palettes such as PICO-8, Sweetie 16 and Endesga 32.
@@ -297,7 +300,7 @@ If you want the installer without GitHub Actions, `scripts/generar-setup.ps1` do
 
 1. Checks Node.js, Microsoft's C++ build tools and Rust. If something is missing, it **asks before** installing it with winget (free).
 2. Uses the code in the folder if the script is inside the repository; if you downloaded it alone, it fetches the code from GitHub (no Git needed).
-3. Builds only the Windows installer and leaves `Text-to-Tile-<version>-setup.exe` (for example `Text-to-Tile-0.3.0-setup.exe`) in the **Text to Tile setup** folder on your Desktop.
+3. Builds only the Windows installer and leaves `Text-to-Tile-<version>-setup.exe` (for example `Text-to-Tile-0.3.1-setup.exe`) in the **Text to Tile setup** folder on your Desktop.
 
 Download and run it in PowerShell, without cloning anything:
 

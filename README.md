@@ -45,6 +45,9 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 - **Proyectos con nombre:** al abrir la app ves tus proyectos con su miniatura, ordenados por el último que editaste. Cada uno se guarda solo mientras trabajas (en la app instalada, en **Documentos › Text to Tile**, una carpeta por proyecto; si Windows no deja escribir ahí, en la carpeta de datos de la app). Desde el botón **⋯** los abres, renombras, duplicas, exportas o borras.
 - **Luz y materiales:** el interruptor **Color | Luz** muestra el tile en grises según lo claro de cada color, para revisar la forma y el contraste. Los **materiales** agrupan los colores de una misma cosa (pasto, tierra, piedra) de su luz a su sombra; la app los propone sola desde la paleta. En la vista Luz pintas por **nivel de luz** (teclas 1–5), **Aclarar** y **Oscurecer** suben o bajan un paso dentro del material, y **Cambiar material** recolorea manteniendo la luz.
 - **Más herramientas:** **Elipse** (círculos y óvalos, llenos o solo borde) y **Continuo en los bordes**: lo que dibujas más allá de un borde aparece en el opuesto, para que el tile empalme solo.
+- **Capas, referencia y vista en el juego:** separa forma, luz y detalles en capas; pon una imagen de referencia semitransparente bajo el lienzo; mira el tile repetido a tamaño real sobre un fondo.
+- **Pinceles y acabado:** pinceles de forma (hoja, mata, piedra… y los tuyos desde una selección), tramado, contorno selectivo, contador de colores y aviso de sombreado de almohada.
+- **Objetos y personajes:** recetas de roca, arbusto, cofre y caja; **Cortar en tiles** para dibujos grandes (con sello para la escena); **Hoja de cuadros** para personajes animados; pedidos a una IA de objetos y personajes.
 - **Solo probar:** una mesa libre que no aparece en tus proyectos; si te gusta lo que hiciste, **Guardar como proyecto**.
 - **Texto y lienzo en vivo:** lo que escribes se pinta y lo que pintas se escribe.
 - **Paletas con letras:** varias paletas para el mismo dibujo (bosque, nieve, cueva…) y paletas conocidas como PICO-8, Sweetie 16 y Endesga 32.
@@ -297,7 +300,7 @@ Si quieres el instalador sin usar GitHub Actions, `scripts/generar-setup.ps1` lo
 
 1. Revisa Node.js, las herramientas de C++ de Microsoft y Rust. Si falta algo, **te pregunta antes** de instalarlo con winget (gratis).
 2. Usa el código de la carpeta si el script está dentro del repositorio; si lo descargaste suelto, baja el código de GitHub (no necesita Git).
-3. Compila solo el instalador de Windows y deja `Text-to-Tile-<versión>-setup.exe` (por ejemplo `Text-to-Tile-0.3.0-setup.exe`) en la carpeta **Text to Tile setup** del Escritorio.
+3. Compila solo el instalador de Windows y deja `Text-to-Tile-<versión>-setup.exe` (por ejemplo `Text-to-Tile-0.3.1-setup.exe`) en la carpeta **Text to Tile setup** del Escritorio.
 
 Descárgalo y ejecútalo en PowerShell, sin clonar nada:
 

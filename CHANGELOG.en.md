@@ -6,8 +6,26 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+## [0.3.1] — 2026-12-19
+
+### Added
+
+- **Layers inside the tile:** split shape, light and details; you paint on the active layer without touching the others, and you can hide, reorder, duplicate and merge them. What is exported and goes to the tray is the mix of all of them. They are saved in the project.
+- **Reference image**, semi-transparent, under (or over) the canvas, with opacity. It is not exported.
+- **“In game” view:** the tile repeated at real size (1× to 4×) over a background color.
+- **Shape brushes** (K key): leaf, blade, clump, stone, flower and crack with the active material’s tones, normal or flipped, and **Selection as brush** to save your own.
+- **Dither** (D key): paints in a checkerboard pattern to blend two colors.
+- **Selective outline:** each edge takes the darkest tone of the material it touches.
+- **Color counter** for the tile and a **pillow shading** warning (also in “Check”).
+- **Cut into tiles:** cuts a big drawing (tree, house) into 8, 16 or 32 tiles for the tray and makes a stamp for the scene.
+- **Frame sheet:** exports the animation frames in a row, with a `.json` of each frame’s size.
+- **Object recipes** with a transparent background: rock, bush, chest and crate.
+- **Ask an AI:** objects or decorations, and characters with animation frames.
+- In the “New project” window, if Documents is blocked, a notice and a **try Documents again** button.
+
 ### Fixed
 
+- The app remembers that Documents was blocked and no longer tries to write there on every start, so Windows Defender does not warn again.
 - **Saving projects on Windows:** if Documents › Text to Tile cannot be written (for example, with Windows Defender “Controlled folder access” or with Documents in OneDrive), projects are saved in the app data folder and all of them are still listed together. The error notice no longer repeats all the time.
 - Work that could not be saved is recovered the next time the app opens, as a project (“My project” if none had ever been saved).
 
@@ -83,6 +101,7 @@ First desktop release.
 - Sample project with 6 forest ground pieces and a getting started guide.
 - Cleridor branding, “About” dialog and bundled fonts so it works offline.
 
+[0.3.1]: https://github.com/salvamn/text-to-tile/releases/tag/v0.3.1
 [0.3.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.3.0
 [0.2.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.2.0
 [0.1.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.1.0

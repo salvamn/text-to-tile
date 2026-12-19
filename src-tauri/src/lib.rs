@@ -60,26 +60,73 @@ fn writable(dir: &std::path::Path) -> bool {
     ok
 }
 
-static ROOT: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+static ROOT: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+
+/// Archivo donde la app recuerda que Documentos estaba bloqueado, para no volver a
+/// intentar escribir ahí en cada inicio (Windows Defender avisa con cada intento).
+fn fallback_marker(app: &tauri::AppHandle) -> Option<std::path::PathBuf> {
+    use tauri::Manager;
+    app.path()
+        .app_data_dir()
+        .ok()
+        .map(|d| d.join("usar-carpeta-de-respaldo"))
+}
 
 /// Carpeta donde se guardan los proyectos nuevos: la primera de la lista en la que
-/// se puede escribir. Se elige una vez por sesión.
+/// se puede escribir. Se elige una vez por sesión; si fue la de respaldo, se recuerda.
 fn projects_root(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
-    if let Some(root) = ROOT.get() {
+    let mut cache = ROOT.lock().map_err(|e| e.to_string())?;
+    if let Some(root) = cache.as_ref() {
         return Ok(root.clone());
     }
     let roots = candidate_roots(app);
-    match roots.iter().find(|r| writable(r)) {
-        Some(root) => Ok(ROOT.get_or_init(|| root.clone()).clone()),
-        None => Err(format!(
+    let marker = fallback_marker(app);
+    let remembered = marker.as_ref().is_some_and(|m| m.is_file());
+    let order: Vec<&std::path::PathBuf> = if remembered {
+        roots.iter().rev().collect()
+    } else {
+        roots.iter().collect()
+    };
+    let Some(root) = order.into_iter().find(|r| writable(r)).cloned() else {
+        return Err(format!(
             "no se puede escribir en ninguna carpeta de proyectos ({})",
             roots
                 .iter()
                 .map(|r| r.display().to_string())
                 .collect::<Vec<_>>()
                 .join(" · ")
-        )),
+        ));
+    };
+    if let Some(m) = marker {
+        if roots.first() != Some(&root) {
+            let _ = fs::write(
+                &m,
+                b"Documentos estaba bloqueado: los proyectos se guardan en la carpeta Proyectos.\n",
+            );
+        } else if remembered {
+            let _ = fs::remove_file(&m);
+        }
     }
+    *cache = Some(root.clone());
+    Ok(root)
+}
+
+/// Vuelve a intentar guardar en Documentos (por ejemplo, después de permitir la app
+/// en Windows Defender). Devuelve la carpeta que queda en uso.
+#[tauri::command]
+fn projects_retry_documents(app: tauri::AppHandle) -> Result<String, String> {
+    if let Some(m) = fallback_marker(&app) {
+        let _ = fs::remove_file(m);
+    }
+    *ROOT.lock().map_err(|e| e.to_string())? = None;
+    Ok(projects_root(&app)?.to_string_lossy().into_owned())
+}
+
+/// ¿Los proyectos nuevos van a la carpeta de respaldo?
+#[tauri::command]
+fn projects_using_fallback(app: tauri::AppHandle) -> Result<bool, String> {
+    let root = projects_root(&app)?;
+    Ok(candidate_roots(&app).first() != Some(&root))
 }
 
 /// El nombre de la carpeta de un proyecto no puede salir de la carpeta de
@@ -323,7 +370,9 @@ pub fn run() {
             project_read,
             project_write,
             project_delete,
-            project_rename
+            project_rename,
+            projects_retry_documents,
+            projects_using_fallback
         ])
         .run(tauri::generate_context!())
         .expect("no se pudo iniciar Text to Tile");

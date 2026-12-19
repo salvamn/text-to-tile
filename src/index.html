@@ -136,6 +136,7 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
     <div class="sizeRow" id="presets"></div>
     <div class="row"><label>Ancho <input type="number" id="inW" min="1" max="256" value="16"></label><label>Alto <input type="number" id="inH" min="1" max="256" value="16"></label><button id="bSize">Aplicar</button></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">Al cambiar el tamaño se conserva el dibujo desde la esquina superior izquierda.</p>
+    <div class="row" style="margin-top:10px"><span class="muted" style="font-size:13px">Cortar en tiles de</span><select id="cutSz" aria-label="Tamaño de cada corte"><option value="8">8</option><option value="16" selected>16</option><option value="32">32</option></select><button id="bCut" data-ic="scissors" title="Corta el dibujo grande (un árbol, una casa…) en tiles para la bandeja y crea un sello para la escena">Cortar</button></div>
   </div>
   <div class="box">
     <h2>Herramientas</h2>
@@ -150,7 +151,14 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
       <button id="bRectFill" data-ic="box" title="Rectángulo y elipse rellenos o solo borde">Relleno: no</button>
       <button data-t="lighten" data-ic="sun" title="Aclarar (U): cada pasada sube el píxel un paso de luz dentro de su material">Aclarar</button>
       <button data-t="darken" data-ic="moon" title="Oscurecer (J): cada pasada baja el píxel un paso dentro de su material">Oscurecer</button>
+      <button data-t="stamp" data-ic="stamp" title="Pincel de forma (K): estampa una hoja, una mata, una piedra… con los tonos del material activo">Forma</button>
+      <button data-t="dither" data-ic="grid-2x2" title="Tramado (D): pinta solo en patrón de tablero, para mezclar dos colores sin agregar uno nuevo">Tramado</button>
       <button data-t="sel" data-ic="square-dashed" title="Seleccionar (S): arrastra para elegir una zona y cópiala, córtala o bórrala">Selec.</button>
+    </div>
+    <div id="brushBar" hidden>
+      <div id="brushList"></div>
+      <div class="row" style="margin-top:6px"><button id="bBrushFlip" data-ic="flip-horizontal-2" title="Estampa la forma al revés">Al revés</button><button id="bBrushSel" data-ic="square-dashed" title="Guarda la zona seleccionada como pincel propio">Selección como pincel</button></div>
+      <p class="muted" style="margin:6px 0 0;font-size:12px">Usa el color activo y, si está en un material, sus tonos vecinos para la luz y la sombra. Alt+clic borra un pincel propio.</p>
     </div>
     <div id="selBar" hidden>
       <div class="row"><button id="bSelCopy" data-ic="copy" title="Copiar (Ctrl+C)">Copiar</button><button id="bSelCut" data-ic="scissors" title="Cortar (Ctrl+X)">Cortar</button><button id="bSelPaste" data-ic="clipboard-paste" title="Pegar (Ctrl+V): clic donde va la esquina">Pegar</button><button id="bSelDel" data-ic="trash-2" title="Borrar (Supr)">Borrar</button></div>
@@ -168,6 +176,21 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
     </div>
     <div class="row" style="margin-top:8px"><button id="bWrap" data-ic="repeat" title="Dibujo continuo (W): lo que sale por un borde entra por el opuesto, para que el tile empalme solo">Continuo en los bordes</button><button id="bClear">Limpiar lienzo</button></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">Clic izquierdo pinta con el color activo, clic derecho borra (pone «.»).</p>
+  </div>
+  <div class="box" id="boxLay">
+    <h2>Capas y referencia</h2>
+    <div id="layOff"><p class="muted" style="margin:0 0 8px;font-size:12px">Separa la forma, la luz y los detalles en capas: pintas en una sin tocar las otras. Al exportar se usan todas juntas.</p><button id="bLayOn" data-ic="layers">Usar capas</button></div>
+    <div id="layTools" hidden>
+      <p class="muted" id="layInfo" style="margin:0 0 6px;font-size:12px"></p>
+      <div id="lays"></div>
+      <div class="row" style="margin-top:8px"><button id="bLayAdd" data-ic="plus" title="Capa nueva vacía encima de la activa">Capa</button><button id="bLayDup" data-ic="copy" title="Duplica la capa activa">Duplicar</button><button id="bLayUp" data-ic="arrow-up" title="Sube la capa activa" aria-label="Subir capa"></button><button id="bLayDown" data-ic="arrow-down" title="Baja la capa activa" aria-label="Bajar capa"></button><button id="bLayDel" data-ic="trash-2" title="Borra la capa activa" aria-label="Borrar capa"></button><button id="bLayFlat" title="Junta todas las capas en una">Unir</button></div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="bRef" data-ic="image" title="Pone una imagen semitransparente debajo del lienzo para guiarte. No se exporta.">Imagen de referencia</button><button id="bRefDel" hidden title="Quita la imagen de referencia">Quitar</button></div>
+    <input type="file" id="refFile" accept="image/*" hidden>
+    <div id="refCtl" hidden>
+      <label class="ck" style="margin-top:8px">Opacidad <input type="range" id="refOp" min="5" max="100" value="40" style="flex:1"></label>
+      <div class="row"><label class="ck"><input type="checkbox" id="ckRefShow" checked> Ver</label><label class="ck"><input type="checkbox" id="ckRefTop"> Encima del dibujo</label></div>
+    </div>
   </div>
   <div class="box" id="boxMat">
     <h2>Materiales y luz</h2>
@@ -187,12 +210,12 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
   <div class="box" id="boxGen">
     <h2>Generar y revisar</h2>
     <div class="row"><select id="recSel" aria-label="Receta" title="Receta: el tipo de tile a crear">
-      <option value="groundtop">Suelo con pasto</option><option value="grass">Pasto</option><option value="dirt">Tierra</option><option value="stone">Piedra</option><option value="brick">Ladrillo</option><option value="water">Agua</option><option value="sand">Arena</option><option value="wood">Madera</option><option value="snow">Nieve</option><option value="lava">Lava</option>
+      <option value="groundtop">Suelo con pasto</option><option value="grass">Pasto</option><option value="dirt">Tierra</option><option value="stone">Piedra</option><option value="brick">Ladrillo</option><option value="water">Agua</option><option value="sand">Arena</option><option value="wood">Madera</option><option value="snow">Nieve</option><option value="lava">Lava</option><optgroup label="Objetos (fondo transparente)"><option value="rock">Roca</option><option value="bush">Arbusto</option><option value="chest">Cofre</option><option value="crate">Caja</option></optgroup>
     </select><select id="recBio" aria-label="Colores" title="Colores del bioma">
       <option value="recipe">Colores de la receta</option><option value="snow">Nieve</option><option value="desert">Desierto</option><option value="cave">Cueva de cristal</option><option value="volcano">Volcán</option><option value="swamp">Pantano</option>
     </select></div>
     <div class="row" style="margin-top:8px"><button class="pri" id="bRec" data-ic="wand-sparkles" title="Crea el tile en el lienzo, del tamaño actual, con colores de tu paleta o nuevos">Crear tile</button><button id="bRecSeed" data-ic="dices" title="Otra versión de la misma receta">Otra</button><button id="bBiome" data-ic="trees" title="Añade a la bandeja un set completo del bioma elegido: suelo, tierra, piedra, ladrillo, agua o lava y más">Pack de bioma</button></div>
-    <div class="row" style="margin-top:8px"><button id="bShade" title="Agrega luz arriba a la izquierda y sombra abajo a la derecha donde el dibujo toca lo transparente" data-ic="sun">Sombrear</button><button id="bOutline" data-ic="scan" title="Dibuja un contorno oscuro alrededor del dibujo">Contorno</button><button id="bCheck" title="Busca problemas comunes: bordes que no encajan, píxeles sueltos, colores casi iguales" data-ic="search-check">Revisar</button></div>
+    <div class="row" style="margin-top:8px"><button id="bShade" title="Agrega luz arriba a la izquierda y sombra abajo a la derecha donde el dibujo toca lo transparente" data-ic="sun">Sombrear</button><button id="bOutline" data-ic="scan" title="Dibuja un contorno oscuro alrededor del dibujo">Contorno</button><button id="bOutline2" data-ic="scan" title="Contorno selectivo: cada borde usa el tono más oscuro del material que toca, en vez de un solo color">Contorno selectivo</button><button id="bCheck" title="Busca problemas comunes: bordes que no encajan, píxeles sueltos, colores casi iguales" data-ic="search-check">Revisar</button></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">Las recetas se repiten sin cortes. Todo se puede deshacer con Ctrl+Z.</p>
   </div>
   <div class="box" id="boxPal">
@@ -271,6 +294,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
     <button id="bZi" title="Acercar (+)">+</button>
     <button id="bFit">Ajustar</button>
     <span class="seg2" role="group" aria-label="Vista del lienzo"><button id="vColor" data-ic="palette" title="Ver el tile con sus colores">Color</button><button id="vLuz" data-ic="contrast" title="Ver el tile en grises según lo claro de cada color, para revisar la luz y la forma (V)">Luz</button></span>
+    <span id="colCount" class="cc" title="Colores distintos usados en este tile">0 colores</span><span id="pillowWarn" class="pw" hidden>Almohada</span>
     <label class="ck"><input type="checkbox" id="ckGrid" checked> Cuadrícula</label>
     <label class="ck"><input type="checkbox" id="ckSym" checked> Ver letras</label>
   </div>
@@ -427,8 +451,10 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
     <div class="row">
       <button data-pm="3x3" class="pm">3 × 3</button>
       <button data-pm="1x3" class="pm">1 × 3 horizontal</button>
+      <button data-pm="game" class="pm" title="El tile repetido a tamaño real, como se verá en el juego">En el juego</button>
       <label class="ck"><input type="checkbox" id="ckSeam"> Marcar bordes</label>
     </div>
+    <div class="row" id="gameCtl" hidden style="margin-bottom:6px"><label class="ck">Tamaño <select id="gameZ"><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option></select></label><label class="ck">Fondo <input type="color" id="gameBg" value="#1b2236"></label></div>
     <canvas id="pv" class="checker"></canvas>
     <p class="muted" style="margin:8px 0 0;font-size:12px">Si ves cortes donde se juntan los tiles, usa «½ Centro» para llevar la costura al medio y retocarla.</p>
   </div>
@@ -502,6 +528,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
       <button id="eTileS">Tile PNG escalado</button>
       <button id="eSheet">Tileset PNG</button>
       <button id="eSheetS">Tileset escalado</button>
+      <button id="eFrames" data-ic="user" title="Los cuadros de animación en una fila (hoja de personaje), con la escala elegida y un .json con el tamaño de cada cuadro">Hoja de cuadros</button>
     </div>
     <p id="expInfo" class="muted" style="margin:8px 0 10px;font-size:12px"></p>
     <h2>Para Flame / Tiled</h2>
@@ -629,13 +656,13 @@ footer.brand .sp{flex:1}
 @media (pointer:coarse){#trayBigGrid .tc .lk{opacity:1}}
 </style>
 <footer class="brand">
-  <span>Text to Tile <span id="appVer">v0.3.0</span></span>
+  <span>Text to Tile <span id="appVer">v0.3.1</span></span>
   <span class="sp"></span>
   <span>Hecho por</span><img src="img/cleridor-simbolo-claro.png" alt="Logo de Cleridor"><a href="https://cleridor.cl" target="_blank" rel="noopener">Cleridor · cleridor.cl</a>
 </footer>
 <div id="upd" role="status" hidden><b data-ic="sparkles" class="icl">Text to Tile</b><span id="updTxt"></span><div class="row"><button class="pri" id="bUpdGo">Instalar y reiniciar</button><button id="bUpdLater">Más tarde</button></div></div>
 <div id="about" role="dialog" aria-modal="true" aria-labelledby="aboutT"><div>
-  <div class="top"><img src="img/icono.png" alt=""><div><h2 id="aboutT">Text to Tile</h2><span class="muted">Versión <span id="aboutVer">0.3.0</span></span></div></div>
+  <div class="top"><img src="img/icono.png" alt=""><div><h2 id="aboutT">Text to Tile</h2><span class="muted">Versión <span id="aboutVer">0.3.1</span></span></div></div>
   <p>Crea tiles y tilesets de pixel art escribiendo letras y eligiendo colores, sin necesidad de saber dibujar.</p>
   <div class="by"><img src="img/cleridor-simbolo-claro.png" alt="Logo de Cleridor"><div><b>Hecho por Cleridor</b><br><a href="https://cleridor.cl" target="_blank" rel="noopener">cleridor.cl</a> · contacto@cleridor.cl</div></div>
   <p><b>Licencia:</b> código disponible de Cleridor. Puedes usar Text to Tile gratis, también para juegos comerciales, y todo lo que crees con él es tuyo. Puedes ver el código y proponer mejoras, pero no redistribuirlo, venderlo ni publicarlo como propio. Detalles en el archivo LICENSE.</p>
@@ -690,6 +717,8 @@ footer.brand .sp{flex:1}
       <option value="terrain">Set de terreno (9 piezas: bordes, esquinas y centro)</option>
       <option value="vars">Variantes del mismo tile</option>
       <option value="anim">Animación (cuadros)</option>
+      <option value="object">Un objeto o decoración (fondo transparente)</option>
+      <option value="char">Un personaje (cuadros de animación)</option>
     </select></label>
     <label class="f">Cantidad<input id="aiN" type="number" min="2" max="12" value="4"></label>
     <label class="f">Paleta<select id="aiPal">
@@ -824,9 +853,26 @@ footer.brand .sp{flex:1}
 #matSwapBox summary{cursor:pointer;font-size:13px}
 #matSwapBox select{flex:1;min-width:0}
 </style>
+<style>
+#lays{display:flex;flex-direction:column;gap:4px}
+.cc{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:20px;padding:2px 9px}
+.cc.many{color:#ffd166;border-color:#ffd16688}
+.pw{font-size:12px;color:#ffb3c1;border:1px solid #ff8fa388;border-radius:20px;padding:2px 9px;cursor:help}
+#brushList{display:flex;flex-wrap:wrap;gap:5px}
+.bru{min-height:40px;min-width:40px;padding:4px;display:grid;place-items:center}
+.bru canvas{height:28px;image-rendering:pixelated}
+.bru.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+#refCtl label.ck{display:flex;width:100%;gap:8px}
+.ly{display:grid;grid-template-columns:auto auto 1fr;gap:6px;align-items:center;padding:4px 6px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);cursor:pointer}
+.ly.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.ly canvas{width:28px;height:28px;image-rendering:pixelated;border-radius:4px}
+.ly input{min-width:0;padding:3px 6px;font-size:13px}
+.ly .eye{min-height:26px;padding:0 8px;font-size:14px}
+#boxLay .row button{min-height:30px}
+</style>
 <div id="home" role="dialog" aria-modal="true" aria-labelledby="homeT" hidden>
   <div class="side">
-    <div class="brand"><img src="img/icono.png" alt=""><div><b>Text to Tile</b><small>Versión <span id="homeVer">0.3.0</span></small></div></div>
+    <div class="brand"><img src="img/icono.png" alt=""><div><b>Text to Tile</b><small>Versión <span id="homeVer">0.3.1</span></small></div></div>
     <button class="hb pri" id="hNew" data-ic="file-plus"><div><b>Nuevo proyecto</b><span>Ponle nombre, tamaño de tile y paleta</span></div></button>
     <button class="hb" id="hTry" data-ic="pencil"><div><b>Solo probar</b><span>Una mesa libre que no se guarda. Si te gusta, la guardas como proyecto.</span></div></button>
     <button class="hb" id="hOpen" data-ic="folder-open"><div><b>Abrir archivo .json</b><span>Un proyecto guardado en otra parte</span></div></button>
@@ -848,7 +894,7 @@ footer.brand .sp{flex:1}
 </div>
 <div class="pjDlg" id="npDlg" role="dialog" aria-modal="true" aria-labelledby="npT" hidden><div>
   <h2 id="npT">Nuevo proyecto</h2>
-  <label class="t" for="npName">Nombre</label><input type="text" id="npName" maxlength="60" placeholder="Por ejemplo: Bosques de Legis">
+  <label class="t" for="npName">Nombre</label><input type="text" id="npName" maxlength="60" placeholder="Por ejemplo: Mi juego de plataformas">
   <div class="err" id="npErr" hidden></div>
   <label class="t">Tamaño de cada tile</label>
   <div class="seg" id="npSize"><button data-s="8">8 × 8</button><button data-s="16" class="on">16 × 16</button><button data-s="32">32 × 32</button><button data-s="o">Otro…</button></div>
@@ -862,6 +908,7 @@ footer.brand .sp{flex:1}
   </div>
   <input type="file" id="npFile" accept=".json,application/json" hidden>
   <div class="hint" id="npWhere"></div>
+  <div class="hint" id="npFb" hidden>Windows no deja escribir en Documentos (por ejemplo, por el «Acceso controlado a carpetas» de Windows Defender), así que se usa la carpeta de la app. Si ya permitiste Text to Tile, <button id="npRetry" style="min-height:26px;padding:2px 10px">prueba Documentos de nuevo</button></div>
   <div class="bt"><button id="npX">Cancelar</button><button class="pri" id="npGo">Crear proyecto</button></div>
 </div></div>
 <div class="pjDlg" id="nmDlg" role="dialog" aria-modal="true" aria-labelledby="nmT" hidden><div>

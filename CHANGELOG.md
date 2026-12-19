@@ -6,8 +6,26 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ## [Sin publicar]
 
+## [0.3.1] — 2026-12-19
+
+### Agregado
+
+- **Capas dentro del tile:** separa la forma, la luz y los detalles; pintas en la capa activa sin tocar las otras, puedes ocultarlas, ordenarlas, duplicarlas y unirlas. Lo que se exporta y va a la bandeja es la mezcla de todas. Se guardan en el proyecto.
+- **Imagen de referencia** semitransparente debajo (o encima) del lienzo, con opacidad. No se exporta.
+- **Vista «En el juego»:** el tile repetido a tamaño real (1× a 4×) sobre un fondo de color.
+- **Pinceles de forma** (tecla K): hoja, brizna, mata, piedra, flor y grieta con los tonos del material activo, al derecho o al revés, y **Selección como pincel** para guardar los tuyos.
+- **Tramado** (tecla D): pinta en patrón de tablero para mezclar dos colores.
+- **Contorno selectivo:** cada borde toma el tono más oscuro del material que toca.
+- **Contador de colores** del tile y aviso de **sombreado de almohada** (también en «Revisar»).
+- **Cortar en tiles:** corta un dibujo grande (árbol, casa) en tiles de 8, 16 o 32 para la bandeja y crea un sello para la escena.
+- **Hoja de cuadros:** exporta los cuadros de animación en una fila, con un `.json` del tamaño de cada cuadro.
+- **Recetas de objetos** con fondo transparente: roca, arbusto, cofre y caja.
+- **Pedir a una IA:** objetos o decoraciones y personajes con cuadros de animación.
+- En la ventana «Nuevo proyecto», si Documentos está bloqueado, un aviso y el botón **prueba Documentos de nuevo**.
+
 ### Corregido
 
+- La app recuerda que Documentos estaba bloqueado y ya no intenta escribir ahí en cada inicio, así que Windows Defender no vuelve a avisar.
 - **Guardar proyectos en Windows:** si no se puede escribir en Documentos › Text to Tile (por ejemplo, con el «Acceso controlado a carpetas» de Windows Defender o con Documentos en OneDrive), los proyectos se guardan en la carpeta de datos de la app y se siguen listando todos juntos. El aviso de error ya no se repite a cada rato.
 - Lo que no se alcanzó a guardar se recupera al volver a abrir la app, como proyecto («Mi proyecto» si nunca se había guardado ninguno).
 
@@ -83,6 +101,7 @@ Primera versión de escritorio.
 - Proyecto de ejemplo con 6 piezas de suelo de bosque y guía de primeros pasos.
 - Marca de Cleridor, diálogo «Acerca de» y fuentes incluidas para funcionar sin internet.
 
+[0.3.1]: https://github.com/salvamn/text-to-tile/releases/tag/v0.3.1
 [0.3.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.3.0
 [0.2.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.2.0
 [0.1.0]: https://github.com/salvamn/text-to-tile/releases/tag/v0.1.0
