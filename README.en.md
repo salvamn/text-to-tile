@@ -43,6 +43,8 @@ The app is in **Spanish and English**: switch languages from the selector in the
 ## Features
 
 - **Named projects:** when the app opens you see your projects with a thumbnail, sorted by the one you edited last. Each one saves itself while you work (in the installed app, in **Documents › Text to Tile**, one folder per project). The **⋯** button opens, renames, duplicates, exports or deletes them.
+- **Light and materials:** the **Color | Light** switch shows the tile in grays by how light each color is, to check shape and contrast. **Materials** group the colors of one thing (grass, dirt, stone) from light to shadow; the app suggests them from the palette. In the Light view you paint by **light level** (keys 1–5), **Lighten** and **Darken** move one step within the material, and **Swap material** recolors while keeping the light.
+- **More tools:** **Ellipse** (circles and ovals, filled or outline) and **Wrap around edges**: what you draw past one edge appears on the opposite one, so the tile tiles by itself.
 - **Just try:** a free workspace that is not in your projects; if you like what you made, **Save as project**.
 - **Live text and canvas:** what you type gets painted and what you paint gets written.
 - **Palettes with letters:** several palettes for the same drawing (forest, snow, cave…) and known palettes such as PICO-8, Sweetie 16 and Endesga 32.
@@ -257,6 +259,7 @@ It is the same format as **Save .json** and **Copy project as JSON**. To paste o
 | `tileset.columns` | Tiles per row in the tileset PNG. |
 | `tileset.tiles` | Tray tiles: `name` (optional), `map` and, if they are a different size, `w` and `h`. Their order is their index in the tileset. |
 | `frames`, `fps` | Canvas animation frames (each one a `map`) and their speed. |
+| `materials` | Materials: `name` and `symbols` (the material's letters). If missing, the app suggests them from the palette. |
 | `palettes`, `scene`, `terrains`, `animations`, `ui` | Written by the app when saving: extra palettes, scene, terrains, animated tiles and settings. No need to write them by hand. |
 
 To ask an AI for a whole tileset, add to your request: *“Give me a Text to Tile JSON with `palette`, `map` and `tileset.tiles`: one tile per piece (ground, left edge, right edge, corners…), each with `name` and a `map` of the same size”*.

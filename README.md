@@ -43,6 +43,8 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 ## Características
 
 - **Proyectos con nombre:** al abrir la app ves tus proyectos con su miniatura, ordenados por el último que editaste. Cada uno se guarda solo mientras trabajas (en la app instalada, en **Documentos › Text to Tile**, una carpeta por proyecto). Desde el botón **⋯** los abres, renombras, duplicas, exportas o borras.
+- **Luz y materiales:** el interruptor **Color | Luz** muestra el tile en grises según lo claro de cada color, para revisar la forma y el contraste. Los **materiales** agrupan los colores de una misma cosa (pasto, tierra, piedra) de su luz a su sombra; la app los propone sola desde la paleta. En la vista Luz pintas por **nivel de luz** (teclas 1–5), **Aclarar** y **Oscurecer** suben o bajan un paso dentro del material, y **Cambiar material** recolorea manteniendo la luz.
+- **Más herramientas:** **Elipse** (círculos y óvalos, llenos o solo borde) y **Continuo en los bordes**: lo que dibujas más allá de un borde aparece en el opuesto, para que el tile empalme solo.
 - **Solo probar:** una mesa libre que no aparece en tus proyectos; si te gusta lo que hiciste, **Guardar como proyecto**.
 - **Texto y lienzo en vivo:** lo que escribes se pinta y lo que pintas se escribe.
 - **Paletas con letras:** varias paletas para el mismo dibujo (bosque, nieve, cueva…) y paletas conocidas como PICO-8, Sweetie 16 y Endesga 32.
@@ -257,6 +259,7 @@ Es el mismo formato de **Guardar .json** y **Copiar proyecto como JSON**. Para p
 | `tileset.columns` | Tiles por fila en el tileset PNG. |
 | `tileset.tiles` | Tiles de la bandeja: `name` (opcional), `map` y, si son de otro tamaño, `w` y `h`. Su orden es su índice en el tileset. |
 | `frames`, `fps` | Cuadros de animación del lienzo (cada uno es un `map`) y su velocidad. |
+| `materials` | Materiales: `name` y `symbols` (las letras del material). Si faltan, la app los propone desde la paleta. |
 | `palettes`, `scene`, `terrains`, `animations`, `ui` | Los escribe la app al guardar: paletas extra, escena, terrenos, tiles animados y ajustes. No hace falta escribirlos a mano. |
 
 Para pedirle a una IA un tileset entero, agrega a tu pedido: *«Entrega un JSON de Text to Tile con `palette`, `map` y `tileset.tiles`: un tile por pieza (suelo, borde izquierdo, borde derecho, esquinas…), cada uno con `name` y `map` del mismo tamaño»*.

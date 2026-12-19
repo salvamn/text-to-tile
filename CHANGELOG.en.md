@@ -10,7 +10,9 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 - **Projects:** a start screen with your projects (thumbnail, tile size, number of tiles and last edit), sorted by the one you edited last. **New project** asks for a name, tile size and palette (Dark Forest, PICO-8, the one in a `.json` file, or empty). Each project saves itself; in the installed app, in Documents › Text to Tile. The **⋯** menu opens, renames, duplicates, exports or deletes. The project name and whether it is saved show at the top, and **Projects** goes back to the list.
 - **Just try:** a free workspace that is not saved in your projects, with **Save as project**. **Sample** now opens here, without touching your projects.
-- PDF manual: new **“Your projects”** chapter and updated screenshots.
+- **Light and materials:** a **Color | Light** view (V key) that shows the tile in grays by each color’s real lightness. **Materials** that group colors from light to shadow, suggested from the palette and editable (name, **+** adds the active color, Alt+click removes it). In the Light view, **light levels** 1–5 to paint with. **Lighten** (U) and **Darken** (J) tools that move a pixel one step within its material, and **Swap material** in the tile or the tray too. Materials are saved in the project (`materials` in the JSON).
+- **Ellipse** (O key), filled or outline, and **Wrap around edges** (W key): what is drawn past one edge appears on the opposite one; the canvas frame turns yellow.
+- PDF manual: new **“Your projects”** and **“Light and materials”** chapters, new tools and shortcuts, and updated screenshots.
 - After updating, what you had on the workspace becomes the project “My project”. **Open** on a `.json` adds it as a new project.
 - A roomier tray: **S, M or L** thumbnails that use the available space, **Expand** to see it in a big window (with arrows, Enter and Del), and a small picture of the exported sheet next to “Sheet columns”.
 - Tray: **Lock** to mark the tiles you need and **Delete unlocked** to remove the rest at once. A locked tile is not deleted by mistake.

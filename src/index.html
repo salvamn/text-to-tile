@@ -146,7 +146,10 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
       <button data-t="pick" data-ic="pipette" title="Cuentagotas (I)">Tomar</button>
       <button data-t="line" data-ic="slash" title="Línea (L): arrastra de un punto a otro">Línea</button>
       <button data-t="rect" data-ic="square" title="Rectángulo (R): arrastra de esquina a esquina">Rect.</button>
-      <button id="bRectFill" data-ic="box" title="Rectángulo relleno o solo borde">Relleno: no</button>
+      <button data-t="ellipse" data-ic="circle" title="Círculo y elipse (O): arrastra de esquina a esquina">Elipse</button>
+      <button id="bRectFill" data-ic="box" title="Rectángulo y elipse rellenos o solo borde">Relleno: no</button>
+      <button data-t="lighten" data-ic="sun" title="Aclarar (U): cada pasada sube el píxel un paso de luz dentro de su material">Aclarar</button>
+      <button data-t="darken" data-ic="moon" title="Oscurecer (J): cada pasada baja el píxel un paso dentro de su material">Oscurecer</button>
       <button data-t="sel" data-ic="square-dashed" title="Seleccionar (S): arrastra para elegir una zona y cópiala, córtala o bórrala">Selec.</button>
     </div>
     <div id="selBar" hidden>
@@ -163,8 +166,23 @@ kbd{font:11px var(--mono);background:#0c0d11;border:1px solid var(--line);border
       <button id="bHalf" title="Desplaza medio tile para revisar las costuras en el centro">½ Centro</button>
       <button id="bFlipH" data-ic="flip-horizontal-2" title="Voltear horizontal" aria-label="Voltear horizontal"></button><button id="bFlipV" data-ic="flip-vertical-2" title="Voltear vertical" aria-label="Voltear vertical"></button>
     </div>
-    <div class="row" style="margin-top:8px"><button id="bClear">Limpiar lienzo</button></div>
+    <div class="row" style="margin-top:8px"><button id="bWrap" data-ic="repeat" title="Dibujo continuo (W): lo que sale por un borde entra por el opuesto, para que el tile empalme solo">Continuo en los bordes</button><button id="bClear">Limpiar lienzo</button></div>
     <p class="muted" style="margin:8px 0 0;font-size:12px">Clic izquierdo pinta con el color activo, clic derecho borra (pone «.»).</p>
+  </div>
+  <div class="box" id="boxMat">
+    <h2>Materiales y luz</h2>
+    <div id="lvBox" hidden>
+      <p class="muted" style="margin:0 0 6px;font-size:12px">Nivel de luz para pintar con <b id="lvMat">el material activo</b> (teclas <kbd>1</kbd>–<kbd>5</kbd>)</p>
+      <div class="lv" id="lvBar"></div>
+    </div>
+    <div id="mats"></div>
+    <div class="row" style="margin-top:8px"><button id="bMatAuto" data-ic="refresh-cw" title="Arma los materiales de nuevo agrupando los colores parecidos de la paleta">Proponer materiales</button><button id="bMatNew" data-ic="plus" title="Crea un material vacío; con + le agregas el color activo">Nuevo material</button></div>
+    <details id="matSwapBox" style="margin-top:10px"><summary>Cambiar material…</summary>
+      <div class="row" style="margin-top:8px"><select id="swFrom" aria-label="Material que se cambia"></select><span class="muted">por</span><select id="swTo" aria-label="Material nuevo"></select></div>
+      <div class="row" style="margin-top:6px"><select id="swScope" aria-label="Dónde cambiarlo"><option value="tile">En este tile</option><option value="tray">En este tile y la bandeja</option></select><button id="bSwap" class="pri">Cambiar</button></div>
+      <p class="muted" style="margin:6px 0 0;font-size:12px">Cada color pasa al del mismo nivel de luz en el otro material. Se puede deshacer.</p>
+    </details>
+    <p class="muted" style="margin:8px 0 0;font-size:12px">Un material es una escala de colores, de su luz a su sombra, ordenada sola por lo claro de cada color. Clic en un color para pintar con él · <b>+</b> agrega el color activo · Alt+clic lo quita del material.</p>
   </div>
   <div class="box" id="boxGen">
     <h2>Generar y revisar</h2>
@@ -252,6 +270,7 @@ label.ck input{accent-color:var(--acc);width:16px;height:16px}
     <input type="range" id="zoom" min="4" max="48" value="24" aria-label="Zoom">
     <button id="bZi" title="Acercar (+)">+</button>
     <button id="bFit">Ajustar</button>
+    <span class="seg2" role="group" aria-label="Vista del lienzo"><button id="vColor" data-ic="palette" title="Ver el tile con sus colores">Color</button><button id="vLuz" data-ic="contrast" title="Ver el tile en grises según lo claro de cada color, para revisar la luz y la forma (V)">Luz</button></span>
     <label class="ck"><input type="checkbox" id="ckGrid" checked> Cuadrícula</label>
     <label class="ck"><input type="checkbox" id="ckSym" checked> Ver letras</label>
   </div>
@@ -698,7 +717,8 @@ footer.brand .sp{flex:1}
 </div></div>
 <div id="help"><div><h2>Atajos de teclado</h2><ul>
 <li><kbd>B</kbd> lápiz · <kbd>E</kbd> borrador · <kbd>G</kbd> relleno · <kbd>I</kbd> cuentagotas</li>
-<li><kbd>L</kbd> línea · <kbd>R</kbd> rectángulo · <kbd>M</kbd> / <kbd>N</kbd> espejo horizontal / vertical</li>
+<li><kbd>L</kbd> línea · <kbd>R</kbd> rectángulo · <kbd>O</kbd> elipse · <kbd>M</kbd> / <kbd>N</kbd> espejo horizontal / vertical</li>
+<li><kbd>U</kbd> aclarar · <kbd>J</kbd> oscurecer · <kbd>W</kbd> continuo en los bordes · <kbd>V</kbd> vista Color / Luz (en Luz, <kbd>1</kbd>–<kbd>5</kbd> eligen el nivel)</li>
 <li><kbd>S</kbd> seleccionar · <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>X</kbd> / <kbd>V</kbd> copiar, cortar y pegar la zona · <kbd>Supr</kbd> borrarla</li>
 <li>En tablet: dos dedos para hacer zoom y moverte por el lienzo</li>
 <li><kbd>1</kbd>–<kbd>9</kbd> elige color de la paleta · <kbd>0</kbd> transparente</li>
@@ -780,6 +800,29 @@ footer.brand .sp{flex:1}
 .pjHead h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
 #pjState{white-space:nowrap}
 @media (max-width:820px){#home{display:block;overflow:auto}#home .side{overflow:visible}#home .side{border-right:0;border-bottom:1px solid var(--line)}#home .main{overflow:visible;padding:24px 18px}#homeQ{max-width:none;width:100%}#home .top{flex-wrap:wrap}}
+</style>
+<style>
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg2 button{border:0;border-radius:0;min-height:30px;padding:4px 10px;background:var(--panel2)}
+.seg2 button+button{border-left:1px solid var(--line)}
+.seg2 button.on{background:#16324288;color:var(--acc)}
+#mats{display:flex;flex-direction:column;gap:6px}
+.mt{display:grid;grid-template-columns:1fr auto auto;grid-template-areas:'n n n' 'r a d';gap:6px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:9px;background:var(--panel2)}
+.mt input{grid-area:n}.mt .rp{grid-area:r}.mt .ad{grid-area:a}.mt .dl{grid-area:d}
+.mt.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.mt input{min-width:0;padding:4px 6px;font-size:13px}
+.mt .rp{display:flex;gap:3px;flex-wrap:wrap}
+.mt .rp i{width:22px;height:22px;border-radius:4px;display:block;border:2px solid transparent;cursor:pointer}
+.mt .rp i.on{border-color:#fff}
+.mt .rp em{font-size:11px;color:var(--mute);font-style:normal}
+.mt button{min-height:26px;padding:2px 8px}
+.lv{display:flex;gap:5px;margin-bottom:10px}
+.lv button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;font-size:12px;min-height:0;font-family:var(--mono)}
+.lv button i{display:block;width:100%;height:20px;border-radius:4px}
+.lv button.on{border-color:var(--acc);color:var(--acc)}
+.lv button:disabled{opacity:.35}
+#matSwapBox summary{cursor:pointer;font-size:13px}
+#matSwapBox select{flex:1;min-width:0}
 </style>
 <div id="home" role="dialog" aria-modal="true" aria-labelledby="homeT" hidden>
   <div class="side">
