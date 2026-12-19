@@ -42,7 +42,7 @@ La app está en **español e inglés**: cambia el idioma desde el selector de la
 
 ## Características
 
-- **Proyectos con nombre:** al abrir la app ves tus proyectos con su miniatura, ordenados por el último que editaste. Cada uno se guarda solo mientras trabajas (en la app instalada, en **Documentos › Text to Tile**, una carpeta por proyecto). Desde el botón **⋯** los abres, renombras, duplicas, exportas o borras.
+- **Proyectos con nombre:** al abrir la app ves tus proyectos con su miniatura, ordenados por el último que editaste. Cada uno se guarda solo mientras trabajas (en la app instalada, en **Documentos › Text to Tile**, una carpeta por proyecto; si Windows no deja escribir ahí, en la carpeta de datos de la app). Desde el botón **⋯** los abres, renombras, duplicas, exportas o borras.
 - **Luz y materiales:** el interruptor **Color | Luz** muestra el tile en grises según lo claro de cada color, para revisar la forma y el contraste. Los **materiales** agrupan los colores de una misma cosa (pasto, tierra, piedra) de su luz a su sombra; la app los propone sola desde la paleta. En la vista Luz pintas por **nivel de luz** (teclas 1–5), **Aclarar** y **Oscurecer** suben o bajan un paso dentro del material, y **Cambiar material** recolorea manteniendo la luz.
 - **Más herramientas:** **Elipse** (círculos y óvalos, llenos o solo borde) y **Continuo en los bordes**: lo que dibujas más allá de un borde aparece en el opuesto, para que el tile empalme solo.
 - **Solo probar:** una mesa libre que no aparece en tus proyectos; si te gusta lo que hiciste, **Guardar como proyecto**.
@@ -89,7 +89,7 @@ Para otras plataformas o versiones anteriores, entra a **[Releases](https://gith
 > [!NOTE]
 > Los instaladores todavía no están firmados digitalmente. En Windows puede aparecer el aviso de SmartScreen: pulsa **«Más información» → «Ejecutar de todas formas»**.
 
-Text to Tile funciona sin conexión a internet. Tus proyectos se guardan solos: en la app instalada, en **Documentos › Text to Tile** (una carpeta por proyecto, con `proyecto.json` e `info.json`); en la web, en ese navegador. Para tener una copia aparte, usa **⋯ → Exportar .json** en la pantalla de inicio o **Guardar .json** en el editor.
+Text to Tile funciona sin conexión a internet. Tus proyectos se guardan solos: en la app instalada, en **Documentos › Text to Tile** (una carpeta por proyecto, con `proyecto.json` e `info.json`); si Windows no deja escribir ahí (por ejemplo, por la protección de carpetas de Windows Defender o por OneDrive), en la carpeta de datos de la app, `%APPDATA%\cl.cleridor.texttotile\Proyectos`. La ventana **Nuevo proyecto** muestra cuál se está usando. En la web, en ese navegador. Para tener una copia aparte, usa **⋯ → Exportar .json** en la pantalla de inicio o **Guardar .json** en el editor.
 
 ## Primeros pasos
 

@@ -17,6 +17,7 @@
   // ---------------------------------------------------------------- textos fijos
   const EN = {
     // Materiales y luz
+    "Se recuperó tu trabajo en el proyecto «⟨⟩»": "Your work was recovered in the project “⟨⟩”",
     "Materiales y luz": "Materials and light",
     "Nivel de luz para pintar con": "Light level to paint with",
     "el material activo": "the active material",

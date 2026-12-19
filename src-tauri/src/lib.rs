@@ -27,32 +27,83 @@ fn read_text(path: String) -> Result<String, String> {
 const PROJECT_FILE: &str = "proyecto.json";
 const INFO_FILE: &str = "info.json";
 
-/// Carpeta donde viven todos los proyectos (se crea si no existe).
-fn projects_root(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+/// Carpetas donde pueden estar los proyectos, en orden: Documentos › Text to Tile
+/// y, de respaldo, la carpeta de datos de la app. El respaldo se usa cuando Windows
+/// no deja escribir en Documentos (por ejemplo, con el «Acceso controlado a carpetas»
+/// de Windows Defender o con Documentos dentro de OneDrive).
+fn candidate_roots(app: &tauri::AppHandle) -> Vec<std::path::PathBuf> {
     use tauri::Manager;
+    let mut out = Vec::new();
     // en Linux sin carpetas de usuario configuradas, se usa ~/Documents
-    let docs = app
+    if let Ok(docs) = app
         .path()
         .document_dir()
         .or_else(|_| app.path().home_dir().map(|h| h.join("Documents")))
-        .map_err(|e| e.to_string())?;
-    let dir = docs.join("Text to Tile");
-    fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    Ok(dir)
+    {
+        out.push(docs.join("Text to Tile"));
+    }
+    if let Ok(data) = app.path().app_data_dir() {
+        out.push(data.join("Proyectos"));
+    }
+    out
 }
 
-/// Carpeta de un proyecto. El nombre de la carpeta no puede salir de la carpeta
-/// de proyectos: nada de separadores, «..» ni nombres que empiecen con punto.
-fn project_dir(app: &tauri::AppHandle, id: &str) -> Result<std::path::PathBuf, String> {
+/// ¿Se puede crear la carpeta y escribir en ella? Se prueba con un archivo de verdad,
+/// porque algunas protecciones dejan crear la carpeta pero no escribir dentro.
+fn writable(dir: &std::path::Path) -> bool {
+    if fs::create_dir_all(dir).is_err() {
+        return false;
+    }
+    let probe = dir.join(".prueba-de-escritura");
+    let ok = fs::write(&probe, b"ok").is_ok();
+    let _ = fs::remove_file(&probe);
+    ok
+}
+
+static ROOT: std::sync::OnceLock<std::path::PathBuf> = std::sync::OnceLock::new();
+
+/// Carpeta donde se guardan los proyectos nuevos: la primera de la lista en la que
+/// se puede escribir. Se elige una vez por sesión.
+fn projects_root(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    if let Some(root) = ROOT.get() {
+        return Ok(root.clone());
+    }
+    let roots = candidate_roots(app);
+    match roots.iter().find(|r| writable(r)) {
+        Some(root) => Ok(ROOT.get_or_init(|| root.clone()).clone()),
+        None => Err(format!(
+            "no se puede escribir en ninguna carpeta de proyectos ({})",
+            roots
+                .iter()
+                .map(|r| r.display().to_string())
+                .collect::<Vec<_>>()
+                .join(" · ")
+        )),
+    }
+}
+
+/// El nombre de la carpeta de un proyecto no puede salir de la carpeta de
+/// proyectos: nada de separadores, «..» ni nombres que empiecen con punto.
+fn check_id(id: &str) -> Result<(), String> {
     let bad = id.trim().is_empty()
         || id.starts_with('.')
         || id.chars().any(|c| {
             matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') || c.is_control()
         });
     if bad {
-        return Err(format!("nombre de carpeta no válido: {id}"));
+        Err(format!("nombre de carpeta no válido: {id}"))
+    } else {
+        Ok(())
     }
-    Ok(projects_root(app)?.join(id))
+}
+
+/// Carpeta de un proyecto que ya existe, esté en Documentos o en el respaldo.
+fn find_project(app: &tauri::AppHandle, id: &str) -> Result<Option<std::path::PathBuf>, String> {
+    check_id(id)?;
+    Ok(candidate_roots(app)
+        .into_iter()
+        .map(|r| r.join(id))
+        .find(|p| p.join(PROJECT_FILE).is_file()))
 }
 
 /// Escribe un archivo pasando por uno temporal, para no dejarlo a medias si algo falla.
@@ -68,27 +119,35 @@ fn projects_dir(app: tauri::AppHandle) -> Result<String, String> {
     Ok(projects_root(&app)?.to_string_lossy().into_owned())
 }
 
-/// Lista los proyectos: el `info.json` de cada carpeta (nombre, fecha, miniatura…)
-/// con el nombre de la carpeta en `id`. Las carpetas sin proyecto se ignoran.
+/// Lista los proyectos de todas las carpetas: el `info.json` de cada uno (nombre,
+/// fecha, miniatura…) con el nombre de su carpeta en `id`.
 #[tauri::command]
 fn projects_list(app: tauri::AppHandle) -> Result<Vec<serde_json::Value>, String> {
-    let root = projects_root(&app)?;
     let mut out = Vec::new();
-    for entry in fs::read_dir(&root).map_err(|e| e.to_string())?.flatten() {
-        let path = entry.path();
-        if !path.is_dir() || !path.join(PROJECT_FILE).is_file() {
+    let mut seen = std::collections::HashSet::new();
+    for root in candidate_roots(&app) {
+        let Ok(entries) = fs::read_dir(&root) else {
             continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_dir() || !path.join(PROJECT_FILE).is_file() {
+                continue;
+            }
+            let id = entry.file_name().to_string_lossy().into_owned();
+            if !seen.insert(id.to_lowercase()) {
+                continue;
+            }
+            let mut info = fs::read_to_string(path.join(INFO_FILE))
+                .ok()
+                .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+                .filter(|v| v.is_object())
+                .unwrap_or_else(|| serde_json::json!({ "name": id }));
+            if let Some(obj) = info.as_object_mut() {
+                obj.insert("id".into(), serde_json::Value::String(id));
+            }
+            out.push(info);
         }
-        let id = entry.file_name().to_string_lossy().into_owned();
-        let mut info = fs::read_to_string(path.join(INFO_FILE))
-            .ok()
-            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-            .filter(|v| v.is_object())
-            .unwrap_or_else(|| serde_json::json!({ "name": id }));
-        if let Some(obj) = info.as_object_mut() {
-            obj.insert("id".into(), serde_json::Value::String(id));
-        }
-        out.push(info);
     }
     Ok(out)
 }
@@ -96,11 +155,13 @@ fn projects_list(app: tauri::AppHandle) -> Result<Vec<serde_json::Value>, String
 /// Lee el proyecto completo.
 #[tauri::command]
 fn project_read(app: tauri::AppHandle, id: String) -> Result<String, String> {
-    let path = project_dir(&app, &id)?.join(PROJECT_FILE);
+    let dir = find_project(&app, &id)?.ok_or_else(|| format!("no existe el proyecto {id}"))?;
+    let path = dir.join(PROJECT_FILE);
     fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-/// Guarda el proyecto y su ficha (`info.json`), creando la carpeta si hace falta.
+/// Guarda el proyecto y su ficha (`info.json`) donde ya está, o en la carpeta de
+/// proyectos si es nuevo.
 #[tauri::command]
 fn project_write(
     app: tauri::AppHandle,
@@ -108,7 +169,10 @@ fn project_write(
     data: String,
     info: String,
 ) -> Result<(), String> {
-    let dir = project_dir(&app, &id)?;
+    let dir = match find_project(&app, &id)? {
+        Some(d) => d,
+        None => projects_root(&app)?.join(&id),
+    };
     fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     write_atomic(&dir.join(PROJECT_FILE), &data)?;
     write_atomic(&dir.join(INFO_FILE), &info)
@@ -117,8 +181,7 @@ fn project_write(
 /// Borra la carpeta del proyecto (la interfaz pide confirmación antes).
 #[tauri::command]
 fn project_delete(app: tauri::AppHandle, id: String) -> Result<(), String> {
-    let dir = project_dir(&app, &id)?;
-    if dir.is_dir() {
+    if let Some(dir) = find_project(&app, &id)? {
         fs::remove_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     }
     Ok(())
@@ -127,11 +190,12 @@ fn project_delete(app: tauri::AppHandle, id: String) -> Result<(), String> {
 /// Cambia el nombre de la carpeta de un proyecto. Falla si ya existe otra con ese nombre.
 #[tauri::command]
 fn project_rename(app: tauri::AppHandle, id: String, new_id: String) -> Result<(), String> {
-    let from = project_dir(&app, &id)?;
-    let to = project_dir(&app, &new_id)?;
+    check_id(&new_id)?;
     if id == new_id {
         return Ok(());
     }
+    let from = find_project(&app, &id)?.ok_or_else(|| format!("no existe el proyecto {id}"))?;
+    let to = from.with_file_name(&new_id);
     // en Windows los nombres no distinguen mayúsculas: solo cambiar mayúsculas es válido
     if to.exists() && !id.eq_ignore_ascii_case(&new_id) {
         return Err(format!("ya existe un proyecto llamado {new_id}"));

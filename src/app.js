@@ -1600,7 +1600,8 @@ const Store={
     localStorage.removeItem(PJ_KEY(id));localStorage.setItem(PJ_IDX,JSON.stringify((await Store.list()).filter(p=>p.id!==id)));
   }
 };
-let CUR=null,pjT=null,pjBusy=Promise.resolve(),pjList=[],pjSavedAt=0;
+let CUR=null,pjT=null,pjBusy=Promise.resolve(),pjList=[],pjSavedAt=0,pjErrShown=0;
+const PJ_RESCUE='text-to-tile-sin-guardar';
 // nombre de carpeta seguro a partir del nombre del proyecto
 const folderOf=n=>(String(n).replace(/[\/\\:*?"<>|\u0000-\u001f]/g,'-').replace(/^[.\s]+|[.\s]+$/g,'').slice(0,60))||T('Proyecto');
 const sameId=(a,b)=>a.toLowerCase()===b.toLowerCase();
@@ -1622,8 +1623,9 @@ function pjInfo(){return{name:CUR.name,updated:Date.now(),tiles:S.tiles.length,t
 function saveProject(){
   clearTimeout(pjT);pjT=null;if(!CUR)return pjBusy;
   const cur=CUR,data=JSON.stringify(serialize()),info=pjInfo();
-  pjBusy=pjBusy.then(()=>Store.write(cur.id,data,info)).then(()=>{pjSavedAt=Date.now();if(CUR===cur)pjHead();try{localStorage.setItem(PJ_LAST,cur.id)}catch(e){}})
-    .catch(e=>{toast(T('No se pudo guardar el proyecto:')+' '+String(e?.message||e));if(CUR===cur)pjHead(true)});
+  pjBusy=pjBusy.then(()=>Store.write(cur.id,data,info)).then(()=>{pjSavedAt=Date.now();if(CUR===cur)pjHead();try{localStorage.setItem(PJ_LAST,cur.id);localStorage.removeItem(PJ_RESCUE)}catch(e){}})
+    .catch(e=>{try{localStorage.setItem(PJ_RESCUE,JSON.stringify({id:cur.id,name:cur.name}))}catch(_){}
+      if(!pjErrShown||Date.now()-pjErrShown>60000){pjErrShown=Date.now();toast(T('No se pudo guardar el proyecto:')+' '+String(e?.message||e))}if(CUR===cur)pjHead(true)});
   return pjBusy;
 }
 function pjDirty(){if(!CUR)return;clearTimeout(pjT);pjT=setTimeout(saveProject,1200);pjHead()}
@@ -1638,7 +1640,7 @@ function blankState(w,h,pal){
   S.active=pal[0]?.s??'.';$('txt').value=S.text='';
   $('parseMsg').innerHTML='<span class="muted">'+esc(T('Lienzo en blanco. Pinta en el lienzo o escribe un mapa de letras aquí.'))+'</span>';
 }
-function enterEditor(){uiSync();fitZoom();all();renderVars();restartTimer();terrBrush();pjHead();$('home').hidden=true}
+function enterEditor(){try{const r=JSON.parse(localStorage.getItem(PJ_RESCUE)||'null');if(r&&r.id!==CUR?.id)localStorage.removeItem(PJ_RESCUE)}catch(e){}uiSync();fitZoom();all();renderVars();restartTimer();terrBrush();pjHead();$('home').hidden=true}
 async function leaveCurrent(){if(CUR&&pjT)await saveProject();else await pjBusy}
 async function openProjectId(id){
   try{
@@ -1767,9 +1769,17 @@ $('bExample').onclick=()=>enterSandbox(()=>{resetState();defaults()}).then(()=>{
 addEventListener('beforeunload',()=>{if(CUR&&pjT)saveProject()});
 // primera vez con proyectos: lo que había en la mesa de trabajo pasa a ser un proyecto
 async function migrate(){
-  try{if(localStorage.getItem(LSKEY+'-migrado'))return;localStorage.setItem(LSKEY+'-migrado','1');
-    if((await Store.list()).length)return;const ls=localStorage.getItem(LSKEY);if(!ls)return;
-    const o=JSON.parse(ls);load(o);const name=T('Mi proyecto');CUR={id:folderOf(name),name};await saveProject();CUR=null;
+  // Rescate: si la última vez no se pudo guardar, la mesa de trabajo tiene la copia más nueva.
+  // También si con la versión 0.3.0 nunca se llegó a guardar ningún proyecto.
+  try{
+    const ls=localStorage.getItem(LSKEY),list=await Store.list();let r=null;
+    try{r=JSON.parse(localStorage.getItem(PJ_RESCUE)||'null')}catch(e){}
+    if(!r&&!list.length&&ls&&!localStorage.getItem(LSKEY+'-migrado2'))r={name:T('Mi proyecto')};
+    localStorage.setItem(LSKEY+'-migrado','1');localStorage.setItem(LSKEY+'-migrado2','1');
+    if(!r||!ls)return;
+    load(JSON.parse(ls));pjList=list;const name=r.id&&list.some(p=>p.id===r.id)?r.name:uniqueName(r.name||T('Mi proyecto'));
+    CUR={id:r.id&&list.some(p=>p.id===r.id)?r.id:folderOf(name),name};await saveProject();
+    if(!localStorage.getItem(PJ_RESCUE))toast(T('Se recuperó tu trabajo en el proyecto «⟨⟩»').replace('⟨⟩',name));CUR=null;
   }catch(e){}
 }
 

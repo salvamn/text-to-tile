@@ -42,7 +42,7 @@ The app is in **Spanish and English**: switch languages from the selector in the
 
 ## Features
 
-- **Named projects:** when the app opens you see your projects with a thumbnail, sorted by the one you edited last. Each one saves itself while you work (in the installed app, in **Documents › Text to Tile**, one folder per project). The **⋯** button opens, renames, duplicates, exports or deletes them.
+- **Named projects:** when the app opens you see your projects with a thumbnail, sorted by the one you edited last. Each one saves itself while you work (in the installed app, in **Documents › Text to Tile**, one folder per project; if Windows does not allow writing there, for example because of Windows Defender folder protection or OneDrive, in the app data folder `%APPDATA%\cl.cleridor.texttotile\Proyectos`, and the **New project** window shows which one is used). The **⋯** button opens, renames, duplicates, exports or deletes them.
 - **Light and materials:** the **Color | Light** switch shows the tile in grays by how light each color is, to check shape and contrast. **Materials** group the colors of one thing (grass, dirt, stone) from light to shadow; the app suggests them from the palette. In the Light view you paint by **light level** (keys 1–5), **Lighten** and **Darken** move one step within the material, and **Swap material** recolors while keeping the light.
 - **More tools:** **Ellipse** (circles and ovals, filled or outline) and **Wrap around edges**: what you draw past one edge appears on the opposite one, so the tile tiles by itself.
 - **Just try:** a free workspace that is not in your projects; if you like what you made, **Save as project**.

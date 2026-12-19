@@ -6,6 +6,11 @@ Todas las versiones de Text to Tile. El formato sigue [Keep a Changelog](https:/
 
 ## [Sin publicar]
 
+### Corregido
+
+- **Guardar proyectos en Windows:** si no se puede escribir en Documentos › Text to Tile (por ejemplo, con el «Acceso controlado a carpetas» de Windows Defender o con Documentos en OneDrive), los proyectos se guardan en la carpeta de datos de la app y se siguen listando todos juntos. El aviso de error ya no se repite a cada rato.
+- Lo que no se alcanzó a guardar se recupera al volver a abrir la app, como proyecto («Mi proyecto» si nunca se había guardado ninguno).
+
 ## [0.3.0] — 2026-12-19
 
 ### Agregado

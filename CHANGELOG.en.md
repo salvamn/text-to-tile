@@ -6,6 +6,11 @@ Every Text to Tile version. The format follows [Keep a Changelog](https://keepac
 
 ## [Unreleased]
 
+### Fixed
+
+- **Saving projects on Windows:** if Documents › Text to Tile cannot be written (for example, with Windows Defender “Controlled folder access” or with Documents in OneDrive), projects are saved in the app data folder and all of them are still listed together. The error notice no longer repeats all the time.
+- Work that could not be saved is recovered the next time the app opens, as a project (“My project” if none had ever been saved).
+
 ## [0.3.0] — 2026-12-19
 
 ### Added
